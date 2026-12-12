@@ -2,7 +2,7 @@
 
 Jeu navigateur mobile d'enquête et de cartographie (Keismey Studio) : des témoins décrivent un pays, certains se trompent ; tu recoupes leurs phrases, poses les lieux, traces les rivières, puis remets ta carte au roi.
 
-**État : v1.4** — 8 contrées, mode libre, français / anglais. Installable en application (PWA), jouable hors ligne après la première visite.
+**État : v1.6** — 8 contrées, contrée du jour, exploration sans fin (3 difficultés), mode libre, français / anglais. Installable en application (PWA), jouable hors ligne après la première visite.
 
 Jouer : https://keismey.github.io/Le-Cartographe/
 
@@ -13,6 +13,7 @@ Jouer : https://keismey.github.io/Le-Cartographe/
 ```
 node build.js               # assemble src/* dans dist/
 node test/test.js --rapide  # indices vrais/faux, couverture, score (quelques secondes)
+node test/gen-test.js 60 --solveur   # contrées générées : cohérence et carte bien déterminée (quelques secondes)
 node test/test.js           # tout, y compris le solveur qui vérifie que chaque contrée a une solution (plus de 5 minutes)
 ```
 Le build demande Node et Python 3 avec `fonttools` et `brotli` (conversion des polices en woff2) : `pip install fonttools brotli`.
@@ -25,6 +26,7 @@ GitHub Pages sert la racine de la branche `main` (`.nojekyll` présent). `build.
 ## Organisation
 - `src/core.js` : moteur pur (évaluation des indices, recalage, score), testé par `test/test.js`
 - `src/levels.js` : les contrées (données)
+- `src/gen.js` : générateur de contrées (contrée du jour, exploration en 3 difficultés). Tire une carte, écrit des témoignages vrais en reliant chaque lieu à ceux déjà décrits, glisse des erreurs, puis ajoute des témoignages tant que le solveur trouve une carte trop éloignée de la vérité. La contrée du jour a la même graine pour tout le monde (la date) ; sa difficulté suit le jour de la semaine (lundi-mardi facile, week-end difficile).
 - `src/i18n.js` : textes FR/EN, notes de mise à jour
 - `src/terrain.js`, `src/art.js` : zones de terrain au crayon, tampons vectoriels, parchemin, rose des vents
 - `src/assets.js` : images du jeu en WebP base64 (généré par `assets/process.py`). Pour la page du site, `build.js` les écrit en fichiers dans `img/` et convertit les polices de `src/fonts.css` en woff2 dans `fonts/` : la page fait ~380 Ko au lieu de 3,8 Mo, et le service worker garde ces fichiers pour le hors-ligne. `artifact.html` garde tout embarqué.

@@ -5,7 +5,7 @@
     fr: {
       title: 'Le Cartographe', titleA: 'Le', titleB: 'Cartographe',
       tagline: 'Dessine le monde, un témoignage à la fois.',
-      version: 'v1.5',
+      version: 'v1.6',
       play: 'Jouer', continue_: 'Continuer', atlas: 'Grand Atlas', notebook: 'Carnet', tools: 'Outils',
       submit: 'Remettre la carte', ask: 'Question (restants : {n})', scout: 'Éclaireur (restants : {n})',
       ruler: 'Règle-journées', ghost: 'Voir les indices', suspect: 'Je soupçonne ce témoin', single: 'Source unique',
@@ -15,6 +15,11 @@
       offline: 'Hors-ligne : tout est prêt.', error: 'Oups, la sauvegarde a échoué.',
 
       back: 'Retour', leaveT: 'Quitter le jeu ?', leaveX: 'Ta progression est enregistrée. Retrouve les autres jeux de Keismey Studio sur le hub.', toHub: 'Aller au hub', start: 'Commencer', close: 'Fermer', notYet: 'Pas encore', handIn: 'Remettre', erase: 'Effacer',
+      dailyTitle: 'Contrée du jour', exploreTitle: 'Exploration', exploreSub: 'Des contrées sans fin, à ta mesure', newRegion: 'Nouvelle contrée', exploreShort: 'Explorer',
+      exploreText: 'Chaque contrée est tirée au hasard et vérifiée : une seule carte colle à tous les témoignages vrais. Choisis ta difficulté.',
+      diff0: 'Facile', diff1: 'Moyen', diff2: 'Difficile', diffSub0: '5 lieux, aucun menteur', diffSub1: '7 lieux, une rivière, un témoin se trompe', diffSub2: '9 lieux, deux témoins se trompent',
+      exploreDone: '{n} réussie(s)', exploreCount: 'Contrées réussies en {d} : {n}', streak: 'Série : {n} jours d’affilée',
+      shareDaily: 'Partager mon résultat', shareText: 'Le Cartographe · Contrée du jour, {d}\n{s} {p} %', copied: 'Résultat copié',
       region: 'Contrée {n}', stars: '{n} étoile(s)', best: 'Meilleur : {s} %', locked: 'Verrouillée', soon: 'Bientôt',
       soonText: 'Les contrées 3 à 8 arrivent dans la prochaine version.',
       kingHint: 'Le roi précise', kingWord: 'Le roi', atlasText: 'Les contrées que tu as relevées pour le roi.',
@@ -120,7 +125,7 @@
     en: {
       title: 'The Cartographer', titleA: 'The', titleB: 'Cartographer',
       tagline: 'Draw the world, one testimony at a time.',
-      version: 'v1.5',
+      version: 'v1.6',
       play: 'Play', continue_: 'Continue', atlas: 'Grand Atlas', notebook: 'Notebook', tools: 'Tools',
       submit: 'Submit map', ask: 'Question ({n} left)', scout: 'Scout ({n} left)',
       ruler: 'Day ruler', ghost: 'Show clues', suspect: 'I suspect this witness', single: 'Single source',
@@ -130,6 +135,11 @@
       offline: 'Offline: all set.', error: 'Oops, saving failed.',
 
       back: 'Back', leaveT: 'Leave the game?', leaveX: 'Your progress is saved. You’ll find the other Keismey Studio games on the hub.', toHub: 'Go to the hub', start: 'Begin', close: 'Close', notYet: 'Not yet', handIn: 'Submit', erase: 'Erase',
+      dailyTitle: 'Daily region', exploreTitle: 'Exploration', exploreSub: 'Endless regions, at your level', newRegion: 'New region', exploreShort: 'Explore',
+      exploreText: 'Each region is drawn at random and checked: only one map fits every true testimony. Pick your difficulty.',
+      diff0: 'Easy', diff1: 'Medium', diff2: 'Hard', diffSub0: '5 places, no liars', diffSub1: '7 places, a river, one witness is wrong', diffSub2: '9 places, two witnesses are wrong',
+      exploreDone: '{n} completed', exploreCount: 'Regions completed on {d}: {n}', streak: 'Streak: {n} days in a row',
+      shareDaily: 'Share my result', shareText: 'The Cartographer · Daily region, {d}\n{s} {p}%', copied: 'Result copied',
       region: 'Region {n}', stars: '{n} star(s)', best: 'Best: {s}%', locked: 'Locked', soon: 'Soon',
       soonText: 'Regions 3 to 8 arrive in the next version.',
       kingHint: 'The king adds', kingWord: 'The king', atlasText: 'The regions you have charted for the king.',
