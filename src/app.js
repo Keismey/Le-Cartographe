@@ -325,7 +325,7 @@
   ];
   function openNotes() {
     save.pnV = VERSION; persist();
-    var en = I.lang === 'en';
+    var en = I.lang !== 'fr';   /* notes de version : en anglais hors français */
     modal([
       h('h2', { text: t('notesBtn') }),
       h('p', { class: 'help', text: 'Le Cartographe · v' + VERSION }),
@@ -372,6 +372,7 @@
       h('button', { class: 'btn ghost', text: t('settings'), onclick: openSettings })
     ]));
     el.appendChild(h('div', { class: 'ver', text: t('version') + ' · Keismey Studio' }));
+    el.appendChild(h('button', { class: 'langchip', id: 'btn-langchip', 'aria-label': t('lang') + ' : ' + langName(I.lang), onclick: function () { openLang(null); } }, [h('span', { 'aria-hidden': 'true', text: '🌐' }), h('b', { text: I.lang.toUpperCase() })]));
   }
 
   /* ───────────── atlas ───────────── */
@@ -466,7 +467,7 @@
     body.appendChild(h('h3', { class: 'sec', text: t('orlanNotes') }));
     var ns = h('div', { class: 'notes' }), any = false;
     LEVELS.forEach(function (L) {
-      if (save.notes[L.id]) { any = true; ns.appendChild(h('div', { class: 'note' }, [h('small', { text: t('orlanNote', { n: L.id }) }), '« ' + loc(L.note) + ' »'])); }
+      if (save.notes[L.id]) { any = true; ns.appendChild(h('div', { class: 'note' }, [h('small', { text: t('orlanNote', { n: L.id }) }), I.q(loc(L.note))])); }
     });
     if (!any) ns.appendChild(h('p', { class: 'help', text: t('noNotes') }));
     body.appendChild(ns);
@@ -875,7 +876,7 @@
     var txt = e.kind === 'reply' ? e.reply : e.st.text;
     var togglePin = function () { if (S.pins[e.key]) delete S.pins[e.key]; else S.pins[e.key] = true; sfx('pick'); persistProgress(); draw(); renderPanel(); renderRibbon(); };
     var row = h('div', { class: 'stmt' + (pinned ? ' pinned' : ''), 'data-key': e.key, onclick: togglePin }, [
-      h('div', { class: 'tx' }, [tag ? h('small', { text: tag }) : null, '« ' + loc(txt) + ' »']),
+      h('div', { class: 'tx' }, [tag ? h('small', { text: tag }) : null, I.q(loc(txt))]),
       h('button', { class: 'pinbtn' + (pinned ? ' on' : ''), 'aria-pressed': pinned ? 'true' : 'false', 'aria-label': pinned ? t('unpin') : t('pin') }, [ico('punaise')])
     ]);
     return row;
@@ -1191,7 +1192,7 @@
       });
     }
     if (L.gen) genResultExtra(pad, L, R);
-    else if (R.stars >= 1) pad.appendChild(h('div', { class: 'orlan' }, [portraitKey(R.stars >= 3 ? 'orlan_clin' : 'orlan', 'sm'), h('div', {}, [h('small', { text: t('orlanNote', { n: L.id }) }), '« ' + loc(L.note) + ' »'])]));
+    else if (R.stars >= 1) pad.appendChild(h('div', { class: 'orlan' }, [portraitKey(R.stars >= 3 ? 'orlan_clin' : 'orlan', 'sm'), h('div', {}, [h('small', { text: t('orlanNote', { n: L.id }) }), I.q(loc(L.note))])]));
     pad.appendChild(h('p', { class: 'help', style: 'font-style:italic', text: loc(L.outro) }));
 
     pad.appendChild(h('button', { class: 'linkbtn', id: 'btn-detail', text: S.detailOpen ? t('detailHide') : t('detailShow'), onclick: function () { S.detailOpen = !S.detailOpen; renderPanel(); } }));
@@ -1364,6 +1365,20 @@
     if (S.screen === 'game' && S.level) renderAll();
     if (S.screen === 'briefing' && S.brief) openBriefing(S.brief.idx, S.brief.L);
   }
+  /* langues : les fenêtres communes du hub (sauvegarde, bug) n'existent qu'en français et en anglais */
+  function ksLang() { return I.lang === 'fr' ? 'fr' : 'en'; }
+  function langName(l) { var r = I.langs.filter(function (o) { return o[0] === l; })[0]; return r ? r[1] : l; }
+  function openLang(back) {
+    modal([
+      h('h2', { text: t('lang') }),
+      h('div', { class: 'ogbox langlist' }, I.langs.map(function (o) {
+        return h('button', { class: 'lrow' + (o[0] === I.lang ? ' on' : ''), lang: o[0], 'aria-pressed': o[0] === I.lang ? 'true' : 'false', 'data-lang': o[0], onclick: function () {
+          save.settings.lang = o[0]; persist(); refreshUI(); if (back) back(); else closeModal();
+        } }, [h('span', { text: o[1] }), o[0] === I.lang ? h('span', { class: 'chk', 'aria-hidden': 'true', text: '✓' }) : null]);
+      })),
+      h('div', { class: 'btnrow' }, [h('button', { class: 'btn', text: t('back'), onclick: function () { if (back) back(); else closeModal(); } })])
+    ]);
+  }
   function seg(opts, cur, on) {
     return h('div', { class: 'seg' }, opts.map(function (o) { return h('button', { class: 'btn' + (String(cur) === String(o[0]) ? ' on' : ''), text: o[1], onclick: function () { on(o[0]); } }); }));
   }
@@ -1395,7 +1410,7 @@
         swt('sw-vibrate', t('vibration'), !!s.vibrate, function (v) { s.vibrate = v; persist(); openSettings(); })
       ]),
       grp(t('grpDisplay'), [
-        h('div', { class: 'setrow' }, [h('span', { text: t('lang') }), seg([['fr', 'Français'], ['en', 'English']], I.lang, function (v) { s.lang = v; persist(); refreshUI(); openSettings(); })]),
+        h('div', { class: 'setrow' }, [h('span', { text: t('lang') }), h('button', { class: 'btn langbtn', id: 'btn-lang', text: langName(I.lang), onclick: function () { openLang(openSettings); } })]),
         h('div', { class: 'setrow' }, [h('span', { text: t('textSize') }), seg([[0, 'A'], [1, 'A+'], [2, 'A++']], s.textSize, function (v) { s.textSize = +v; persist(); refreshUI(); openSettings(); })]),
         swt('sw-cb', t('colorblind'), !!s.cb, function (v) { s.cb = v; persist(); refreshUI(); openSettings(); }),
         installEv ? h('div', { class: 'setrow' }, [h('span', { text: t('installApp') }), h('button', { class: 'btn small', id: 'btn-install', text: t('install'), onclick: function () { var ev = installEv; installEv = null; try { ev.prompt(); } catch (x) {} closeModal(); } })]) : null
@@ -1403,12 +1418,12 @@
       grp(t('grpGame'), [
         lrow('btn-tuto', t('tutBtn'), startTuto),
         lrow('btn-saveio', window.KS ? t('saveIo') : t('exportSave') + ' / ' + t('importSave'), function () {
-          if (window.KS) { closeModal(); persistNow(); window.KS.saveDialog({ lang: I.lang, keys: [KEY, KEY + '.bak'], save: persistNow, file: 'le-cartographe', accent: '#d6b25a' }); } else openSaveIO(); }),
+          if (window.KS) { closeModal(); persistNow(); window.KS.saveDialog({ lang: ksLang(), keys: [KEY, KEY + '.bak'], save: persistNow, file: 'le-cartographe', accent: '#d6b25a' }); } else openSaveIO(); }),
         lrow('btn-title', t('titleScreen'), function () { persistNow(); closeModal(); buildTitle(); go('title'); })
       ]),
       grp(t('grpStudio'), [
         lrow('btn-notes', t('notesBtn'), openNotes),
-        window.KS ? lrow('btn-bug', t('bugBtn'), function () { persistNow(); window.KS.bug('Le Cartographe', I.lang); }) : null,
+        window.KS ? lrow('btn-bug', t('bugBtn'), function () { persistNow(); window.KS.bug('Le Cartographe', ksLang()); }) : null,
         window.KS && !APPLI ? lrow('btn-support', t('supportBtn'), function () { window.KS.support(); }) : null,
         APPLI ? null : lrow('btn-hub', t('hubBtn'), function () { persistNow(); if (window.KSBack) window.KSBack.toHub(); }),
         lrow('btn-reset', t('reset'), openReset, 'danger')
@@ -1980,7 +1995,7 @@
   }
   /* ───────────── contrée du jour (générée) ───────────── */
   function exploreUnlocked() { return freeUnlocked(); }
-  function dayLabel(seed) { var d = new Date(Math.floor(seed / 10000), Math.floor(seed / 100) % 100 - 1, seed % 100); try { return d.toLocaleDateString(I.lang === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'long' }); } catch (e) { return String(seed); } }
+  function dayLabel(seed) { var d = new Date(Math.floor(seed / 10000), Math.floor(seed / 100) % 100 - 1, seed % 100); try { return d.toLocaleDateString(I.locale(), { day: 'numeric', month: 'long' }); } catch (e) { return String(seed); } }
   function genLabel(L) { return t('dailyTitle') + ' · ' + dayLabel(L.gen.seed); }
   function genMake(seed, diff, daily) { var L = Gen.make(seed, diff); L.gen.daily = !!daily; if (daily) L.id = 'gd-' + seed; return L; }
   function seedPrev(seed) { var d = new Date(Math.floor(seed / 10000), Math.floor(seed / 100) % 100 - 1, seed % 100); d.setDate(d.getDate() - 1); return Gen.dailySeed(d); }
@@ -1999,7 +2014,7 @@
       if (ex.lastDaily === L.gen.seed && ex.streak > 1) pad.appendChild(h('div', { class: 'scoreline', style: 'color:var(--brass)', text: t('streak', { n: ex.streak }) }));
       pad.appendChild(h('button', { class: 'btn', id: 'btn-share', text: t('shareDaily'), onclick: function () { shareDaily(L, R); } }));
     }
-    if (R.stars >= 1) pad.appendChild(h('div', { class: 'orlan' }, [portraitKey(R.stars >= 3 ? 'orlan_clin' : 'orlan', 'sm'), h('div', {}, ['« ' + loc(L.note) + ' »'])]));
+    if (R.stars >= 1) pad.appendChild(h('div', { class: 'orlan' }, [portraitKey(R.stars >= 3 ? 'orlan_clin' : 'orlan', 'sm'), h('div', {}, [I.q(loc(L.note))])]));
   }
   function shareDaily(L, R) {
     var txt = t('shareText', { d: dayLabel(L.gen.seed), s: '★'.repeat(R.stars) + '☆'.repeat(3 - R.stars), p: Math.round(R.sc.score) }) + '\n' + SHARE_URL;
@@ -2135,8 +2150,8 @@
   function boot() {
     var app = $('#app');
     ['title', 'atlas', 'briefing', 'free', 'game'].forEach(function (n) { app.appendChild(h('section', { id: n, class: 'screen' })); });
-    try { var ql = new URLSearchParams(location.search).get('lang'); if (ql === 'fr' || ql === 'en') save.settings.lang = ql; } catch (e) {}
-    if (!save.settings.lang) save.settings.lang = (navigator.language || 'fr').toLowerCase().indexOf('fr') === 0 ? 'fr' : 'en';
+    try { var ql = new URLSearchParams(location.search).get('lang'); if (ql && I.has(ql)) save.settings.lang = ql; } catch (e) {}
+    if (!save.settings.lang || !I.has(save.settings.lang)) save.settings.lang = I.pick(navigator.language || 'fr');
     var atlasT = null;
     Art.onload = function () { draw(); clearTimeout(atlasT); atlasT = setTimeout(function () { thumbCache = {}; freeThumbs = {}; if (S.screen === 'atlas') renderAtlas(); else if (S.screen === 'free') buildFreeList(); }, 250); };
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
@@ -2175,7 +2190,7 @@
     }
     if (window.KSBack) window.KSBack.init({
       back: onBack,
-      lang: function () { return save.settings.lang === 'en' ? 'en' : 'fr'; },
+      lang: function () { return ksLang(); },
       title: function () { return S.screen === 'title' && !$('#modal').classList.contains('on'); }
     });
     window.__cart = { startTuto: startTuto, tutCheck: tutCheck, openKing: openKing, mus: mus, playOnce: playOnce, sfx: sfx, S: S, save: function () { return save; }, view: function () { return view; }, w2s: w2s, s2w: s2w, startLevel: startLevel, openBriefing: openBriefing, go: go, doSubmit: doSubmit, placeAt: placeAt, snap: snap, changed: changed, askWitness: askWitness, useScout: useScout, renderAll: renderAll, setLang: function (l) { save.settings.lang = l; refreshUI(); } };

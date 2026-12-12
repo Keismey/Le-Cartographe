@@ -1,4 +1,4 @@
-/* Le Cartographe — textes d'interface FR / EN */
+/* Le Cartographe — textes d'interface FR / EN (ES, DE, PT dans i18n-es.js, i18n-de.js, i18n-pt.js) */
 (function (root) {
   'use strict';
   var D = {
@@ -248,25 +248,48 @@
     }
   };
 
+  /* Autres langues : src/i18n-es.js, i18n-de.js, i18n-pt.js appellent I18n.add(code, nom, interface, textes).
+     « textes » traduit les textes des contrées (levels.js, levels-acte2.js…), indexés par leur version française :
+     pour une nouvelle contrée, il suffit d'ajouter ses phrases au dictionnaire de chaque langue (test/i18n-test.js liste les manques).
+     Ce qui manque s'affiche en anglais. */
+  var LANGS = [['fr', 'Français'], ['en', 'English']], TX = {};
   var lang = 'fr';
   var I18n = {
     get lang() { return lang; },
+    langs: LANGS,
+    add: function (code, name, ui, tx) { D[code] = ui; TX[code] = tx || {}; LANGS.push([code, name]); },
+    has: function (l) { return !!D[l]; },
+    /* langue de l'appareil (fr-CA → fr, pt-PT → pt…) ; anglais sinon */
+    pick: function (nav) { var l = String(nav || '').toLowerCase().slice(0, 2); return D[l] ? l : 'en'; },
     set: function (l) { lang = D[l] ? l : 'fr'; },
     t: function (k, vars) {
-      var s = (D[lang][k] != null ? D[lang][k] : D.fr[k]);
+      var s = D[lang][k] != null ? D[lang][k] : (lang !== 'fr' && D.en[k] != null ? D.en[k] : D.fr[k]);
       if (typeof s !== 'string') return s != null ? s : k;
       if (vars) for (var v in vars) s = s.split('{' + v + '}').join(vars[v]);
       return s;
     },
-    loc: function (o) { return o ? (o[lang] != null ? o[lang] : o.fr) : ''; },
-    caps: function () { return D[lang].caps; },
-    sub: function (k, id) { var o = D[lang][k] || D.fr[k] || {}; return o[id] != null ? o[id] : ((D.fr[k] || {})[id] || id); },
-    /* nombre de journées : 1,5 j (fr) / 1.5 d (en) */
+    loc: function (o) {
+      if (!o) return '';
+      if (o[lang] != null) return o[lang];
+      if (lang === 'fr') return o.fr;
+      var x = TX[lang] && TX[lang][o.fr];
+      return x != null ? x : (o.en != null ? o.en : o.fr);
+    },
+    /* texte manquant dans une langue (pour les tests) */
+    missing: function (l, o) { return !!(o && o.fr && o[l] == null && !(TX[l] && TX[l][o.fr] != null)); },
+    caps: function () { return D[lang].caps || D.en.caps; },
+    sub: function (k, id) { var o = D[lang][k] || D.en[k] || {}; return o[id] != null ? o[id] : ((D.en[k] || {})[id] || (D.fr[k] || {})[id] || id); },
+    /* code de langue pour les dates et les nombres */
+    locale: function () { return { fr: 'fr-FR', en: 'en-GB', es: 'es-ES', de: 'de-DE', pt: 'pt-BR' }[lang] || 'en-GB'; },
+    /* nombre de journées : 1,5 j (fr) / 1.5 d (en) / 1,5 T (de)… */
     days: function (n) {
       var r = Math.round(n * 4) / 4, txt = (Math.round(r * 100) / 100).toString();
-      if (lang === 'fr') txt = txt.replace('.', ',');
-      return txt + ' ' + D[lang].unitDay;
+      if (lang !== 'en') txt = txt.replace('.', ',');
+      return txt + ' ' + (D[lang].unitDay || D.en.unitDay);
     },
+    /* citation entre les guillemets de la langue */
+    q: function (s) { var g = { fr: ['« ', ' »'], es: ['«', '»'], de: ['„', '“'] }[lang] || ['“', '”']; return g[0] + s + g[1]; },
+    tx: TX,
     dict: D
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = I18n;

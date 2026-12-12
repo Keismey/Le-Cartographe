@@ -11,7 +11,7 @@
     var s = seed >>> 0;
     return function () { s = s + 0x6D2B79F5 | 0; var t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   }
-  function T(fr, en) { return { fr: fr, en: en }; }
+  function T(fr, en, es, de, pt) { var o = { fr: fr, en: en }; if (es != null) { o.es = es; o.de = de; o.pt = pt; } return o; }
   function cap1(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
   /* ───────── difficultés ───────── */
@@ -28,33 +28,39 @@
   var SAINTS = ['Roch', 'Blaise', 'Agathe', 'Gilles', 'Odile', 'Mathurin', 'Colombe', 'Fiacre'];
   /* g : m / f / l (élidé) / p (pluriel) ; fr : nom avec article ; en : nom anglais ; {R} = racine, {S} = saint */
   var TYPES = {
-    village: { g: '', fr: '{R}', en: '{R}' },
-    ferme: { g: 'f', fr: 'la Ferme de {R}', en: '{R} Farm' },
-    auberge: { g: 'l', fr: 'l’Auberge de {R}', en: '{R} Inn' },
-    chapelle: { g: 'f', fr: 'la Chapelle Saint-{S}', en: 'St {S}’s Chapel' },
-    abbaye: { g: 'l', fr: 'l’Abbaye de {R}', en: '{R} Abbey' },
-    tannerie: { g: 'f', fr: 'la Tannerie de {R}', en: '{R} Tannery' },
-    tour: { g: 'f', fr: 'la Tour de {R}', en: '{R} Tower' },
-    fort: { g: 'm', fr: 'le Fort de {R}', en: 'Fort {R}' },
-    mine: { g: 'f', fr: 'la Mine de {R}', en: '{R} Mine' },
-    ruines: { g: 'p', fr: 'les Ruines de {R}', en: 'the {R} Ruins' },
-    chene: { g: 'm', fr: 'le Vieux Chêne', en: 'the Old Oak' },
-    cabane_bucheron: { g: 'f', fr: 'la Cabane du Bûcheron', en: 'the Woodcutter’s Hut' },
-    mare: { g: 'f', fr: 'la Mare aux Fées', en: 'Fairy Pond' },
-    source: { g: 'f', fr: 'la Source de {R}', en: '{R} Spring' },
-    carriere: { g: 'f', fr: 'la Carrière de {R}', en: '{R} Quarry' },
-    pierres: { g: 'p', fr: 'les Pierres Levées', en: 'the Standing Stones' },
-    croisee: { g: 'f', fr: 'la Croisée des Chemins', en: 'the Crossroads' },
-    lac: { g: 'm', fr: 'le Lac de {R}', en: 'Lake {R}' },
-    colline: { g: 'f', fr: 'la Colline de {R}', en: '{R} Hill' },
-    moulin: { g: 'm', fr: 'le Moulin de {R}', en: '{R} Mill', river: 1 },
-    pont: { g: 'm', fr: 'le Pont de {R}', en: '{R} Bridge', river: 1 },
-    gue: { g: 'm', fr: 'le Gué de {R}', en: '{R} Ford', river: 1 },
-    pont_casse: { g: 'm', fr: 'le Pont Cassé', en: 'the Broken Bridge', river: 1 }
+    village: { g: '', fr: '{R}', en: '{R}', es: '{R}', pt: '{R}', de: ['{R}', '{R}'] },
+    ferme: { g: 'f', fr: 'la Ferme de {R}', en: '{R} Farm', es: 'la Granja de {R}', pt: 'a Fazenda de {R}', de: ['der Hof von {R}', 'dem Hof von {R}'] },
+    auberge: { g: 'l', fr: 'l’Auberge de {R}', en: '{R} Inn', es: 'la Posada de {R}', pt: 'a Estalagem de {R}', de: ['das Gasthaus von {R}', 'dem Gasthaus von {R}'] },
+    chapelle: { g: 'f', fr: 'la Chapelle Saint-{S}', en: 'St {S}’s Chapel', es: 'la Capilla de {SS} {S}', pt: 'a Capela de {SS} {S}', de: ['die Kapelle Sankt {S}', 'der Kapelle Sankt {S}'] },
+    abbaye: { g: 'l', fr: 'l’Abbaye de {R}', en: '{R} Abbey', es: 'la Abadía de {R}', pt: 'a Abadia de {R}', de: ['die Abtei von {R}', 'der Abtei von {R}'] },
+    tannerie: { g: 'f', fr: 'la Tannerie de {R}', en: '{R} Tannery', es: 'la Curtiduría de {R}', pt: 'o Curtume de {R}', de: ['die Gerberei von {R}', 'der Gerberei von {R}'] },
+    tour: { g: 'f', fr: 'la Tour de {R}', en: '{R} Tower', es: 'la Torre de {R}', pt: 'a Torre de {R}', de: ['der Turm von {R}', 'dem Turm von {R}'] },
+    fort: { g: 'm', fr: 'le Fort de {R}', en: 'Fort {R}', es: 'el Fuerte de {R}', pt: 'o Forte de {R}', de: ['das Fort von {R}', 'dem Fort von {R}'] },
+    mine: { g: 'f', fr: 'la Mine de {R}', en: '{R} Mine', es: 'la Mina de {R}', pt: 'a Mina de {R}', de: ['die Mine von {R}', 'der Mine von {R}'] },
+    ruines: { g: 'p', fr: 'les Ruines de {R}', en: 'the {R} Ruins', es: 'las Ruinas de {R}', pt: 'as Ruínas de {R}', de: ['die Ruinen von {R}', 'den Ruinen von {R}'] },
+    chene: { g: 'm', fr: 'le Vieux Chêne', en: 'the Old Oak', es: 'el Viejo Roble', pt: 'o Velho Carvalho', de: ['die Alte Eiche', 'der Alten Eiche'] },
+    cabane_bucheron: { g: 'f', fr: 'la Cabane du Bûcheron', en: 'the Woodcutter’s Hut', es: 'la Cabaña del Leñador', pt: 'a Cabana do Lenhador', de: ['die Holzfällerhütte', 'der Holzfällerhütte'] },
+    mare: { g: 'f', fr: 'la Mare aux Fées', en: 'Fairy Pond', es: 'la Charca de las Hadas', pt: 'a Lagoa das Fadas', de: ['der Feenteich', 'dem Feenteich'] },
+    source: { g: 'f', fr: 'la Source de {R}', en: '{R} Spring', es: 'el Manantial de {R}', pt: 'a Nascente de {R}', de: ['die Quelle von {R}', 'der Quelle von {R}'] },
+    carriere: { g: 'f', fr: 'la Carrière de {R}', en: '{R} Quarry', es: 'la Cantera de {R}', pt: 'a Pedreira de {R}', de: ['der Steinbruch von {R}', 'dem Steinbruch von {R}'] },
+    pierres: { g: 'p', fr: 'les Pierres Levées', en: 'the Standing Stones', es: 'las Piedras Erguidas', pt: 'as Pedras Erguidas', de: ['die Menhire', 'den Menhiren'] },
+    croisee: { g: 'f', fr: 'la Croisée des Chemins', en: 'the Crossroads', es: 'la Encrucijada', pt: 'a Encruzilhada', de: ['die Wegkreuzung', 'der Wegkreuzung'] },
+    lac: { g: 'm', fr: 'le Lac de {R}', en: 'Lake {R}', es: 'el Lago de {R}', pt: 'o Lago de {R}', de: ['der See von {R}', 'dem See von {R}'] },
+    colline: { g: 'f', fr: 'la Colline de {R}', en: '{R} Hill', es: 'la Colina de {R}', pt: 'a Colina de {R}', de: ['der Hügel von {R}', 'dem Hügel von {R}'] },
+    moulin: { g: 'm', fr: 'le Moulin de {R}', en: '{R} Mill', es: 'el Molino de {R}', pt: 'o Moinho de {R}', de: ['die Mühle von {R}', 'der Mühle von {R}'], river: 1 },
+    pont: { g: 'm', fr: 'le Pont de {R}', en: '{R} Bridge', es: 'el Puente de {R}', pt: 'a Ponte de {R}', de: ['die Brücke von {R}', 'der Brücke von {R}'], river: 1 },
+    gue: { g: 'm', fr: 'le Gué de {R}', en: '{R} Ford', es: 'el Vado de {R}', pt: 'o Vau de {R}', de: ['die Furt von {R}', 'der Furt von {R}'], river: 1 },
+    pont_casse: { g: 'm', fr: 'le Pont Cassé', en: 'the Broken Bridge', es: 'el Puente Roto', pt: 'a Ponte Quebrada', de: ['die Brückenruine', 'der Brückenruine'], river: 1 }
   };
   var LAND = ['village', 'village', 'ferme', 'auberge', 'chapelle', 'abbaye', 'tannerie', 'tour', 'fort', 'mine', 'ruines', 'chene', 'cabane_bucheron', 'mare', 'source', 'carriere', 'pierres', 'croisee', 'lac', 'colline'];
   var RIVERT = ['moulin', 'pont', 'gue', 'pont_casse', 'moulin'];
-  var RIVERS = [T('la Rivière Claire', 'the Clear River'), T('la Rivière Grise', 'the Grey River'), T('la Rivière Lente', 'the Slow River'), T('la Rivière aux Saules', 'the Willow River'), T('la Rivière Noire', 'the Black River'), T('la Rivière des Loutres', 'the Otter River')];
+  var RIVERS = [T('la Rivière Claire', 'the Clear River', 'el Río Claro', 'der Klare Fluss', 'o Rio Claro'), T('la Rivière Grise', 'the Grey River', 'el Río Gris', 'der Graue Fluss', 'o Rio Cinzento'),
+    T('la Rivière Lente', 'the Slow River', 'el Río Lento', 'der Träge Fluss', 'o Rio Lento'), T('la Rivière aux Saules', 'the Willow River', 'el Río de los Sauces', 'der Weidenfluss', 'o Rio dos Salgueiros'),
+    T('la Rivière Noire', 'the Black River', 'el Río Negro', 'der Schwarze Fluss', 'o Rio Negro'), T('la Rivière des Loutres', 'the Otter River', 'el Río de las Nutrias', 'der Otterfluss', 'o Rio das Lontras')];
+  /* allemand : datif et génitif des rivières */
+  var RIVDE = { 'der Klare Fluss': ['dem Klaren Fluss', 'des Klaren Flusses'], 'der Graue Fluss': ['dem Grauen Fluss', 'des Grauen Flusses'], 'der Träge Fluss': ['dem Trägen Fluss', 'des Trägen Flusses'],
+    'der Weidenfluss': ['dem Weidenfluss', 'des Weidenflusses'], 'der Schwarze Fluss': ['dem Schwarzen Fluss', 'des Schwarzen Flusses'], 'der Otterfluss': ['dem Otterfluss', 'des Otterflusses'] };
+  var SAINTES = { Agathe: 1, Odile: 1, Colombe: 1 };
 
   /* formes d'un nom : sujet (« le Moulin de X »), « de » (« du Moulin de X ») — en anglais, le nom tel quel */
   function forms(nm, g) {
@@ -63,9 +69,9 @@
     else if (g === 'p') de = 'des ' + fr.slice(4);
     else if (g === 'f' || g === 'l') de = 'de ' + fr;
     else de = (/^[AEIOUÉÈÂÎÔH]/.test(fr) ? 'd’' : 'de ') + fr;
-    return { fr: fr, de: de, en: nm.en, pl: g === 'p' };
+    return { fr: fr, de: de, en: nm.en, pl: g === 'p', es: nm.es, pt: nm.pt, gn: nm.de, gd: nm.gd };
   }
-  function riverForms(nm) { return { fr: nm.fr, de: 'de ' + nm.fr, en: nm.en }; }
+  function riverForms(nm) { return { fr: nm.fr, de: 'de ' + nm.fr, en: nm.en, es: nm.es, pt: nm.pt, gn: nm.de, gd: RIVDE[nm.de][0], gg: RIVDE[nm.de][1] }; }
 
   /* ───────── textes des indices ───────── */
   var CAPFR = { N: 'au nord', NE: 'au nord-est', E: 'à l’est', SE: 'au sud-est', S: 'au sud', SW: 'au sud-ouest', W: 'à l’ouest', NW: 'au nord-ouest' };
@@ -117,32 +123,141 @@
       fr = (st.axis === 'E' ? 'D’ouest en est' : 'Du sud au nord') + ', on trouve ' + nm[0].fr + ', puis ' + nm[1].fr + ', puis ' + nm[2].fr + '.';
       en = (st.axis === 'E' ? 'From west to east' : 'From south to north') + ', you find ' + nm[0].en + ', then ' + nm[1].en + ', then ' + nm[2].en + '.';
     }
-    return T(fr, en);
+    var o = T(fr, en); o.es = textX(st, P, R, 'es'); o.de = textX(st, P, R, 'de'); o.pt = textX(st, P, R, 'pt');
+    return o;
   }
+
+  /* ───────── espagnol, allemand, portugais (Brésil) ─────────
+     es / pt : noms avec article (« el Molino de X », « o Moinho de X ») et contractions (del, al ; do, da, ao, à, pelo…) ;
+     de : nominatif (gn) et datif (gd) gardés à part, contractions vom / am / zum / zur / beim. */
+  var LX = {
+    es: { cap: { N: 'al norte', NE: 'al noreste', E: 'al este', SE: 'al sureste', S: 'al sur', SW: 'al suroeste', W: 'al oeste', NW: 'al noroeste' },
+      bank: { N: 'norte', NE: 'noreste', E: 'este', SE: 'sureste', S: 'sur', SW: 'suroeste', W: 'oeste', NW: 'noroeste' } },
+    pt: { cap: { N: 'ao norte', NE: 'a nordeste', E: 'a leste', SE: 'a sudeste', S: 'ao sul', SW: 'a sudoeste', W: 'a oeste', NW: 'a noroeste' },
+      bank: { N: 'norte', NE: 'nordeste', E: 'leste', SE: 'sudeste', S: 'sul', SW: 'sudoeste', W: 'oeste', NW: 'noroeste' } },
+    de: { cap: { N: 'nördlich', NE: 'nordöstlich', E: 'östlich', SE: 'südöstlich', S: 'südlich', SW: 'südwestlich', W: 'westlich', NW: 'nordwestlich' },
+      bank: { N: 'Nord', NE: 'Nordost', E: 'Ost', SE: 'Südost', S: 'Süd', SW: 'Südwest', W: 'West', NW: 'Nordwest' },
+      dir: { N: 'Norden', NE: 'Nordosten', E: 'Osten', SE: 'Südosten', S: 'Süden', SW: 'Südwesten', W: 'Westen', NW: 'Nordwesten' } }
+  };
+  var PTC = { de: { o: 'do', a: 'da', os: 'dos', as: 'das' }, a: { o: 'ao', a: 'à', os: 'aos', as: 'às' }, em: { o: 'no', a: 'na', os: 'nos', as: 'nas' }, por: { o: 'pelo', a: 'pela', os: 'pelos', as: 'pelas' } };
+  function px(l, prep, s) {                       /* préposition + nom (es / pt) */
+    if (l === 'es') { if (/^el /.test(s) && (prep === 'de' || prep === 'a')) return (prep === 'de' ? 'del ' : 'al ') + s.slice(3); return prep + ' ' + s; }
+    var m = /^(o|a|os|as) /.exec(s); return m ? PTC[prep][m[1]] + ' ' + s.slice(m[0].length) : prep + ' ' + s;
+  }
+  function gx(prep, d) {                          /* préposition + datif (de) */
+    var c = { von: { dem: 'vom' }, an: { dem: 'am' }, zu: { dem: 'zum', der: 'zur' }, bei: { dem: 'beim' } }[prep] || {};
+    var m = /^(dem|der|den) /.exec(d);
+    if (m && c[m[1]]) return c[m[1]] + ' ' + d.slice(m[0].length);
+    if (!m && prep === 'zu') return 'nach ' + d;
+    return prep + ' ' + d;
+  }
+  function daysX(j, l) {
+    var w = Math.floor(j), f = j - w;
+    if (l === 'es') {
+      if (w === 0) return f === .5 ? 'medio día' : (f === .25 ? 'un cuarto de día' : 'tres cuartos de día');
+      return (['', 'un', 'dos', 'tres', 'cuatro'][w] || String(w)) + (w === 1 ? ' día' : ' días') + (f === .5 ? ' y medio' : (f === .25 ? ' y cuarto' : (f === .75 ? ' y tres cuartos' : '')));
+    }
+    if (l === 'pt') {
+      if (w === 0) return f === .5 ? 'meio dia' : (f === .25 ? 'um quarto de dia' : 'três quartos de dia');
+      return (['', 'um', 'dois', 'três', 'quatro'][w] || String(w)) + (w === 1 ? ' dia' : ' dias') + (f === .5 ? ' e meio' : (f === .25 ? ' e um quarto' : (f === .75 ? ' e três quartos' : '')));
+    }
+    if (w === 0) return f === .5 ? 'einen halben Tag' : (f === .25 ? 'einen Vierteltag' : 'einen Dreivierteltag');
+    if (w === 1 && f === .5) return 'anderthalb Tage';
+    var b = ['', 'ein', 'zwei', 'drei', 'vier'][w] || String(w);
+    if (!f) return w === 1 ? 'einen Tag' : b + ' Tage';
+    return b + (f === .5 ? 'einhalb' : (f === .25 ? 'einviertel' : 'dreiviertel')) + ' Tage';
+  }
+  function textX(st, P, R, l) {
+    var a = st.a != null ? P[st.a] : null, b = st.b != null ? P[st.b] : null, X = LX[l];
+    var j = st.j != null ? (st.approx ? { es: 'aproximadamente ', pt: 'cerca de ', de: 'etwa ' }[l] : '') + daysX(st.j, l) : null;
+    var more = st.jmin ? { es: 'más de ', pt: 'mais de ', de: 'mehr als ' }[l] : '';
+    if (l === 'de') {
+      var vb = function (o) { return o.pl ? 'liegen' : 'liegt'; }, A = a ? cap1(a.gn) + ' ' + vb(a) : '';
+      if (st.k === 'rel') {
+        if (st.near) return A + ' ganz nah ' + gx('bei', b.gd) + '.';
+        if (st.cap && j) return A + ' ' + X.cap[st.cap] + ' ' + gx('von', b.gd) + ', ' + more + j + ' entfernt.';
+        if (st.cap) return A + ' ' + X.cap[st.cap] + ' ' + gx('von', b.gd) + '.';
+        return A + ' ' + j + ' ' + gx('von', b.gd) + ' entfernt.';
+      }
+      if (st.k === 'between') return 'Auf dem Weg ' + gx('von', b.gd) + ' ' + gx('zu', P[st.c].gd) + ' kommt man ' + gx('an', a.gd) + ' vorbei.';
+      if (st.k === 'cross') return A + ' direkt ' + gx('an', R.gd) + '.';
+      if (st.k === 'side') return A + ' am ' + X.bank[st.cap] + 'ufer ' + R.gg + '.';
+      if (st.k === 'opp') return cap1(a.gn) + ' und ' + b.gn + ' liegen auf verschiedenen Seiten ' + R.gg + '.';
+      if (st.k === 'order') { var nd = st.list.map(function (id) { return P[id].gn; }); return (st.axis === 'E' ? 'Von West nach Ost' : 'Von Süd nach Nord') + ' kommen nacheinander ' + nd[0] + ', dann ' + nd[1] + ', dann ' + nd[2] + '.'; }
+      return '';
+    }
+    var es = l === 'es', vb2 = function (o) { return es ? (o.pl ? 'están' : 'está') : (o.pl ? 'ficam' : 'fica'); }, B = a ? cap1(a[l]) + ' ' + vb2(a) : '';
+    if (st.k === 'rel') {
+      if (st.near) return B + (es ? ' muy cerca ' : ' bem perto ') + px(l, 'de', b[l]) + '.';
+      if (st.cap && j) return B + ' ' + X.cap[st.cap] + ' ' + px(l, 'de', b[l]) + ', a ' + more + j + '.';
+      if (st.cap) return B + ' ' + X.cap[st.cap] + ' ' + px(l, 'de', b[l]) + '.';
+      return B + ' a ' + j + ' ' + px(l, 'de', b[l]) + '.';
+    }
+    if (st.k === 'between') return (es ? 'En el camino ' : 'No caminho ') + px(l, 'de', b[l]) + ' ' + px(l, 'a', P[st.c][l]) + (es ? ', se pasa por ' + a.es : ', você passa ' + px(l, 'por', a.pt)) + '.';
+    if (st.k === 'cross') return B + (es ? ' a orillas ' : ' à beira ') + px(l, 'de', R[l]) + '.';
+    if (st.k === 'side') return B + (es ? ' en la orilla ' : ' na margem ') + X.bank[st.cap] + ' ' + px(l, 'de', R[l]) + '.';
+    if (st.k === 'opp') return cap1(a[l]) + (es ? ' y ' : ' e ') + b[l] + (es ? ' están a ambos lados ' : ' ficam em lados opostos ') + px(l, 'de', R[l]) + '.';
+    if (st.k === 'order') {
+      var nm = st.list.map(function (id) { return P[id][l]; });
+      if (es) return (st.axis === 'E' ? 'De oeste a este' : 'De sur a norte') + ' se encuentran ' + nm[0] + ', luego ' + nm[1] + ' y luego ' + nm[2] + '.';
+      return (st.axis === 'E' ? 'De oeste para leste' : 'De sul para norte') + ', você encontra ' + nm[0] + ', depois ' + nm[1] + ' e depois ' + nm[2] + '.';
+    }
+    return '';
+  }
+  /* conseil du roi en es / de / pt */
+  function hintX(l, RF, onr, from, to, c0, q0, far) {
+    var X = LX[l];
+    if (RF) {
+      if (l === 'de') return cap1(RF.gn) + ' kommt aus dem ' + X.dir[from] + (onr.length ? ', fließt ' + onr.map(function (p) { return gx('an', p.f.gd); }).join(' und dann ') + ' vorbei' : '') + ' und zieht nach ' + X.dir[to] + ' weiter.';
+      if (l === 'es') return cap1(RF.es) + ' baja del ' + X.bank[from] + (onr.length ? ', pasa por ' + onr.map(function (p) { return p.f.es; }).join(' y luego por ') : '') + ' y sigue hacia el ' + X.bank[to] + '.';
+      return cap1(RF.pt) + ' desce do ' + X.bank[from] + (onr.length ? ', passa ' + onr.map(function (p) { return px('pt', 'por', p.f.pt); }).join(' e depois ') : '') + ' e segue para o ' + X.bank[to] + '.';
+    }
+    var f = c0.f;
+    if (l === 'de') return cap1(f.gn) + (f.pl ? ' liegen ' : ' liegt ') + (far ? 'im ' + X.dir[q0] + ' des Gebiets.' : 'im Herzen des Gebiets.');
+    if (l === 'es') return cap1(f.es) + (f.pl ? ' están ' : ' está ') + (far ? 'en el ' + X.bank[q0] + ' de la comarca.' : 'en el corazón de la comarca.');
+    return cap1(f.pt) + (f.pl ? ' ficam ' : ' fica ') + (far ? 'no ' + X.bank[q0] + ' da região.' : 'no coração da região.');
+  }
+  /* minuscule en tête de phrase, seulement devant un article (les noms propres gardent leur majuscule) */
+  var LC = { fr: /^(Le|La|Les|L’|Du|Des|Sur|D’ouest|Du sud) ?/, en: /^(The|On|From) /, es: /^(El|La|Los|Las|En|De) /, de: /^(Der|Die|Das|Auf|Von) /, pt: /^(O|A|Os|As|No|De) / };
+  function lc1(s, l) { return LC[l].test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s; }
+  function replyT(pre, txt) { var o = {}; for (var l in pre) o[l] = pre[l] + lc1(txt[l], l); return o; }
 
   /* ───────── témoins ───────── */
   var WIT = [
-    ['odo', '👨‍🌾', 'Odo', 'Meunier', 'Miller'], ['bartolo', '🧔', 'Bartolo', 'Marchand', 'Merchant'], ['pip', '🧒', 'Pip', 'Enfant', 'Child'],
-    ['gaspard', '🎣', 'Gaspard', 'Pêcheur', 'Fisherman'], ['rufus', '💂', 'Rufus', 'Soldat', 'Soldier'], ['hermance', '👩‍🦳', 'Hermance', 'Vieille sage', 'Old sage'],
-    ['yann', '⚓', 'Yann', 'Marin', 'Sailor'], ['lise', '👁', 'Lise', 'Guetteuse', 'Lookout'], ['marcos', '🎩', 'Marcos', 'Contrebandier', 'Smuggler'],
-    ['brigitte', '🍺', 'Brigitte', 'Aubergiste', 'Innkeeper'], ['tom', '📐', 'Tom', 'Géomètre', 'Surveyor'], ['gil', '🏹', 'Gil', 'Chasseur', 'Hunter'],
-    ['hugo', '🪓', 'Hugo', 'Bûcheron', 'Woodcutter'], ['odile', '👵', 'Odile', 'Voisine', 'Neighbour'], ['morgane', '🔮', 'Morgane', 'Herboriste', 'Herbalist']
+    ['odo', '👨‍🌾', 'Odo', 'Meunier', 'Miller', 'Molinero', 'Müller', 'Moleiro'], ['bartolo', '🧔', 'Bartolo', 'Marchand', 'Merchant', 'Mercader', 'Händler', 'Mercador'],
+    ['pip', '🧒', 'Pip', 'Enfant', 'Child', 'Niño', 'Kind', 'Criança'], ['gaspard', '🎣', 'Gaspard', 'Pêcheur', 'Fisherman', 'Pescador', 'Fischer', 'Pescador'],
+    ['rufus', '💂', 'Rufus', 'Soldat', 'Soldier', 'Soldado', 'Soldat', 'Soldado'], ['hermance', '👩‍🦳', 'Hermance', 'Vieille sage', 'Old sage', 'Anciana sabia', 'Weise Alte', 'Velha sábia'],
+    ['yann', '⚓', 'Yann', 'Marin', 'Sailor', 'Marinero', 'Seemann', 'Marinheiro'], ['lise', '👁', 'Lise', 'Guetteuse', 'Lookout', 'Vigía', 'Späherin', 'Vigia'],
+    ['marcos', '🎩', 'Marcos', 'Contrebandier', 'Smuggler', 'Contrabandista', 'Schmuggler', 'Contrabandista'], ['brigitte', '🍺', 'Brigitte', 'Aubergiste', 'Innkeeper', 'Posadera', 'Wirtin', 'Estalajadeira'],
+    ['tom', '📐', 'Tom', 'Géomètre', 'Surveyor', 'Agrimensor', 'Landvermesser', 'Agrimensor'], ['gil', '🏹', 'Gil', 'Chasseur', 'Hunter', 'Cazador', 'Jäger', 'Caçador'],
+    ['hugo', '🪓', 'Hugo', 'Bûcheron', 'Woodcutter', 'Leñador', 'Holzfäller', 'Lenhador'], ['odile', '👵', 'Odile', 'Voisine', 'Neighbour', 'Vecina', 'Nachbarin', 'Vizinha'],
+    ['morgane', '🔮', 'Morgane', 'Herboriste', 'Herbalist', 'Herbolaria', 'Kräuterfrau', 'Herbolária']
   ];
-  var TRAIT_OK = [T('Parle peu, mais juste.', 'Says little, but says it right.'), T('Connaît le pays par cœur.', 'Knows the land by heart.'), T('A sillonné chaque chemin.', 'Has walked every path.'), T('Précise, presque trop.', 'Precise, almost too much.')];
-  var TRAIT_DOUBT = [T('Raconte volontiers… parfois trop.', 'Loves to talk… sometimes too much.'), T('Sa mémoire flanche, dit-on.', 'Their memory slips, they say.'), T('Pressé, répond sans réfléchir.', 'In a hurry, answers without thinking.')];
+  var TRAIT_OK = [T('Parle peu, mais juste.', 'Says little, but says it right.', 'Habla poco, pero con acierto.', 'Spricht wenig, aber treffend.', 'Fala pouco, mas com acerto.'),
+    T('Connaît le pays par cœur.', 'Knows the land by heart.', 'Conoce la tierra de memoria.', 'Kennt das Land in- und auswendig.', 'Conhece a terra de cor.'),
+    T('A sillonné chaque chemin.', 'Has walked every path.', 'Ha recorrido cada camino.', 'Ist jeden Weg gegangen.', 'Já percorreu cada caminho.'),
+    T('Précise, presque trop.', 'Precise, almost too much.', 'Precisión ante todo, casi demasiada.', 'Genau, fast zu genau.', 'Preciso, quase demais.')];
+  var TRAIT_DOUBT = [T('Raconte volontiers… parfois trop.', 'Loves to talk… sometimes too much.', 'Le encanta contar… a veces demasiado.', 'Erzählt gern … manchmal zu viel.', 'Adora contar… às vezes demais.'),
+    T('Sa mémoire flanche, dit-on.', 'Their memory slips, they say.', 'Dicen que le falla la memoria.', 'Das Gedächtnis lässt nach, sagt man.', 'Dizem que a memória anda falhando.'),
+    T('Pressé, répond sans réfléchir.', 'In a hurry, answers without thinking.', 'Siempre con prisa, responde sin pensar.', 'In Eile, antwortet ohne nachzudenken.', 'Sempre com pressa, responde sem pensar.')];
   var WHY = [
-    T('{n} a confondu sa gauche et sa droite : sa phrase décrivait la carte à l’envers.', '{n} mixed up left and right: the statement described the map backwards.'),
-    T('{n} parlait d’un autre chemin, plus ancien. Sa mémoire a mélangé deux lieux.', '{n} was thinking of an older path. Their memory mixed up two places.'),
-    T('{n} n’y est jamais allé : il répétait une rumeur de marché.', '{n} had never been there: it was just market gossip.')
+    T('{n} a confondu sa gauche et sa droite : sa phrase décrivait la carte à l’envers.', '{n} mixed up left and right: the statement described the map backwards.', '{n} confundió la izquierda con la derecha: su frase describía el mapa al revés.', '{n} hat links und rechts verwechselt: Die Aussage beschrieb die Karte spiegelverkehrt.', '{n} confundiu esquerda e direita: a frase descrevia o mapa ao contrário.'),
+    T('{n} parlait d’un autre chemin, plus ancien. Sa mémoire a mélangé deux lieux.', '{n} was thinking of an older path. Their memory mixed up two places.', '{n} pensaba en otro camino, más antiguo. Su memoria mezcló dos lugares.', '{n} dachte an einen anderen, älteren Weg. Das Gedächtnis hat zwei Orte vermischt.', '{n} pensava em outro caminho, mais antigo. A memória misturou dois lugares.'),
+    T('{n} n’y est jamais allé : il répétait une rumeur de marché.', '{n} had never been there: it was just market gossip.', '{n} nunca estuvo allí: repetía un rumor del mercado.', '{n} war nie dort: Es war nur Marktgeschwätz.', '{n} nunca esteve lá: repetia um boato de feira.')
   ];
   var KING = [
-    T('« Une contrée que nul n’a encore relevée. Les témoins attendent. Rapportez-moi une carte juste. »', '"A region no one has charted yet. The witnesses are waiting. Bring me a true map."'),
-    T('« Mes messagers se perdent dans ces terres. Écoutez les habitants, recoupez, et dessinez. »', '"My messengers keep getting lost in these lands. Listen to the locals, cross-check, and draw."'),
-    T('« Un seigneur me réclame cette contrée. Avant de la lui céder, je veux savoir ce qu’elle contient. »', '"A lord claims this region from me. Before I grant it, I want to know what it holds."'),
-    T('« On raconte tout et son contraire sur ce pays. Démêlez le vrai du faux. »', '"People say all sorts of things about this land. Sort the true from the false."')
+    T('« Une contrée que nul n’a encore relevée. Les témoins attendent. Rapportez-moi une carte juste. »', '"A region no one has charted yet. The witnesses are waiting. Bring me a true map."', '«Una comarca que nadie ha cartografiado todavía. Los testigos esperan. Tráigame un mapa fiel.»', '„Ein Gebiet, das noch niemand vermessen hat. Die Zeugen warten. Bringen Sie mir eine getreue Karte.“', '“Uma região que ninguém mapeou ainda. As testemunhas esperam. Traga-me um mapa fiel.”'),
+    T('« Mes messagers se perdent dans ces terres. Écoutez les habitants, recoupez, et dessinez. »', '"My messengers keep getting lost in these lands. Listen to the locals, cross-check, and draw."', '«Mis mensajeros se pierden en estas tierras. Escuche a los lugareños, contraste y dibuje.»', '„Meine Boten verirren sich in diesen Landen. Hören Sie die Bewohner an, vergleichen Sie und zeichnen Sie.“', '“Meus mensageiros se perdem nestas terras. Escute os moradores, compare e desenhe.”'),
+    T('« Un seigneur me réclame cette contrée. Avant de la lui céder, je veux savoir ce qu’elle contient. »', '"A lord claims this region from me. Before I grant it, I want to know what it holds."', '«Un señor me reclama esta comarca. Antes de cedérsela, quiero saber qué contiene.»', '„Ein Fürst fordert dieses Gebiet von mir. Bevor ich es ihm überlasse, will ich wissen, was darin liegt.“', '“Um senhor reivindica esta região. Antes de cedê-la, quero saber o que ela contém.”'),
+    T('« On raconte tout et son contraire sur ce pays. Démêlez le vrai du faux. »', '"People say all sorts of things about this land. Sort the true from the false."', '«De esta tierra se cuenta una cosa y la contraria. Separe lo verdadero de lo falso.»', '„Über dieses Land erzählt man alles und das Gegenteil. Trennen Sie Wahres von Falschem.“', '“Dizem de tudo sobre esta terra, e o contrário também. Separe o verdadeiro do falso.”')
   ];
-  var OUTRO = [T('Une contrée de plus dans l’atlas du royaume.', 'One more region in the kingdom’s atlas.'), T('Le roi range ta carte avec soin.', 'The king files your map with care.'), T('Les messagers ne se perdront plus.', 'The messengers will no longer get lost.')];
-  var NOTE = [T('Deux voix d’accord valent mieux qu’une voix sûre d’elle.', 'Two voices that agree beat one confident voice.'), T('Pars toujours d’un lieu dont tu es certain.', 'Always start from a place you are sure of.'), T('Une distance seule ne place rien : il faut un cap.', 'A distance alone places nothing: you need a bearing.'), T('Méfie-toi de celui qui contredit tout le monde.', 'Beware of the one who contradicts everyone.')];
+  var OUTRO = [T('Une contrée de plus dans l’atlas du royaume.', 'One more region in the kingdom’s atlas.', 'Una comarca más en el atlas del reino.', 'Ein Gebiet mehr im Atlas des Königreichs.', 'Mais uma região no atlas do reino.'),
+    T('Le roi range ta carte avec soin.', 'The king files your map with care.', 'El rey guarda tu mapa con cuidado.', 'Der König verwahrt deine Karte sorgfältig.', 'O rei guarda seu mapa com cuidado.'),
+    T('Les messagers ne se perdront plus.', 'The messengers will no longer get lost.', 'Los mensajeros ya no se perderán.', 'Die Boten werden sich nicht mehr verirren.', 'Os mensageiros não vão mais se perder.')];
+  var NOTE = [T('Deux voix d’accord valent mieux qu’une voix sûre d’elle.', 'Two voices that agree beat one confident voice.', 'Dos voces que coinciden valen más que una voz segura de sí.', 'Zwei Stimmen, die übereinstimmen, wiegen mehr als eine selbstsichere.', 'Duas vozes que concordam valem mais que uma voz cheia de certeza.'),
+    T('Pars toujours d’un lieu dont tu es certain.', 'Always start from a place you are sure of.', 'Parte siempre de un lugar del que estés seguro.', 'Beginne immer bei einem Ort, bei dem du dir sicher bist.', 'Comece sempre por um lugar de que você tem certeza.'),
+    T('Une distance seule ne place rien : il faut un cap.', 'A distance alone places nothing: you need a bearing.', 'Una distancia sola no sitúa nada: hace falta un rumbo.', 'Eine Entfernung allein verortet nichts: Es braucht eine Richtung.', 'Uma distância sozinha não situa nada: é preciso um rumo.'),
+    T('Méfie-toi de celui qui contredit tout le monde.', 'Beware of the one who contradicts everyone.', 'Desconfía de quien contradice a todo el mundo.', 'Misstraue dem, der allen widerspricht.', 'Desconfie de quem contradiz todo mundo.')];
   var SCENES = ['moulins', 'riviere', 'paturage', 'chateau', 'ruines', 'falaise'];
 
   function capOf(deg) { /* cap le plus proche et écart */
@@ -176,10 +291,11 @@
     var places = [], used = {}, roots = shuffle(ROOTS.slice()), ri = 0, saints = shuffle(SAINTS.slice());
     function okPos(x, y, minD) { for (var k = 0; k < places.length; k++) if (Math.hypot(places[k].x - x, places[k].y - y) < minD) return false; return true; }
     function mkName(type) {
-      var tp = TYPES[type], fr = tp.fr, en = tp.en;
-      if (/\{R\}/.test(fr + en)) { var r = roots[ri++ % roots.length]; fr = fr.split('de {R}').join(/^[AEIOUÉÈÂÎÔ]/.test(r) ? 'd’' + r : 'de ' + r).split('{R}').join(r); en = en.split('{R}').join(r); }
-      if (/\{S\}/.test(fr + en)) { var sn = saints.pop() || 'Roch'; fr = fr.split('{S}').join(sn); en = en.split('{S}').join(sn); }
-      return T(fr, en);
+      var tp = TYPES[type], fr = tp.fr, en = tp.en, es = tp.es, pt = tp.pt, dn = tp.de[0], dd = tp.de[1];
+      var sub = function (k, v) { en = en.split(k).join(v); es = es.split(k).join(v); pt = pt.split(k).join(v); dn = dn.split(k).join(v); dd = dd.split(k).join(v); };
+      if (/\{R\}/.test(fr + en)) { var r = roots[ri++ % roots.length]; fr = fr.split('de {R}').join(/^[AEIOUÉÈÂÎÔ]/.test(r) ? 'd’' + r : 'de ' + r).split('{R}').join(r); sub('{R}', r); }
+      if (/\{S\}/.test(fr + en)) { var sn = saints.pop() || 'Roch'; fr = fr.split('{S}').join(sn); es = es.split('{SS}').join(SAINTES[sn] ? 'Santa' : 'San'); pt = pt.split('{SS}').join(SAINTES[sn] ? 'Santa' : 'São'); sub('{S}', sn); }
+      var o = T(fr, en, es, dn, pt); o.gd = dd; return o;
     }
     var nOnRiver = river ? (diff === 0 ? 1 + (R() < .5 ? 1 : 0) : 2) : 0;
     var rtypes = shuffle(RIVERT.slice()), seen = {};
@@ -287,7 +403,7 @@
     /* ───── répartition entre témoins ───── */
     var who = shuffle(WIT.slice()).slice(0, D.wit + Math.min(wrongs.length, 1) - (wrongs.length ? 1 : 0) + (diff === 2 ? 1 : 0));
     who = who.slice(0, Math.max(D.wit, wrongs.length + 2));
-    var W = who.map(function (w) { return { id: w[0], emoji: w[1], name: T(w[2], w[2]), job: T(w[3], w[4]), statements: [], trait: pick(TRAIT_OK) }; });
+    var W = who.map(function (w) { return { id: w[0], emoji: w[1], name: T(w[2], w[2], w[2], w[2], w[2]), job: T(w[3], w[4], w[5], w[6], w[7]), statements: [], trait: pick(TRAIT_OK) }; });
     honest = shuffle(honest);
     honest.forEach(function (st, k) { W[k % W.length].statements.push(st); });
     var faulty = [];
@@ -295,20 +411,20 @@
       var w = W[W.length - 1 - k], bi = w.statements.indexOf(wq.fix);
       if (bi >= 0) { w.statements.splice(bi, 1); W[0].statements.push(wq.fix); }   /* un fautif ne se contredit pas lui-même */
       w.statements.push(wq.st); w.trait = pick(TRAIT_DOUBT);
-      w.why = (function (o) { return T(o.fr.split('{n}').join(w.name.fr), o.en.split('{n}').join(w.name.en)); })(pick(WHY));
+      w.why = (function (o) { var r = {}; for (var l in o) r[l] = o[l].split('{n}').join(w.name[l]); return r; })(pick(WHY));
       faulty.push(w.id);
       w.ask = { st: JSON.parse(JSON.stringify(wq.fix)), reply: null, fixFor: true };
     });
     /* jeton Question : une précision exacte (distance) sur un lieu dont le témoin parle déjà */
     W.forEach(function (w) {
-      if (w.ask) { var fs = w.ask.st; fs.exact = true; delete fs.approx; w.ask = { st: fs, reply: T('Je me suis peut-être trompé… Non, attends : ' + textOf(fs, P, RF).fr.replace(/^./, function (c) { return c.toLowerCase(); }), 'I may have been wrong… No, wait: ' + textOf(fs, P, RF).en.replace(/^./, function (c) { return c.toLowerCase(); })) }; return; }
+      if (w.ask) { var fs = w.ask.st; fs.exact = true; delete fs.approx; w.ask = { st: fs, reply: replyT({ fr: 'Je me suis peut-être trompé… Non, attends : ', en: 'I may have been wrong… No, wait: ', es: 'Quizá me equivoqué… No, espera: ', de: 'Vielleicht habe ich mich geirrt … Nein, warte: ', pt: 'Talvez eu tenha me enganado… Não, espera: ' }, textOf(fs, P, RF)) }; return; }
       var mine = w.statements.filter(function (s) { return s.k === 'rel'; })[0];
       var src = mine ? { a: mine.a, b: mine.b } : { a: pick(ids), b: pick(ids) };
       if (src.a === src.b) src.b = ids[(+src.a.slice(1) + 1) % ids.length];
       var d = Core.dist(pos(src.a), pos(src.b)) / scale, jj = Math.max(.25, Math.round(d * 4) / 4);
       var ex = { k: 'rel', a: src.a, b: src.b, j: jj, exact: true, tolRel: .2 };
       if (!holds(ex)) ex = relFull(src.a, src.b) || ex;
-      w.ask = { st: ex, reply: T('Pour être précis : ' + textOf(ex, P, RF).fr.replace(/^./, function (c) { return c.toLowerCase(); }), 'To be precise: ' + textOf(ex, P, RF).en.replace(/^./, function (c) { return c.toLowerCase(); })) };
+      w.ask = { st: ex, reply: replyT({ fr: 'Pour être précis : ', en: 'To be precise: ', es: 'Para ser exactos: ', de: 'Um genau zu sein: ', pt: 'Para ser preciso: ' }, textOf(ex, P, RF)) };
     });
     W.forEach(function (w) {
       w.statements.forEach(function (st) { st.text = textOf(st, P, RF); });
@@ -335,19 +451,22 @@
       var onr = places.filter(function (p) { return p.onRiver; }).sort(function (p, q) { return Core.dist(p, { x: a0[0], y: a0[1] }) - Core.dist(q, { x: a0[0], y: a0[1] }); });
       hint = T(cap1(RF.fr) + ' descend ' + FROMFR[from] + (onr.length ? ', passe par ' + onr.map(function (p) { return p.f.fr; }).join(' puis ') : '') + ' et file ' + TOFR[to] + '.',
         cap1(RF.en) + ' flows down from the ' + CAPEN[from] + (onr.length ? ', past ' + onr.map(function (p) { return p.f.en; }).join(' then ') : '') + ' and runs off to the ' + CAPEN[to] + '.');
+      ['es', 'de', 'pt'].forEach(function (l) { hint[l] = hintX(l, RF, onr, from, to); });
     } else {
       var c0 = places[0], q0 = capOf(Core.bearing({ x: 50, y: 50 }, c0)).k, far = Core.dist(c0, { x: 50, y: 50 }) > 15;
       hint = far ? T(cap1(c0.f.fr) + ' ' + est(c0.f) + ' ' + INFR[q0] + ' de la contrée.', cap1(c0.f.en) + ' ' + isEn(c0.f) + ' in the ' + CAPEN[q0] + ' of the region.')
         : T(cap1(c0.f.fr) + ' ' + est(c0.f) + ' au cœur de la contrée.', cap1(c0.f.en) + ' ' + isEn(c0.f) + ' at the heart of the region.');
+      ['es', 'de', 'pt'].forEach(function (l) { hint[l] = hintX(l, null, null, null, null, c0, q0, far); });
     }
     var tr = roots[ri++ % roots.length];
     var L = {
       id: 'g' + diff + '-' + seed, gen: { seed: seed, diff: diff }, scene: pick(SCENES),
-      title: pick([T('Les Terres de ' + tr, 'The Lands of ' + tr), T('La Marche de ' + tr, 'The March of ' + tr), T('Le Pays de ' + tr, 'The Country of ' + tr), T('Le Val de ' + tr, 'The Vale of ' + tr)]),
+      title: pick([T('Les Terres de ' + tr, 'The Lands of ' + tr, 'Las Tierras de ' + tr, 'Die Lande von ' + tr, 'As Terras de ' + tr), T('La Marche de ' + tr, 'The March of ' + tr, 'La Marca de ' + tr, 'Die Mark ' + tr, 'A Marca de ' + tr),
+        T('Le Pays de ' + tr, 'The Country of ' + tr, 'El País de ' + tr, 'Das Land ' + tr, 'O País de ' + tr), T('Le Val de ' + tr, 'The Vale of ' + tr, 'El Valle de ' + tr, 'Das Tal von ' + tr, 'O Vale de ' + tr)]),
       scale: scale, tol: D.tol, tokens: { ask: D.tokens.ask, scout: D.tokens.scout },
       king: pick(KING), hint: hint, terrain: terrain,
-      places: places.map(function (p) { return { id: p.id, type: p.type, name: p.name, truth: [p.x, p.y] }; }),
-      paths: river ? [{ id: 'riviere', type: 'river', name: T(cap1(rName.fr), cap1(rName.en)), truth: river.map(function (q) { return [Math.round(q[0]), Math.round(q[1])]; }) }] : [],
+      places: places.map(function (p) { return { id: p.id, type: p.type, name: T(p.name.fr, p.name.en, p.name.es, p.name.de, p.name.pt), truth: [p.x, p.y] }; }),
+      paths: river ? [{ id: 'riviere', type: 'river', name: T(cap1(rName.fr), cap1(rName.en), cap1(rName.es), cap1(rName.de), cap1(rName.pt)), truth: river.map(function (q) { return [Math.round(q[0]), Math.round(q[1])]; }) }] : [],
       witnesses: W, faulty: faulty, scouts: scouts, outro: pick(OUTRO), note: pick(NOTE)
     };
     /* contrôle au solveur : si une carte qui respecte tous les indices vrais peut encore être loin de la vérité,
