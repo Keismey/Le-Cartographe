@@ -38,7 +38,7 @@ var musicMap = {}, musicJs = (function () {
   return 'window.MUSIC=' + JSON.stringify(o) + ';';
 })();
 var logo = (function () { try { return 'window.STUDIO_LOGO="data:image/webp;base64,' + fs.readFileSync(path.join(__dirname, 'assets', 'out', 'keismey-studio.webp')).toString('base64') + '";'; } catch (e) { return ''; } })();
-var jsParts = function (assets) { return logo + '\n;\n' + assets + '\n;\n' + ['core.js', 'levels.js', 'levels-acte2.js', 'gen.js', 'i18n.js', 'terrain.js', 'art.js', 'cloud.js'].map(S).join('\n;\n') + '\n;\n' + musicJs + '\n;\n' + S('app.js'); };
+var jsParts = function (assets) { return logo + '\n;\n' + assets + '\n;\n' + ['core.js', 'levels.js', 'levels-acte2.js', 'gen.js', 'i18n.js', 'i18n-es.js', 'i18n-de.js', 'i18n-pt.js', 'terrain.js', 'art.js', 'cloud.js'].map(S).join('\n;\n') + '\n;\n' + musicJs + '\n;\n' + S('app.js'); };
 var js = jsParts(S('assets.js')), jsPage = jsParts(assetsJs);
 var b64 = function (f) { try { return fs.readFileSync(path.join(__dirname, 'assets', 'out', f)).toString('base64'); } catch (e) { return ''; } };
 var ic96 = b64('icon-192.png');
@@ -52,7 +52,7 @@ var og = '<meta name="description" content="' + DESC + '">' +
   '<meta property="og:type" content="website"><meta property="og:site_name" content="Keismey Studio"><meta property="og:title" content="Le Cartographe">' +
   '<meta property="og:description" content="' + DESC + '"><meta property="og:url" content="' + URL_ + '">' +
   '<meta property="og:image" content="' + URL_ + 'og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">' +
-  '<meta property="og:image:alt" content="Le Cartographe · Keismey Studio"><meta property="og:locale" content="fr_FR"><meta property="og:locale:alternate" content="en_GB">' +
+  '<meta property="og:image:alt" content="Le Cartographe · Keismey Studio"><meta property="og:locale" content="fr_FR"><meta property="og:locale:alternate" content="en_GB"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="pt_BR">' +
   '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Le Cartographe"><meta name="twitter:description" content="' + DESC + '"><meta name="twitter:image" content="' + URL_ + 'og.jpg">';
 var swReg = '<script>if("serviceWorker" in navigator&&/^https?:/.test(location.protocol)){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>';
 var cfBeacon = "<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{\"token\": \"cdb82226cd1b401d9e4f4e899f9b8425\"}'></script><!-- End Cloudflare Web Analytics -->";

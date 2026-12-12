@@ -2,7 +2,7 @@
 
 Jeu navigateur mobile d'enquête et de cartographie (Keismey Studio) : des témoins décrivent un pays, certains se trompent ; tu recoupes leurs phrases, poses les lieux, traces les rivières, puis remets ta carte au roi.
 
-**État : v1.7** — 10 contrées (acte 2 en cours), contrée du jour, mode libre, français / anglais. Installable en application (PWA), jouable hors ligne après la première visite.
+**État : v1.7** — 10 contrées (acte 2 en cours), contrée du jour, mode libre, en français, anglais, espagnol, allemand et portugais (Brésil). Installable en application (PWA), jouable hors ligne après la première visite.
 
 Jouer : https://keismey.github.io/Le-Cartographe/
 
@@ -14,6 +14,7 @@ Jouer : https://keismey.github.io/Le-Cartographe/
 node build.js               # assemble src/* dans dist/
 node test/test.js --rapide  # indices vrais/faux, couverture, score (quelques secondes)
 node test/gen-test.js 60 --solveur   # contrées générées : cohérence et carte bien déterminée (quelques secondes)
+node test/i18n-test.js      # traductions : interface, textes des contrées, contrée du jour dans les 5 langues
 node test/test.js           # tout, y compris le solveur qui vérifie que chaque contrée a une solution (plus de 5 minutes)
 ```
 Le build demande Node et Python 3 avec `fonttools` et `brotli` (conversion des polices en woff2) : `pip install fonttools brotli`.
@@ -27,7 +28,11 @@ GitHub Pages sert la racine de la branche `main` (`.nojekyll` présent). `build.
 - `src/core.js` : moteur pur (évaluation des indices, recalage, score), testé par `test/test.js`
 - `src/levels.js` : les contrées (données)
 - `src/gen.js` : générateur de contrées (contrée du jour ; 3 difficultés). Tire une carte, écrit des témoignages vrais en reliant chaque lieu à ceux déjà décrits, glisse des erreurs, puis ajoute des témoignages tant que le solveur trouve une carte trop éloignée de la vérité. La contrée du jour a la même graine pour tout le monde (la date) ; sa difficulté suit le jour de la semaine (lundi-mardi facile, week-end difficile).
-- `src/i18n.js` : textes FR/EN, notes de mise à jour
+- `src/i18n.js` : textes FR/EN, notes de mise à jour ; `src/i18n-es.js`, `i18n-de.js`, `i18n-pt.js` : espagnol, allemand, portugais du Brésil
+  - Langue : celle de l'appareil au premier lancement (anglais si elle n'est pas prise en charge), `?lang=es|de|pt|fr|en` dans l'adresse, pastille en haut à droite de l'écran titre ou Options.
+  - Les contrées restent écrites en `T(fr, en)` ; chaque fichier de langue traduit leurs phrases dans `textes`, indexées par la phrase française exacte. **Nouvelle contrée ou phrase modifiée** : `node test/i18n-test.js --manques` liste les phrases à ajouter dans chaque fichier (en attendant, le jeu les affiche en anglais).
+  - La contrée du jour (`src/gen.js`) écrit elle-même ses phrases dans les cinq langues (articles, contractions, datif allemand).
+  - Lexique : contrée = comarca / Gebiet / região ; Carnet = Cuaderno / Notizbuch / Caderno ; Éclaireur = Explorador / Kundschafter / Batedor ; Règle-journées = Regla de días / Tageslineal / Régua de dias ; lieue = legua / Meile / légua.
 - `src/terrain.js`, `src/art.js` : zones de terrain au crayon, tampons vectoriels, parchemin, rose des vents
 - `src/assets.js` : images du jeu en WebP base64 (généré par `assets/process.py`). Pour la page du site, `build.js` les écrit en fichiers dans `img/` et convertit les polices de `src/fonts.css` en woff2 dans `fonts/` : la page fait ~380 Ko au lieu de 3,8 Mo, et le service worker garde ces fichiers pour le hors-ligne. `artifact.html` garde tout embarqué.
 - `src/app.js` : interface et interactions ; `src/style.css`, `src/fonts.css` : styles et polices
