@@ -1291,7 +1291,9 @@
     } catch (e) { toast(t('exportFail')); }
   }
   /* Texte partagé avec l'image : contrée + étoiles + score (rien du tracé ni des indices), lien vers le jeu */
-  var SHARE_URL = 'https://keismey.github.io/Le-Cartographe/';
+  /* appli Android (build.js --appli) : pas de hub ni de lien de soutien, partage vers la fiche du Play Store */
+  var APPLI = !!window.APPLI;
+  var SHARE_URL = APPLI ? 'https://play.google.com/store/apps/details?id=com.keismey.cartographe' : 'https://keismey.github.io/Le-Cartographe/';
   function shareText(o) {
     var head, line = '';
     if (o.stars != null) {
@@ -1299,7 +1301,7 @@
       head = t('shareHead', { n: o.final.level.id, title: o.title });
       line = st + ' ' + Math.round(o.score) + ' %';
     } else head = t('shareFree', { title: o.title });
-    return [head, line, SHARE_URL + '?lang=' + I.lang].filter(Boolean).join('\n');
+    return [head, line, (APPLI ? SHARE_URL : SHARE_URL + '?lang=' + I.lang)].filter(Boolean).join('\n');
   }
   function copyText(text) {
     try { if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return legacyCopy(text); }); } catch (e) {}
@@ -1407,8 +1409,8 @@
       grp(t('grpStudio'), [
         lrow('btn-notes', t('notesBtn'), openNotes),
         window.KS ? lrow('btn-bug', t('bugBtn'), function () { persistNow(); window.KS.bug('Le Cartographe', I.lang); }) : null,
-        window.KS ? lrow('btn-support', t('supportBtn'), function () { window.KS.support(); }) : null,
-        lrow('btn-hub', t('hubBtn'), function () { persistNow(); if (window.KSBack) window.KSBack.toHub(); }),
+        window.KS && !APPLI ? lrow('btn-support', t('supportBtn'), function () { window.KS.support(); }) : null,
+        APPLI ? null : lrow('btn-hub', t('hubBtn'), function () { persistNow(); if (window.KSBack) window.KSBack.toHub(); }),
         lrow('btn-reset', t('reset'), openReset, 'danger')
       ]),
       h('p', { class: 'help', id: 'save-status', text: (window.Cloud && window.Cloud.active()) ? t('saveCloud') : t('saveLocal') }),
@@ -2000,7 +2002,7 @@
     if (R.stars >= 1) pad.appendChild(h('div', { class: 'orlan' }, [portraitKey(R.stars >= 3 ? 'orlan_clin' : 'orlan', 'sm'), h('div', {}, ['« ' + loc(L.note) + ' »'])]));
   }
   function shareDaily(L, R) {
-    var txt = t('shareText', { d: dayLabel(L.gen.seed), s: '★'.repeat(R.stars) + '☆'.repeat(3 - R.stars), p: Math.round(R.sc.score) }) + '\nhttps://keismey.github.io/Le-Cartographe/';
+    var txt = t('shareText', { d: dayLabel(L.gen.seed), s: '★'.repeat(R.stars) + '☆'.repeat(3 - R.stars), p: Math.round(R.sc.score) }) + '\n' + SHARE_URL;
     try { if (navigator.share) { navigator.share({ text: txt }).catch(function () {}); return; } } catch (e) {}
     try { navigator.clipboard.writeText(txt).then(function () { toast(t('copied')); }, function () { toast(txt); }); } catch (e) { toast(txt); }
   }
@@ -2161,6 +2163,7 @@
       if (S.screen === 'game') { if (S.free) leaveFree(); else { persistProgress(); go('atlas'); } return null; }
       if (S.screen === 'briefing' || S.screen === 'free') { go('atlas'); return null; }
       if (S.screen === 'atlas') { buildTitle(); go('title'); return null; }
+      if (APPLI) return 'hub';   /* appli : retour depuis l'écran titre = fermer, comme toute appli Android */
       modal([
         h('h2', { text: t('leaveT') }), h('p', { class: 'hint', text: t('leaveX') }),
         h('div', { class: 'btnrow' }, [

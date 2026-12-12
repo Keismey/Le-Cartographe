@@ -41,3 +41,12 @@ GitHub Pages sert la racine de la branche `main` (`.nojekyll` présent). `build.
   - `fonts/` : licences OFL des polices
 - `music/` à la racine : les musiques, en un seul exemplaire. `build.js` les lit là (empreinte `?v=` pour le cache) et les copie dans `dist/music/` ; pour changer une musique, remplacer le fichier dans `music/` puis relancer le build.
 - `icon-*.png`, `cover.webp`, `og.jpg` à la racine : fichiers publiés (`og.jpg` : image de partage 1200×630 ; `cover.webp` : image de couverture)
+
+## Appli Android (Play Store)
+
+Même principe qu'Oxyblox : Capacitor 8, construit par GitHub Actions.
+
+- `node build.js --appli DIR` : version appli du jeu (pas de service worker, pas de mesure d'audience, pas de hub ni de lien de soutien ; le partage pointe vers la fiche du Play Store ; le bouton retour d'Android ferme le jeu depuis l'écran titre).
+- `android-app/` : `capacitor.config.json` (id `com.keismey.cartographe`), `MainActivity.java` (plein écran), `icones.py`, `ks-back.js` (retour Android).
+- Une seule fois : créer le secret `KEYSTORE_PASSWORD`, lancer l'action « Créer la clé Android », puis enregistrer le contenu de `KEYSTORE_BASE64.txt` dans le secret `KEYSTORE_BASE64` et garder `upload.jks` en lieu sûr.
+- Ensuite : action « Appli Android » avec un numéro de version → l'AAB à envoyer sur la Play Console (et un APK signé).

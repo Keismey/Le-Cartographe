@@ -85,3 +85,28 @@ fs.writeFileSync(path.join(__dirname, 'dist', 'manifest.webmanifest'), JSON.stri
 }, null, 2));
 fs.writeFileSync(path.join(__dirname, 'dist', 'sw.js'), fs.readFileSync(path.join(__dirname, 'src', 'sw.js'), 'utf8').replace('__VERSION__', ver).replace('__FILES__', JSON.stringify(Object.keys(outFiles).map(function (p) { return p + full.split(p)[1].match(/^\?v=[0-9a-f]+/)[0]; }))).replace('__MUSIC__', JSON.stringify(Object.values(musicMap))));
 console.log('PWA : version ' + ver);
+
+/* ---------- Version appli Android : node build.js --appli DIR (voir .github/workflows/android.yml) ----------
+   Pas de service worker, pas de mesure d'audience, pas de lien vers le hub ; bouton retour d'Android (android-app/ks-back.js). */
+var ai = process.argv.indexOf('--appli');
+if (ai > 0) {
+  var out = path.resolve(process.argv[ai + 1]);
+  var studio = S('ks-studio.js');
+  [["var DIR = location.pathname.split('/')[1] || '';", "var DIR = 'Le-Cartographe';"],
+   ["var SYNC_API = 'https://ks-sync.keismeystudio.workers.dev/v1/';", "var SYNC_API = '';"]].forEach(function (r) {
+    if (studio.indexOf(r[0]) < 0) throw new Error('ks-studio.js : ' + r[0]); studio = studio.replace(r[0], r[1]);
+  });
+  var back = fs.readFileSync(path.join(__dirname, 'android-app', 'ks-back.js'), 'utf8');
+  var app = '<!doctype html>\n<html lang="fr"><head><meta charset="utf-8">' +
+    '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">' +
+    '<meta name="theme-color" content="#15242c"><title>' + title + '</title>' +
+    '<style>' + cssPage + '</style></head><body>' + body + '<script>window.APPLI=true;</script><script>' + studio + '</script><script>' + back + '</script><script>' + jsPage + '</script></body></html>\n';
+  if (/cloudflare|serviceWorker\.register/.test(app.replace(jsPage, ''))) throw new Error('appli : script du site resté');
+  fs.mkdirSync(out, { recursive: true });
+  fs.writeFileSync(path.join(out, 'index.html'), app);
+  var cp = function (rel) { var a = path.join(__dirname, 'dist', rel), b = path.join(out, rel); fs.mkdirSync(path.dirname(b), { recursive: true }); fs.copyFileSync(a, b); };
+  Object.keys(outFiles).forEach(cp);
+  Object.keys(musicMap).forEach(function (k) { cp(musicMap[k].split('?')[0]); });
+  ['icon-192.png', 'icon-512.png', 'icon-maskable.png'].forEach(cp);
+  console.log('appli : ' + out + ' (' + Math.round(app.length / 1024) + ' Ko)');
+}

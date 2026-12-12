@@ -1,0 +1,11 @@
+{
+  "appId": "com.keismey.cartographe",
+  "appName": "Le Cartographe",
+  "webDir": "www",
+  "backgroundColor": "#15242c",
+  "plugins": {
+    "SystemBars": {
+      "hidden": true
+    }
+  }
+}
