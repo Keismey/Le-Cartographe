@@ -417,6 +417,8 @@
   function portraitKey(key, cls) { var s = Art.src('portraits.' + key); return s ? framed(s, cls) : null; }
   function vIcon(verdict, cls) { return ico(verdict === 'ok' ? 'verdict_ok' : (verdict === 'near' ? 'verdict_presque' : 'verdict_rate'), cls); }
   function starsText(n) { var s = h('span', { class: 'starsrow', 'aria-label': t('stars', { n: n }) }); starImgs(n).forEach(function (x) { s.appendChild(x); }); return s; }
+  var ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+  var ACTS = [null, { fr: 'Le Royaume', en: 'The Kingdom' }, { fr: 'Les Lieues du Nord', en: 'The Northern Leagues' }, { fr: 'Les Brouillons d’Orlan', en: 'Orlan’s Drafts' }, { fr: 'La Boussole folle', en: 'The Wayward Compass' }];
   function renderAtlas() {
     var el = $('#atlas'); clear(el);
     el.appendChild(h('div', { class: 'topbar gutter' }, [
@@ -427,19 +429,36 @@
     var body = h('div', { class: 'body scroll gutter' });
     body.appendChild(h('p', { class: 'lead', text: t('atlasText') }));
     if (exploreUnlocked()) exploreCards().forEach(function (c) { body.appendChild(c); });
-    LEVELS.forEach(function (L, i) {
-      var open = unlocked(i), p = save.progress[L.id], inprog = !!save.inprogress[L.id];
-      var tsrc = thumbFor(L, p), th = tsrc ? h('img', { class: 'thumb', src: tsrc, alt: '' }) : (Art.src('scenes.' + L.scene) ? h('img', { class: 'thumb', src: Art.src('scenes.' + L.scene), alt: '' }) : h('div', { class: 'thumb', text: String(L.id) }));
-      var btn = h('button', { class: 'region', disabled: open ? null : true, id: 'region-' + L.id, onclick: function () { audio(); if (p && p.stars >= 1) openFinished(i); else openBriefing(i); } }, [
-        th,
-        h('div', { class: 'meta' }, [
-          h('div', { class: 'sub', text: t('region', { n: L.id }) }),
-          h('div', { class: 'nm', text: loc(L.title) }),
-          h('div', { class: 'sub', text: open ? (p ? t('best', { s: Math.round(p.score) }) : (inprog ? t('resume') : '')) : t('locked') })
-        ]),
-        open ? starsText(p ? p.stars : 0) : null
-      ]);
-      body.appendChild(btn);
+    /* contrées regroupées par acte, en tuiles sur deux colonnes */
+    var acts = [];
+    LEVELS.forEach(function (L, i) { var a = L.act || 1; if (!acts[a]) acts[a] = []; acts[a].push(i); });
+    acts.forEach(function (idxs, a) {
+      if (!idxs) return;
+      var got = 0, tot = idxs.length * 3;
+      idxs.forEach(function (i) { var p = save.progress[LEVELS[i].id]; if (p) got += p.stars || 0; });
+      var meta = ACTS[a] || { fr: '', en: '' };
+      body.appendChild(h('div', { class: 'acthead', id: 'act-' + a }, [
+        h('div', {}, [h('small', { text: t('actN', { n: ROMAN[a] || a }) }), h('h3', { text: loc(meta) })]),
+        h('span', { class: 'actstars', text: t('starsOf', { a: got, b: tot }) })
+      ]));
+      body.appendChild(h('div', { class: 'actbar' }, [h('i', { style: 'width:' + Math.round(100 * got / tot) + '%' })]));
+      var grid = h('div', { class: 'actgrid' });
+      idxs.forEach(function (i) {
+        var L = LEVELS[i], open = unlocked(i), p = save.progress[L.id], inprog = !!save.inprogress[L.id];
+        var tsrc = thumbFor(L, p), scn = Art.src('scenes.' + L.scene);
+        var th = tsrc ? h('img', { class: 'thumb', src: tsrc, alt: '' }) : (scn ? h('img', { class: 'thumb', src: scn, alt: '' }) : h('div', { class: 'thumb', text: String(L.id) }));
+        var next = open && !p;
+        grid.appendChild(h('button', { class: 'region tile' + (next ? ' next' : ''), disabled: open ? null : true, id: 'region-' + L.id, onclick: function () { audio(); if (p && p.stars >= 1) openFinished(i); else openBriefing(i); } }, [
+          th,
+          next ? h('span', { class: 'tag', text: inprog ? t('resume') : t('toPlay') }) : null,
+          !open ? h('span', { class: 'lock', 'aria-hidden': 'true' }) : null,
+          h('div', { class: 'meta' }, [
+            h('div', { class: 'nm', text: L.id + ' · ' + loc(L.title) }),
+            open ? (p ? starsText(p.stars) : null) : h('div', { class: 'sub', text: t('locked') })
+          ])
+        ]));
+      });
+      body.appendChild(grid);
     });
     if (!exploreUnlocked()) exploreCards().forEach(function (c) { body.appendChild(c); });
     body.appendChild(freeCard());
@@ -1357,27 +1376,40 @@
       onchange: function () { persist(); if (k === 'sv') sfx('stamp'); } });
     return h('label', { class: 'setrow vol' }, [h('span', { text: t(label) }), r, out]);
   }
+  /* Options : liste groupée, interrupteurs pour les réglages oui/non, lignes avec flèche pour les actions */
+  function swt(id, label, on, fn) {
+    return h('div', { class: 'setrow' }, [h('span', { text: label }),
+      h('button', { class: 'switch' + (on ? ' on' : ''), id: id, role: 'switch', 'aria-checked': on ? 'true' : 'false', 'aria-label': label, onclick: function () { sfx('pick'); fn(!on); } }, [h('i')])]);
+  }
+  function lrow(id, label, fn, cls) { return h('button', { class: 'lrow' + (cls ? ' ' + cls : ''), id: id, onclick: fn }, [h('span', { text: label })]); }
+  function grp(title, kids) { return h('section', { class: 'optgroup' }, [h('h3', { text: title }), h('div', { class: 'ogbox' }, kids)]); }
   function openSettings() {
     var s = save.settings;
     modal([
       h('h2', { text: t('settingsTitle') }),
-      vol('music', 'mv'),
-      vol('sound', 'sv'),
-      h('div', { class: 'setrow' }, [h('span', { text: t('vibration') }), seg([['1', t('on')], ['0', t('off')]], s.vibrate ? '1' : '0', function (v) { s.vibrate = v === '1'; persist(); openSettings(); })]),
-      h('div', { class: 'setrow' }, [h('span', { text: t('lang') }), seg([['fr', 'Français'], ['en', 'English']], I.lang, function (v) { s.lang = v; persist(); refreshUI(); openSettings(); })]),
-      h('div', { class: 'setrow' }, [h('span', { text: t('textSize') }), seg([[0, 'A'], [1, 'A+'], [2, 'A++']], s.textSize, function (v) { s.textSize = +v; persist(); refreshUI(); openSettings(); })]),
-      h('div', { class: 'setrow' }, [h('span', { text: t('colorblind') }), seg([['0', t('off')], ['1', t('on')]], s.cb ? '1' : '0', function (v) { s.cb = v === '1'; persist(); refreshUI(); openSettings(); })]),
-      installEv ? h('div', { class: 'setrow' }, [h('span', { text: t('installApp') }), h('button', { class: 'btn small', id: 'btn-install', text: t('install'), onclick: function () { var ev = installEv; installEv = null; try { ev.prompt(); } catch (x) {} closeModal(); } })]) : null,
-      h('div', { class: 'optstack' }, [
-        h('button', { class: 'btn', id: 'btn-saveio', text: window.KS ? t('saveIo') : t('exportSave') + ' / ' + t('importSave'), onclick: function () {
-          if (window.KS) { closeModal(); persistNow(); window.KS.saveDialog({ lang: I.lang, keys: [KEY, KEY + '.bak'], save: persistNow, file: 'le-cartographe', accent: '#d6b25a' }); } else openSaveIO(); } }),
-        h('button', { class: 'btn', id: 'btn-notes', text: t('notesBtn'), onclick: openNotes }),
-        h('button', { class: 'btn', id: 'btn-tuto', text: t('tutBtn'), onclick: startTuto }),
-        h('button', { class: 'btn', id: 'btn-title', text: t('titleScreen'), onclick: function () { persistNow(); closeModal(); buildTitle(); go('title'); } }),
-        window.KS ? h('button', { class: 'btn', id: 'btn-bug', text: t('bugBtn'), onclick: function () { persistNow(); window.KS.bug('Le Cartographe', I.lang); } }) : null,
-        window.KS ? h('button', { class: 'btn', id: 'btn-support', text: t('supportBtn'), onclick: function () { window.KS.support(); } }) : null,
-        h('button', { class: 'btn', id: 'btn-hub', text: t('hubBtn'), onclick: function () { persistNow(); if (window.KSBack) window.KSBack.toHub(); } }),
-        h('button', { class: 'btn', id: 'btn-reset', text: t('reset'), onclick: openReset })
+      grp(t('grpSound'), [
+        vol('music', 'mv'),
+        vol('sound', 'sv'),
+        swt('sw-vibrate', t('vibration'), !!s.vibrate, function (v) { s.vibrate = v; persist(); openSettings(); })
+      ]),
+      grp(t('grpDisplay'), [
+        h('div', { class: 'setrow' }, [h('span', { text: t('lang') }), seg([['fr', 'Français'], ['en', 'English']], I.lang, function (v) { s.lang = v; persist(); refreshUI(); openSettings(); })]),
+        h('div', { class: 'setrow' }, [h('span', { text: t('textSize') }), seg([[0, 'A'], [1, 'A+'], [2, 'A++']], s.textSize, function (v) { s.textSize = +v; persist(); refreshUI(); openSettings(); })]),
+        swt('sw-cb', t('colorblind'), !!s.cb, function (v) { s.cb = v; persist(); refreshUI(); openSettings(); }),
+        installEv ? h('div', { class: 'setrow' }, [h('span', { text: t('installApp') }), h('button', { class: 'btn small', id: 'btn-install', text: t('install'), onclick: function () { var ev = installEv; installEv = null; try { ev.prompt(); } catch (x) {} closeModal(); } })]) : null
+      ]),
+      grp(t('grpGame'), [
+        lrow('btn-tuto', t('tutBtn'), startTuto),
+        lrow('btn-saveio', window.KS ? t('saveIo') : t('exportSave') + ' / ' + t('importSave'), function () {
+          if (window.KS) { closeModal(); persistNow(); window.KS.saveDialog({ lang: I.lang, keys: [KEY, KEY + '.bak'], save: persistNow, file: 'le-cartographe', accent: '#d6b25a' }); } else openSaveIO(); }),
+        lrow('btn-title', t('titleScreen'), function () { persistNow(); closeModal(); buildTitle(); go('title'); })
+      ]),
+      grp(t('grpStudio'), [
+        lrow('btn-notes', t('notesBtn'), openNotes),
+        window.KS ? lrow('btn-bug', t('bugBtn'), function () { persistNow(); window.KS.bug('Le Cartographe', I.lang); }) : null,
+        window.KS ? lrow('btn-support', t('supportBtn'), function () { window.KS.support(); }) : null,
+        lrow('btn-hub', t('hubBtn'), function () { persistNow(); if (window.KSBack) window.KSBack.toHub(); }),
+        lrow('btn-reset', t('reset'), openReset, 'danger')
       ]),
       h('p', { class: 'help', id: 'save-status', text: (window.Cloud && window.Cloud.active()) ? t('saveCloud') : t('saveLocal') }),
       h('p', { class: 'help', text: 'Le Cartographe · ' + t('version') + ' · Keismey Studio. ' + t('about') }),

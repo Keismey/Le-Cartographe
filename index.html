@@ -708,6 +708,47 @@ img.bigthumb { width: min(100%, 340px); height: auto; }
 #g-title small { font-family: var(--font-sc); font-size: .62em; letter-spacing: .05em; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #g-title span { font-family: var(--font-display); font-size: .95em; letter-spacing: 0; color: var(--paper); overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 #bar .btn.seal { font-size: .86em; line-height: 1.1; }
+
+/* atlas : actes et tuiles */
+.acthead { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 10px; }
+.acthead small { display: block; font-family: var(--font-sc); font-size: .9em; letter-spacing: .05em; color: var(--muted); }
+.acthead h3 { font-family: var(--font-display); font-weight: 400; font-size: 1.45em; color: #f6ecd0; letter-spacing: 0; line-height: 1.1; }
+.actstars { font-size: .9em; color: var(--brass); padding-bottom: 3px; white-space: nowrap; }
+.actbar { flex: none; width: 100%; height: 6px; border-radius: 3px; background: #2a434e; overflow: hidden; margin: 2px 0 4px; }
+.actbar i { display: block; height: 100%; background: var(--brass); }
+.actgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (min-width: 640px) { .actgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 960px) { .actgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.region.tile { position: relative; flex-direction: column; align-items: stretch; gap: 0; padding: 0; min-height: 0; overflow: hidden; border-radius: 14px; }
+.region.tile .thumb { width: 100%; height: auto; aspect-ratio: 16 / 10; border: 0; border-radius: 0; box-shadow: none; font-size: 2em; }
+.region.tile .meta { padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 4px; }
+.region.tile .nm { font-size: 1.02em; line-height: 1.15; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.region.tile .sub { font-family: var(--font-ui); font-size: .85em; letter-spacing: 0; }
+.region.tile .starsrow img { width: 18px; height: 18px; }
+.region.tile.next { border: 2px solid var(--brass); }
+.region.tile .tag { position: absolute; top: 8px; left: 8px; padding: 3px 9px; border-radius: 10px; background: var(--seal); color: #fff7e8; font-family: var(--font-ui); font-size: .78em; font-weight: 700; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+.region.tile .lock { position: absolute; left: 50%; top: 0; width: 28px; height: 28px; margin: calc(31% - 14px) 0 0 -14px; background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c9d3cf' stroke-width='2' stroke-linecap='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E"); }
+
+/* options : groupes, interrupteurs, lignes */
+#modal .optgroup { display: flex; flex-direction: column; gap: 4px; }
+#modal .optgroup h3 { font-family: var(--font-sc); font-weight: 400; font-size: .95em; letter-spacing: .05em; color: #6b5536; margin: 4px 4px 0; }
+#modal .ogbox { border-radius: 12px; border: 1px solid #c9b78c; background: rgba(255,250,235,.55); overflow: hidden; }
+#modal .ogbox > * { padding: 2px 12px; border-bottom: 1px solid #ddcfa8; min-height: 48px; box-sizing: border-box; }
+#modal .ogbox > *:last-child { border-bottom: 0; }
+#modal .ogbox .seg { gap: 0; padding: 3px; border-radius: 10px; background: #e3d5ad; border: 0; min-height: 0; }
+#modal .ogbox .seg .btn { min-height: 38px; border: 0; border-radius: 8px; background: transparent; box-shadow: none; font-family: var(--font-ui); font-weight: 600; font-size: .92em; letter-spacing: 0; text-transform: none; color: #3a2c1c; }
+#modal .ogbox .seg .btn.on { background: #d2a94b; color: #241a08; box-shadow: 0 1px 2px rgba(0,0,0,.25); }
+.switch { flex: none; position: relative; width: 52px; height: 32px; border-radius: 16px; border: 0; padding: 0; cursor: pointer; background: #b9ab88; transition: background .15s; }
+.switch i { position: absolute; left: 3px; top: 3px; width: 26px; height: 26px; border-radius: 13px; background: #fffaf0; box-shadow: 0 1px 3px rgba(0,0,0,.35); transition: transform .15s; }
+.switch.on { background: #3f8a52; }
+.switch.on i { transform: translateX(20px); }
+.lrow { display: flex; align-items: center; justify-content: space-between; width: 100%; border: 0; background: transparent; text-align: left; cursor: pointer; font-family: var(--font-display); font-size: 1.08em; color: #3a2c1c; }
+.lrow::after { content: ''; width: 9px; height: 9px; border-right: 2px solid #8a6a2a; border-top: 2px solid #8a6a2a; transform: rotate(45deg); margin-right: 4px; flex: none; }
+.lrow:active { background: rgba(138,106,42,.12); }
+.lrow.danger { color: #a3311f; }
+#modal .optgroup + .optgroup { margin-top: 6px; }
+/* boutons secondaires : texte courant lisible, pas de petites capitales */
+#bar .btn.sec, #bar .btn#btn-notebook, #game.res #bar .btn:not(.wide) { font-family: var(--font-ui); font-weight: 700; letter-spacing: 0; font-size: 1em; }
 </style></head><body><div id="app"></div><div id="modal"></div><div id="toast" role="status"></div><div id="dragghost"></div><script>/* Keismey Studio — outils communs aux jeux du hub (même fichier dans chaque jeu).
 
    KS.support()                      ouvre la page de soutien (Ko-fi) dans un nouvel onglet
@@ -2965,6 +3006,8 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
       recenter: 'Recentrer', eraseStroke: 'Gommer le tracé', pin: 'Épingler sur la carte', unpin: 'Retirer de la carte',
       stampsTitle: 'Tampons', stampsHelp: 'Glisse un tampon sur la carte. Lâché dehors, il revient ici.',
       pathsTitle: 'Tracés', pathsHelp: 'Choisis un tracé, puis dessine au doigt. Un nouveau trait remplace l’ancien.',
+      grpSound: 'Son', grpDisplay: 'Affichage', grpGame: 'Partie', grpStudio: 'Studio',
+      actN: 'Acte {n}', starsOf: '{a} / {b} étoiles', toPlay: 'À jouer',
       notebookTitle: 'Carnet des témoins', closeNotebook: 'Fermer le carnet', eraseShort: 'Gommer',
       placed: 'posé', notPlaced: 'à poser', drawn: 'tracé', notDrawn: 'à tracer',
       rulerHint: 'Glisse d’un point à un autre pour mesurer.', drawHint: 'Dessine au doigt : {name}.',
@@ -3085,6 +3128,8 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
       recenter: 'Recenter', eraseStroke: 'Erase stroke', pin: 'Pin to the map', unpin: 'Unpin from the map',
       stampsTitle: 'Stamps', stampsHelp: 'Drag a stamp onto the map. Drop it outside to take it back.',
       pathsTitle: 'Strokes', pathsHelp: 'Pick a stroke, then draw with your finger. A new stroke replaces the old one.',
+      grpSound: 'Sound', grpDisplay: 'Display', grpGame: 'Game', grpStudio: 'Studio',
+      actN: 'Act {n}', starsOf: '{a} / {b} stars', toPlay: 'Play next',
       notebookTitle: 'Witness notebook', closeNotebook: 'Close the notebook', eraseShort: 'Erase',
       placed: 'placed', notPlaced: 'to place', drawn: 'drawn', notDrawn: 'to draw',
       rulerHint: 'Drag from one point to another to measure.', drawHint: 'Draw with your finger: {name}.',
@@ -4040,6 +4085,8 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
   function portraitKey(key, cls) { var s = Art.src('portraits.' + key); return s ? framed(s, cls) : null; }
   function vIcon(verdict, cls) { return ico(verdict === 'ok' ? 'verdict_ok' : (verdict === 'near' ? 'verdict_presque' : 'verdict_rate'), cls); }
   function starsText(n) { var s = h('span', { class: 'starsrow', 'aria-label': t('stars', { n: n }) }); starImgs(n).forEach(function (x) { s.appendChild(x); }); return s; }
+  var ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+  var ACTS = [null, { fr: 'Le Royaume', en: 'The Kingdom' }, { fr: 'Les Lieues du Nord', en: 'The Northern Leagues' }, { fr: 'Les Brouillons d’Orlan', en: 'Orlan’s Drafts' }, { fr: 'La Boussole folle', en: 'The Wayward Compass' }];
   function renderAtlas() {
     var el = $('#atlas'); clear(el);
     el.appendChild(h('div', { class: 'topbar gutter' }, [
@@ -4050,19 +4097,36 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
     var body = h('div', { class: 'body scroll gutter' });
     body.appendChild(h('p', { class: 'lead', text: t('atlasText') }));
     if (exploreUnlocked()) exploreCards().forEach(function (c) { body.appendChild(c); });
-    LEVELS.forEach(function (L, i) {
-      var open = unlocked(i), p = save.progress[L.id], inprog = !!save.inprogress[L.id];
-      var tsrc = thumbFor(L, p), th = tsrc ? h('img', { class: 'thumb', src: tsrc, alt: '' }) : (Art.src('scenes.' + L.scene) ? h('img', { class: 'thumb', src: Art.src('scenes.' + L.scene), alt: '' }) : h('div', { class: 'thumb', text: String(L.id) }));
-      var btn = h('button', { class: 'region', disabled: open ? null : true, id: 'region-' + L.id, onclick: function () { audio(); if (p && p.stars >= 1) openFinished(i); else openBriefing(i); } }, [
-        th,
-        h('div', { class: 'meta' }, [
-          h('div', { class: 'sub', text: t('region', { n: L.id }) }),
-          h('div', { class: 'nm', text: loc(L.title) }),
-          h('div', { class: 'sub', text: open ? (p ? t('best', { s: Math.round(p.score) }) : (inprog ? t('resume') : '')) : t('locked') })
-        ]),
-        open ? starsText(p ? p.stars : 0) : null
-      ]);
-      body.appendChild(btn);
+    /* contrées regroupées par acte, en tuiles sur deux colonnes */
+    var acts = [];
+    LEVELS.forEach(function (L, i) { var a = L.act || 1; if (!acts[a]) acts[a] = []; acts[a].push(i); });
+    acts.forEach(function (idxs, a) {
+      if (!idxs) return;
+      var got = 0, tot = idxs.length * 3;
+      idxs.forEach(function (i) { var p = save.progress[LEVELS[i].id]; if (p) got += p.stars || 0; });
+      var meta = ACTS[a] || { fr: '', en: '' };
+      body.appendChild(h('div', { class: 'acthead', id: 'act-' + a }, [
+        h('div', {}, [h('small', { text: t('actN', { n: ROMAN[a] || a }) }), h('h3', { text: loc(meta) })]),
+        h('span', { class: 'actstars', text: t('starsOf', { a: got, b: tot }) })
+      ]));
+      body.appendChild(h('div', { class: 'actbar' }, [h('i', { style: 'width:' + Math.round(100 * got / tot) + '%' })]));
+      var grid = h('div', { class: 'actgrid' });
+      idxs.forEach(function (i) {
+        var L = LEVELS[i], open = unlocked(i), p = save.progress[L.id], inprog = !!save.inprogress[L.id];
+        var tsrc = thumbFor(L, p), scn = Art.src('scenes.' + L.scene);
+        var th = tsrc ? h('img', { class: 'thumb', src: tsrc, alt: '' }) : (scn ? h('img', { class: 'thumb', src: scn, alt: '' }) : h('div', { class: 'thumb', text: String(L.id) }));
+        var next = open && !p;
+        grid.appendChild(h('button', { class: 'region tile' + (next ? ' next' : ''), disabled: open ? null : true, id: 'region-' + L.id, onclick: function () { audio(); if (p && p.stars >= 1) openFinished(i); else openBriefing(i); } }, [
+          th,
+          next ? h('span', { class: 'tag', text: inprog ? t('resume') : t('toPlay') }) : null,
+          !open ? h('span', { class: 'lock', 'aria-hidden': 'true' }) : null,
+          h('div', { class: 'meta' }, [
+            h('div', { class: 'nm', text: L.id + ' · ' + loc(L.title) }),
+            open ? (p ? starsText(p.stars) : null) : h('div', { class: 'sub', text: t('locked') })
+          ])
+        ]));
+      });
+      body.appendChild(grid);
     });
     if (!exploreUnlocked()) exploreCards().forEach(function (c) { body.appendChild(c); });
     body.appendChild(freeCard());
@@ -4980,27 +5044,40 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
       onchange: function () { persist(); if (k === 'sv') sfx('stamp'); } });
     return h('label', { class: 'setrow vol' }, [h('span', { text: t(label) }), r, out]);
   }
+  /* Options : liste groupée, interrupteurs pour les réglages oui/non, lignes avec flèche pour les actions */
+  function swt(id, label, on, fn) {
+    return h('div', { class: 'setrow' }, [h('span', { text: label }),
+      h('button', { class: 'switch' + (on ? ' on' : ''), id: id, role: 'switch', 'aria-checked': on ? 'true' : 'false', 'aria-label': label, onclick: function () { sfx('pick'); fn(!on); } }, [h('i')])]);
+  }
+  function lrow(id, label, fn, cls) { return h('button', { class: 'lrow' + (cls ? ' ' + cls : ''), id: id, onclick: fn }, [h('span', { text: label })]); }
+  function grp(title, kids) { return h('section', { class: 'optgroup' }, [h('h3', { text: title }), h('div', { class: 'ogbox' }, kids)]); }
   function openSettings() {
     var s = save.settings;
     modal([
       h('h2', { text: t('settingsTitle') }),
-      vol('music', 'mv'),
-      vol('sound', 'sv'),
-      h('div', { class: 'setrow' }, [h('span', { text: t('vibration') }), seg([['1', t('on')], ['0', t('off')]], s.vibrate ? '1' : '0', function (v) { s.vibrate = v === '1'; persist(); openSettings(); })]),
-      h('div', { class: 'setrow' }, [h('span', { text: t('lang') }), seg([['fr', 'Français'], ['en', 'English']], I.lang, function (v) { s.lang = v; persist(); refreshUI(); openSettings(); })]),
-      h('div', { class: 'setrow' }, [h('span', { text: t('textSize') }), seg([[0, 'A'], [1, 'A+'], [2, 'A++']], s.textSize, function (v) { s.textSize = +v; persist(); refreshUI(); openSettings(); })]),
-      h('div', { class: 'setrow' }, [h('span', { text: t('colorblind') }), seg([['0', t('off')], ['1', t('on')]], s.cb ? '1' : '0', function (v) { s.cb = v === '1'; persist(); refreshUI(); openSettings(); })]),
-      installEv ? h('div', { class: 'setrow' }, [h('span', { text: t('installApp') }), h('button', { class: 'btn small', id: 'btn-install', text: t('install'), onclick: function () { var ev = installEv; installEv = null; try { ev.prompt(); } catch (x) {} closeModal(); } })]) : null,
-      h('div', { class: 'optstack' }, [
-        h('button', { class: 'btn', id: 'btn-saveio', text: window.KS ? t('saveIo') : t('exportSave') + ' / ' + t('importSave'), onclick: function () {
-          if (window.KS) { closeModal(); persistNow(); window.KS.saveDialog({ lang: I.lang, keys: [KEY, KEY + '.bak'], save: persistNow, file: 'le-cartographe', accent: '#d6b25a' }); } else openSaveIO(); } }),
-        h('button', { class: 'btn', id: 'btn-notes', text: t('notesBtn'), onclick: openNotes }),
-        h('button', { class: 'btn', id: 'btn-tuto', text: t('tutBtn'), onclick: startTuto }),
-        h('button', { class: 'btn', id: 'btn-title', text: t('titleScreen'), onclick: function () { persistNow(); closeModal(); buildTitle(); go('title'); } }),
-        window.KS ? h('button', { class: 'btn', id: 'btn-bug', text: t('bugBtn'), onclick: function () { persistNow(); window.KS.bug('Le Cartographe', I.lang); } }) : null,
-        window.KS ? h('button', { class: 'btn', id: 'btn-support', text: t('supportBtn'), onclick: function () { window.KS.support(); } }) : null,
-        h('button', { class: 'btn', id: 'btn-hub', text: t('hubBtn'), onclick: function () { persistNow(); if (window.KSBack) window.KSBack.toHub(); } }),
-        h('button', { class: 'btn', id: 'btn-reset', text: t('reset'), onclick: openReset })
+      grp(t('grpSound'), [
+        vol('music', 'mv'),
+        vol('sound', 'sv'),
+        swt('sw-vibrate', t('vibration'), !!s.vibrate, function (v) { s.vibrate = v; persist(); openSettings(); })
+      ]),
+      grp(t('grpDisplay'), [
+        h('div', { class: 'setrow' }, [h('span', { text: t('lang') }), seg([['fr', 'Français'], ['en', 'English']], I.lang, function (v) { s.lang = v; persist(); refreshUI(); openSettings(); })]),
+        h('div', { class: 'setrow' }, [h('span', { text: t('textSize') }), seg([[0, 'A'], [1, 'A+'], [2, 'A++']], s.textSize, function (v) { s.textSize = +v; persist(); refreshUI(); openSettings(); })]),
+        swt('sw-cb', t('colorblind'), !!s.cb, function (v) { s.cb = v; persist(); refreshUI(); openSettings(); }),
+        installEv ? h('div', { class: 'setrow' }, [h('span', { text: t('installApp') }), h('button', { class: 'btn small', id: 'btn-install', text: t('install'), onclick: function () { var ev = installEv; installEv = null; try { ev.prompt(); } catch (x) {} closeModal(); } })]) : null
+      ]),
+      grp(t('grpGame'), [
+        lrow('btn-tuto', t('tutBtn'), startTuto),
+        lrow('btn-saveio', window.KS ? t('saveIo') : t('exportSave') + ' / ' + t('importSave'), function () {
+          if (window.KS) { closeModal(); persistNow(); window.KS.saveDialog({ lang: I.lang, keys: [KEY, KEY + '.bak'], save: persistNow, file: 'le-cartographe', accent: '#d6b25a' }); } else openSaveIO(); }),
+        lrow('btn-title', t('titleScreen'), function () { persistNow(); closeModal(); buildTitle(); go('title'); })
+      ]),
+      grp(t('grpStudio'), [
+        lrow('btn-notes', t('notesBtn'), openNotes),
+        window.KS ? lrow('btn-bug', t('bugBtn'), function () { persistNow(); window.KS.bug('Le Cartographe', I.lang); }) : null,
+        window.KS ? lrow('btn-support', t('supportBtn'), function () { window.KS.support(); }) : null,
+        lrow('btn-hub', t('hubBtn'), function () { persistNow(); if (window.KSBack) window.KSBack.toHub(); }),
+        lrow('btn-reset', t('reset'), openReset, 'danger')
       ]),
       h('p', { class: 'help', id: 'save-status', text: (window.Cloud && window.Cloud.active()) ? t('saveCloud') : t('saveLocal') }),
       h('p', { class: 'help', text: 'Le Cartographe · ' + t('version') + ' · Keismey Studio. ' + t('about') }),
