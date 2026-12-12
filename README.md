@@ -2,7 +2,7 @@
 
 Jeu navigateur mobile d'enquête et de cartographie (Keismey Studio) : des témoins décrivent un pays, certains se trompent ; tu recoupes leurs phrases, poses les lieux, traces les rivières, puis remets ta carte au roi.
 
-**État : v1.6** — 8 contrées, contrée du jour, mode libre, français / anglais. Installable en application (PWA), jouable hors ligne après la première visite.
+**État : v1.7** — 10 contrées (acte 2 en cours), contrée du jour, mode libre, français / anglais. Installable en application (PWA), jouable hors ligne après la première visite.
 
 Jouer : https://keismey.github.io/Le-Cartographe/
 

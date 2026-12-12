@@ -627,6 +627,87 @@ img.bigthumb { width: min(100%, 340px); height: auto; }
 .studio-splash img { width: min(58vw, 260px); height: auto; opacity: 0; animation: studioIn 1s ease-out .15s forwards; }
 .studio-splash.out { opacity: 0; pointer-events: none; }
 @keyframes studioIn { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+
+/* ═════════ Refonte 2026-12 : carte dégagée, outils sous la carte, carnet en tiroir ═════════
+   Règle : rien ne recouvre le parchemin. fitView() réserve une bande de 50 px en haut (indices épinglés)
+   et en bas (zooms, aide) ; les outils sont dans une rangée sous la carte. */
+#game { grid-template-rows: auto auto minmax(0, 1fr) auto auto auto;
+  grid-template-areas: "top" "tut" "map" "rail" "panel" "bar"; }
+#mapwrap { aspect-ratio: auto; max-height: none; min-height: 0; height: 100%; box-shadow: none; background: #241c12; }
+#rail { grid-area: rail; flex-direction: row; justify-content: stretch; gap: 3px; width: auto; padding: 5px 8px; overflow: visible;
+  background: #101b21; border-right: 0; border-top: 1px solid var(--brass-lo); box-shadow: none; }
+.rbtn { flex: 1; min-width: 0; min-height: 54px; border: 0; border-radius: 12px; background: transparent; box-shadow: none; gap: 2px; }
+.rbtn small { font-family: var(--font-ui); font-size: .78rem; font-weight: 500; color: #dfe7e3; }
+.rbtn.on { transform: none; background: var(--brass); box-shadow: none; }
+.rbtn.on small { color: #241a08; font-weight: 700; }
+.rbtn.on .ri { color: #241a08; }
+.rbtn[disabled] { opacity: .3; }
+@media (max-height: 700px) { #rail { padding: 3px 6px; } .rbtn { min-height: 48px; } }
+
+/* zooms : petite pilule dans la bande du bas */
+.mapfloat.br { right: 8px; bottom: 3px; gap: 0; border-radius: 22px; background: rgba(16,27,33,.88); border: 1px solid var(--brass-lo); overflow: hidden; }
+.mapfloat.br button, .mapfloat.br button.coinb { width: 44px; height: 44px; min-width: 44px; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: var(--brass-hi); display: grid; place-items: center; padding: 0; filter: none; }
+.mapfloat.br button:active { background: rgba(210,169,75,.18); transform: none; }
+.mapfloat.br .zi svg { display: block; }
+.maphint { left: 8px; right: 156px; bottom: 3px; top: auto; min-height: 44px; display: flex; align-items: center; box-sizing: border-box; font-size: .9em; line-height: 1.2; }
+.maplegend { bottom: 6px; }
+
+/* indices épinglés : bande du haut, transparente aux doigts sauf la croix */
+#ribbon { left: 8px; right: 8px; top: 3px; max-height: none; gap: 3px; }
+#ribbon .rb { pointer-events: none; min-height: 44px; padding: 0 0 0 10px; cursor: default; font-size: .9em; border-radius: 10px; }
+#ribbon .rb span { -webkit-line-clamp: 2; }
+#ribbon .rbx { pointer-events: auto; flex: none; width: 44px; height: 44px; border: 0; background: none; color: #6b5536; font-size: 1.4em; font-weight: 700; cursor: pointer; }
+
+/* tiroir des tampons : une rangée qui défile */
+#panel { max-height: 36vh; }
+.pad.tray { padding-block: 8px 10px; gap: 6px; }
+.trayhead { display: flex; gap: 14px; align-items: baseline; }
+.trayhead h3 { font-family: var(--font-display); font-weight: 400; font-size: 1.12em; letter-spacing: 0; color: #e9cf86; }
+.trayhead h3 span { font-family: var(--font-ui); font-size: .82em; color: var(--muted); }
+.tray .help { font-size: .86em; line-height: 1.25; }
+.tray .chips { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; margin-inline: calc(-1 * var(--gut, 16px)); padding: 4px var(--gut, 16px) 6px; scroll-padding-inline: 16px; }
+.tray .chips::-webkit-scrollbar { display: none; }
+.tray .chip { flex: none; width: 80px; min-height: 84px; }
+.chip.pathchip { font: inherit; touch-action: pan-x; cursor: pointer; justify-content: center; border-style: dashed; border-color: #8a6a2a; background: linear-gradient(180deg, #e9f0f2, #cfdde2); }
+.chip.pathchip img.ico, .chip.pathchip .ico { width: 34px; height: 34px; }
+.chip.pathchip.done { background: rgba(20,36,44,.7); }
+.tray .legend { margin-top: 0; }
+
+/* barre du bas : Carnet + remise ; au verdict, gros bouton puis deux petits */
+#bar .btn.sec, #bar .btn#btn-notebook { flex: 1; background: transparent; border: 1.5px solid var(--brass); color: var(--brass-hi); box-shadow: none; }
+#bar .btn#btn-notebook.active { background: var(--brass); color: #241a08; }
+#bar .btn.seal { flex: 1.8; }
+#game.res #bar { flex-wrap: wrap; }
+#game.res #bar .btn { flex: 1 1 40%; min-height: 48px; white-space: nowrap; font-family: var(--font-ui); font-weight: 700; letter-spacing: 0; text-transform: none; font-size: 1em; }
+#game.res #bar .btn.wide { flex-basis: 100%; min-height: 54px; font-family: var(--font-caps); letter-spacing: .06em; }
+#game.res { grid-template-rows: auto auto minmax(0, 44vh) auto minmax(0, 1fr) auto; }
+#game.res #panel { max-height: none; }
+
+/* carnet : tiroir qui monte sur la carte */
+#game.nb #panel { grid-area: auto; position: absolute; left: 0; right: 0; top: 24%; z-index: 6; max-height: none; border-radius: 20px 20px 0 0; border-top: 1px solid var(--brass-lo);
+  background: #1b2d35; box-shadow: 0 -10px 28px rgba(0,0,0,.55); animation: nbUp .22s ease-out; }
+#game.nb #panel .nbhead { background: #1b2d35; border-radius: 20px 20px 0 0; }
+@keyframes nbUp { from { transform: translateY(40px); opacity: .4; } to { transform: none; opacity: 1; } }
+.nbtitle { display: flex; align-items: center; justify-content: space-between; }
+.nbtitle h3 { font-family: var(--font-display); font-weight: 400; font-size: 1.3em; color: #e9cf86; letter-spacing: 0; }
+.nbclose { width: 44px; height: 44px; border-radius: 22px; background: #2a434e; color: var(--text); font-size: 1.4em; display: grid; place-items: center; }
+.pp { width: 70px; }
+.pp .av, .pp .pf.card { width: 56px; height: 56px; }
+.pp .nm { font-family: var(--font-ui); font-size: .82em; letter-spacing: 0; font-weight: 500; }
+.pp.sel .nm { color: var(--brass-hi); font-weight: 700; }
+
+@media (min-aspect-ratio: 5/4) and (min-width: 700px) {
+  #game.on, #game.on.res { grid-template-columns: minmax(0, 1.5fr) minmax(340px, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+    grid-template-areas: "top top" "tut tut" "map rail" "map panel" "map bar"; }
+  #panel, #game.res #panel { max-height: none; }
+  #game.nb #panel { grid-area: panel; position: static; border-radius: 0; animation: none; box-shadow: none; }
+  .tray .chips { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; }
+}
+/* titre de contrée sur deux lignes, jamais tronqué en plein mot */
+#g-title { display: flex; flex-direction: column; justify-content: center; line-height: 1.1; white-space: normal; text-shadow: none; }
+#g-title small { font-family: var(--font-sc); font-size: .62em; letter-spacing: .05em; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#g-title span { font-family: var(--font-display); font-size: .95em; letter-spacing: 0; color: var(--paper); overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+#bar .btn.seal { font-size: .86em; line-height: 1.1; }
 </style></head><body><div id="app"></div><div id="modal"></div><div id="toast" role="status"></div><div id="dragghost"></div><script>/* Keismey Studio — outils communs aux jeux du hub (même fichier dans chaque jeu).
 
    KS.support()                      ouvre la page de soutien (Ko-fi) dans un nouvel onglet
@@ -2310,9 +2391,146 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
     scouts: []
   };
 
-  var Levels = { list: LEVELS, tuto: TUTO };
-  if (typeof module !== 'undefined' && module.exports) module.exports = Levels;
+  var Levels = { list: LEVELS, tuto: TUTO, h: { T: T, S: S, Wt: Wt } };
+  /* les actes 2 et suivants (levels-acte*.js) ajoutent leurs contrées à cette liste */
+  if (typeof module !== 'undefined' && module.exports) { module.exports = Levels; require('./levels-acte2.js'); }
   else root.Levels = Levels;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+;
+/* Le Cartographe — acte 2 « Au-delà des marges » (contrées 9 à 16).
+   Règle de l'acte : les étrangers comptent en lieues (3 lieues = 1 journée) ; les données restent en journées (j). */
+(function (root) {
+  'use strict';
+  var Levels = root.Levels || (typeof require !== 'undefined' ? require('./levels.js') : null);
+  var T = Levels.h.T, S = Levels.h.S, Wt = Levels.h.Wt;
+
+  var ACT2 = [
+
+    /* ───────────── 9 · Le Col du Nord ───────────── */
+    {
+      id: 9, act: 2, scene: 'falaise', leagues: true,
+      title: T('Le Col du Nord', 'The Northern Pass'),
+      scale: 20, tol: { ok: 10, near: 18 }, tokens: { ask: 2, scout: 2 },
+      king: T('Ta carte du royaume est complète. Pourtant ses bords restent blancs. Sur la table d’Orlan, une note : « Au-delà du col, on compte en lieues. Trois pour une journée. »\n\n« Ma carte s’arrête au Col du Nord. Allez voir ce qu’il y a derrière. »',
+        'Your map of the kingdom is complete. Yet its edges are still blank. On Orlan’s table, a note: “Beyond the pass, they count in leagues. Three to a day.”\n\n"My map stops at the Northern Pass. Go and see what lies beyond."'),
+      hint: T('La Route du Col monte du sud, passe au Poste de la Frontière, franchit le Col et redescend jusqu’à Hadrek.', 'The Pass Road climbs from the south, goes by the Border Post, crosses the Pass and runs down to Hadrek.'),
+      terrain: [
+        { k: 'mountain', c: [10, 62], r: [16, 10], rot: 10 }, { k: 'mountain', c: [90, 64], r: [14, 9], rot: -12 }, { k: 'mountain', c: [66, 58], r: [9, 6], rot: 20 },
+        { k: 'mountain', c: [36, 62], r: [8, 5], rot: -10 }, { k: 'hill', c: [20, 18], r: [14, 8], rot: 6 }, { k: 'hill', c: [80, 20], r: [12, 7], rot: -8 },
+        { k: 'forest', c: [58, 90], r: [10, 6] }, { k: 'forest', c: [12, 92], r: [9, 6] }, { k: 'field', c: [30, 10], r: [10, 5] }, { k: 'forest', c: [88, 38], r: [7, 7] }
+      ],
+      places: [
+        { id: 'poste',   type: 'fort',    name: T('Poste de la Frontière', 'Border Post'),     truth: [48, 28] },
+        { id: 'col',     type: 'col',     name: T('Col du Nord', 'Northern Pass'),             truth: [52, 58] },
+        { id: 'auberge', type: 'auberge', name: T('Auberge des Deux Pays', 'Two Lands Inn'),   truth: [26, 40] },
+        { id: 'tour',    type: 'tour',    name: T('Tour de Guet de Karsa', 'Karsa Watchtower'), truth: [74, 78] },
+        { id: 'hadrek',  type: 'village', name: T('Hadrek', 'Hadrek'),                         truth: [30, 82] },
+        { id: 'source',  type: 'source',  name: T('Source Gelée', 'Frozen Spring'),            truth: [76, 46] }
+      ],
+      paths: [
+        { id: 'route', type: 'trail', name: T('Route du Col', 'Pass Road'), truth: [[48, 4], [48, 28], [52, 58], [30, 82]] }
+      ],
+      witnesses: [
+        Wt('rufus', '💂', 'Rufus', 'Rufus', 'Soldat du roi', 'King’s soldier', 'Compte en journées, comme au royaume. Fiable.', 'Counts in days, as in the kingdom. Reliable.', [
+          S('rel', { a: 'col', b: 'poste', cap: 'N', j: 1.5 }, 'Le Col est au nord du Poste, à une journée et demie.', 'The Pass is north of the Post, a day and a half away.'),
+          S('rel', { a: 'auberge', b: 'col', cap: 'SW' }, 'L’Auberge des Deux Pays est au sud-ouest du Col.', 'The Two Lands Inn is southwest of the Pass.')
+        ], 'De l’Auberge au Poste : une journée et quart, pas plus.', 'From the Inn to the Post: a day and a quarter, no more.',
+        S('rel', { a: 'auberge', b: 'poste', j: 1.25, exact: true }, 'L’Auberge est à une journée et quart du Poste.', 'The Inn is a day and a quarter from the Post.')),
+        Wt('ostrik', '🛂', 'Ostrik', 'Ostrik', 'Douanier de Karsa', 'Karsa customs officer', 'Étranger : compte en lieues. Pointilleux et fiable.', 'A foreigner: counts in leagues. Fussy and reliable.', [
+          S('rel', { a: 'tour', b: 'col', cap: 'NE', j: 1.5 }, 'La Tour de Guet est au nord-est du Col, à quatre lieues et demie.', 'The Watchtower is northeast of the Pass, four and a half leagues away.'),
+          S('rel', { a: 'hadrek', b: 'col', cap: 'NW', j: 5 / 3 }, 'Hadrek est au nord-ouest du Col, à cinq lieues.', 'Hadrek is northwest of the Pass, five leagues away.'),
+          S('cross', { a: ['poste', 'col'], path: 'route' }, 'La Route du Col passe par votre Poste, puis par le Col.', 'The Pass Road goes through your Post, then over the Pass.')
+        ], 'De Hadrek à la Tour : six lieues et demie, plein est.', 'From Hadrek to the Tower: six and a half leagues, due east.',
+        S('rel', { a: 'tour', b: 'hadrek', cap: 'E', j: 6.5 / 3, exact: true }, 'La Tour est à l’est de Hadrek, à six lieues et demie.', 'The Tower is east of Hadrek, six and a half leagues away.')),
+        Wt('brigitte', '🍺', 'Brigitte', 'Brigitte', 'Aubergiste', 'Innkeeper', 'Elle a tenu une auberge au royaume, puis celle-ci : elle parle en journées.', 'She ran an inn in the kingdom, then this one: she talks in days.', [
+          S('rel', { a: 'source', b: 'poste', cap: 'NE', j: 5 / 3 }, 'La Source Gelée est au nord-est du Poste, à une journée et deux tiers.', 'The Frozen Spring is northeast of the Post, a day and two thirds away.'),
+          S('rel', { a: 'source', b: 'tour', cap: 'S', j: 1.5, approx: true }, 'La Source est au sud de la Tour de Guet, à peu près une journée et demie.', 'The Spring is south of the Watchtower, roughly a day and a half away.')
+        ], 'Hadrek ? Au nord de chez moi, un peu plus de deux journées.', 'Hadrek? North of my place, a bit over two days.',
+        S('rel', { a: 'hadrek', b: 'auberge', cap: 'N', j: 2.1, exact: true }, 'Hadrek est au nord de l’Auberge, à un peu plus de deux journées.', 'Hadrek is north of the Inn, a bit over two days away.')),
+        Wt('saina', '🐎', 'Saïna', 'Saïna', 'Nomade', 'Nomad', 'Étrangère : compte en lieues. Elle a marché partout.', 'A foreigner: counts in leagues. She has walked everywhere.', [
+          S('rel', { a: 'source', b: 'auberge', cap: 'E', j: 2.5 }, 'La Source Gelée est à l’est de l’Auberge, à sept lieues et demie.', 'The Frozen Spring is east of the Inn, seven and a half leagues away.'),
+          S('cross', { a: 'hadrek', path: 'route' }, 'La route du col finit chez nous, à Hadrek.', 'The pass road ends with us, at Hadrek.')
+        ], 'La Tour est à cinq lieues au nord de la Source, à peine.', 'The Tower is barely five leagues north of the Spring.',
+        S('rel', { a: 'tour', b: 'source', cap: 'N', j: 1.6, exact: true }, 'La Tour est au nord de la Source, à cinq lieues à peine.', 'The Tower is north of the Spring, barely five leagues away.')),
+        Wt('marcos', '🎩', 'Marcos', 'Marcos', 'Contrebandier', 'Smuggler', 'Toujours là où passe une frontière.', 'Always wherever a border runs.', [
+          S('rel', { a: 'hadrek', b: 'col', cap: 'NE', wrong: true }, 'Hadrek ? Au nord-est du Col, derrière les rochers de la Tour.', 'Hadrek? Northeast of the Pass, behind the Tower’s rocks.'),
+          S('rel', { a: 'tour', b: 'hadrek', cap: 'E' }, 'La Tour est à l’est de Hadrek, ça tout le monde le sait.', 'The Tower is east of Hadrek, everyone knows that.')
+        ], 'Bon… Hadrek est au nord-ouest du Col. Mais n’allez pas fouiller les rochers à l’est.', 'Fine… Hadrek is northwest of the Pass. But don’t go poking around the rocks to the east.',
+        S('rel', { a: 'hadrek', b: 'col', cap: 'NW' }, 'Hadrek est au nord-ouest du Col.', 'Hadrek is northwest of the Pass.'),
+        { why: T('Marcos fait passer sa marchandise par les rochers à l’est du Col : en y plaçant Hadrek, il voulait que les douaniers cherchent ailleurs.', 'Marcos smuggles his goods through the rocks east of the Pass: by putting Hadrek there, he wanted the customs men to look elsewhere.') })
+      ],
+      faulty: ['marcos'],
+      scouts: [
+        S('rel', { a: 'auberge', b: 'poste', cap: 'NW' }, 'L’Auberge est au nord-ouest du Poste.', 'The Inn is northwest of the Post.'),
+        S('rel', { a: 'source', b: 'col', cap: 'SE', j: 4 / 3 }, 'La Source est au sud-est du Col, à une journée et un tiers (quatre lieues).', 'The Spring is southeast of the Pass, a day and a third (four leagues) away.')
+      ],
+      outro: T('Trois lieues pour une journée. Tu parles déjà comme eux.', 'Three leagues to a day. You already talk like them.'),
+      note:  T('Une même route n’a pas la même longueur dans toutes les bouches.', 'The same road is not the same length in every mouth.')
+    },
+    /* ───────────── 10 · Les Steppes de Karsa ───────────── */
+    {
+      id: 10, act: 2, scene: 'paturage', leagues: true,
+      title: T('Les Steppes de Karsa', 'The Karsa Steppes'),
+      scale: 20, tol: { ok: 10, near: 18 }, tokens: { ask: 3, scout: 2 },
+      king: T('« Des herbes à perte de vue, et des camps qui bougent avec les saisons. Fixez-moi ceux de cet été. »\n\nIci, les nomades parlent avec le soleil : le levant, c’est l’est ; le couchant, l’ouest ; le midi, le sud ; la nuit, le nord.',
+        '"Grass as far as the eye can see, and camps that move with the seasons. Fix this summer’s camps for me."\n\nHere, the nomads speak with the sun: sunrise is east, sunset is west, noon is south, night is north.'),
+      hint: T('La Piste des Caravanes traverse la steppe d’ouest en est : elle passe la Croisée, le Puits de Karsa et le Camp des Chevaux.', 'The Caravan Track crosses the steppe from west to east: it passes the Crossroads, the Karsa Well and the Horse Camp.'),
+      terrain: [
+        { k: 'field', c: [14, 86], r: [14, 9], rot: 6 }, { k: 'field', c: [60, 70], r: [12, 7], rot: -8 }, { k: 'field', c: [16, 44], r: [9, 6] },
+        { k: 'field', c: [56, 10], r: [12, 6], rot: 10 }, { k: 'hill', c: [92, 34], r: [8, 12] }, { k: 'hill', c: [64, 92], r: [10, 6] },
+        { k: 'marsh', c: [86, 14], r: [8, 6], rot: -14 }, { k: 'hill', c: [8, 10], r: [10, 7] }, { k: 'field', c: [38, 64], r: [7, 5], rot: 20 }
+      ],
+      places: [
+        { id: 'aigles',  type: 'village', name: T('Camp des Aigles', 'Eagle Camp'),           truth: [20, 60] },
+        { id: 'chevaux', type: 'village', name: T('Camp des Chevaux', 'Horse Camp'),          truth: [78, 58] },
+        { id: 'puits',   type: 'source',  name: T('Puits de Karsa', 'Karsa Well'),            truth: [50, 50] },
+        { id: 'pierres', type: 'pierres', name: T('Pierres du Ciel', 'Sky Stones'),           truth: [46, 82] },
+        { id: 'lac',     type: 'lac',     name: T('Lac Amer', 'Bitter Lake'),                 truth: [72, 22] },
+        { id: 'croisee', type: 'croisee', name: T('Croisée des Caravanes', 'Caravan Crossroads'), truth: [30, 28] },
+        { id: 'ruines',  type: 'ruines',  name: T('Ruines de Tal', 'Ruins of Tal'),           truth: [86, 86] }
+      ],
+      paths: [
+        { id: 'piste', type: 'road', name: T('Piste des Caravanes', 'Caravan Track'), truth: [[2, 28], [30, 28], [50, 50], [78, 58], [98, 64]] }
+      ],
+      witnesses: [
+        Wt('saina', '🐎', 'Saïna', 'Saïna', 'Nomade', 'Nomad', 'Compte en lieues, s’oriente au soleil. Fiable.', 'Counts in leagues, steers by the sun. Reliable.', [
+          S('rel', { a: 'chevaux', b: 'puits', cap: 'E', j: 1.5 }, 'Le Camp des Chevaux est à quatre lieues et demie du Puits, vers le levant.', 'The Horse Camp is four and a half leagues from the Well, towards sunrise.'),
+          S('rel', { a: 'pierres', b: 'puits', cap: 'N', j: 5 / 3 }, 'Les Pierres du Ciel sont à cinq lieues du Puits, vers la nuit.', 'The Sky Stones are five leagues from the Well, towards night.')
+        ], 'Les Ruines de Tal ? Quatre lieues et demie vers la nuit, depuis le Camp des Chevaux.', 'The Ruins of Tal? Four and a half leagues towards night, from the Horse Camp.',
+        S('rel', { a: 'ruines', b: 'chevaux', cap: 'N', j: 1.5, exact: true }, 'Les Ruines de Tal sont au nord du Camp des Chevaux, à quatre lieues et demie.', 'The Ruins of Tal are north of the Horse Camp, four and a half leagues away.')),
+        Wt('tom', '📐', 'Tom', 'Tom', 'Géomètre du roi', 'King’s surveyor', 'Venu du royaume : parle en journées. Mesure tout. Fiable.', 'From the kingdom: talks in days. Measures everything. Reliable.', [
+          S('order', { list: ['aigles', 'puits', 'chevaux'], axis: 'E' }, 'D’ouest en est, on trouve le Camp des Aigles, le Puits, puis le Camp des Chevaux.', 'From west to east, you find the Eagle Camp, the Well, then the Horse Camp.'),
+          S('rel', { a: 'lac', b: 'puits', cap: 'SE', j: 1.75 }, 'Le Lac Amer est au sud-est du Puits, à une journée trois quarts.', 'Bitter Lake is southeast of the Well, a day and three quarters away.')
+        ], 'De la Croisée au Camp des Aigles : une journée et sept dixièmes.', 'From the Crossroads to the Eagle Camp: a day and seven tenths.',
+        S('rel', { a: 'croisee', b: 'aigles', j: 1.7, exact: true }, 'La Croisée est à une journée et sept dixièmes du Camp des Aigles.', 'The Crossroads is a day and seven tenths from the Eagle Camp.')),
+        Wt('kesh', '🐪', 'Kesh', 'Kesh', 'Chamelier', 'Camel driver', 'Mène les caravanes. Compte en lieues, à la louche.', 'Leads the caravans. Counts in leagues, roughly.', [
+          S('rel', { a: 'lac', b: 'croisee', cap: 'E', j: 2, approx: true }, 'Le Lac Amer ? Environ six lieues vers le levant, depuis la Croisée.', 'Bitter Lake? About six leagues towards sunrise, from the Crossroads.'),
+          S('cross', { a: ['croisee', 'puits', 'chevaux'], path: 'piste' }, 'Ma piste passe par la Croisée, le Puits, puis le Camp des Chevaux.', 'My track goes by the Crossroads, the Well, then the Horse Camp.')
+        ], 'Des Aigles aux Pierres du Ciel : cinq lieues, entre le levant et la nuit.', 'From the Eagles to the Sky Stones: five leagues, between sunrise and night.',
+        S('rel', { a: 'pierres', b: 'aigles', cap: 'NE', j: 1.7, exact: true }, 'Les Pierres du Ciel sont au nord-est du Camp des Aigles, à cinq lieues.', 'The Sky Stones are northeast of the Eagle Camp, five leagues away.')),
+        Wt('pip', '🧒', 'Pip', 'Pip', 'Enfant', 'Child', 'Il t’a suivi jusqu’ici. Parle en journées, comme chez lui.', 'He followed you here. Talks in days, as at home.', [
+          S('rel', { a: 'ruines', b: 'pierres', cap: 'E', j: 2 }, 'Les Ruines sont à droite des Pierres, à deux journées ! À l’est, je veux dire.', 'The Ruins are to the right of the Stones, two days away! East, I mean.')
+        ], 'Le Camp des Aigles est à gauche du Puits. Euh… à l’ouest.', 'The Eagle Camp is left of the Well. Er… west.',
+        S('rel', { a: 'aigles', b: 'puits', cap: 'W' }, 'Le Camp des Aigles est à l’ouest du Puits.', 'The Eagle Camp is west of the Well.')),
+        Wt('oumak', '🔮', 'Oumak', 'Oumak', 'Devin', 'Seer', 'Garde les lieux sacrés. Parle par énigmes.', 'Guards the sacred places. Speaks in riddles.', [
+          S('rel', { a: 'pierres', b: 'aigles', cap: 'W', wrong: true }, 'Les Pierres du Ciel se dressent au couchant du Camp des Aigles.', 'The Sky Stones rise towards sunset from the Eagle Camp.'),
+          S('rel', { a: 'ruines', b: 'lac', cap: 'N', j: 10 / 3 }, 'Tal la morte est à dix lieues du Lac Amer, vers la nuit.', 'Dead Tal lies ten leagues from Bitter Lake, towards night.')
+        ], 'Le ciel ne ment pas, mais moi oui. Les Pierres sont entre le levant et la nuit, depuis les Aigles.', 'The sky does not lie, but I do. The Stones are between sunrise and night, from the Eagles.',
+        S('rel', { a: 'pierres', b: 'aigles', cap: 'NE' }, 'Les Pierres du Ciel sont au nord-est du Camp des Aigles.', 'The Sky Stones are northeast of the Eagle Camp.'),
+        { why: T('Oumak veut garder les Pierres du Ciel à l’écart des étrangers : il les envoie au couchant, là où il n’y a que de l’herbe.', 'Oumak wants to keep the Sky Stones away from strangers: he sends them towards sunset, where there is nothing but grass.') })
+      ],
+      faulty: ['oumak'],
+      scouts: [
+        S('rel', { a: 'chevaux', b: 'lac', cap: 'N', j: 11 / 6 }, 'Le Camp des Chevaux est au nord du Lac Amer, à cinq lieues et demie.', 'The Horse Camp is north of Bitter Lake, five and a half leagues away.'),
+        S('rel', { a: 'puits', b: 'croisee', cap: 'NE', j: 1.5 }, 'Le Puits est au nord-est de la Croisée, à une journée et demie.', 'The Well is northeast of the Crossroads, a day and a half away.')
+      ],
+      outro: T('Les camps bougeront à l’automne. Ta carte, elle, gardera cet été.', 'The camps will move in autumn. Your map will keep this summer.'),
+      note:  T('Le soleil se lève pour tout le monde au même endroit.', 'The sun rises in the same place for everyone.')
+    }
+  ];
+
+  ACT2.forEach(function (L) { Levels.list.push(L); });
 })(typeof window !== 'undefined' ? window : globalThis);
 
 ;
@@ -2725,7 +2943,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
     fr: {
       title: 'Le Cartographe', titleA: 'Le', titleB: 'Cartographe',
       tagline: 'Dessine le monde, un témoignage à la fois.',
-      version: 'v1.6',
+      version: 'v1.7',
       play: 'Jouer', continue_: 'Continuer', atlas: 'Grand Atlas', notebook: 'Carnet', tools: 'Outils',
       submit: 'Remettre la carte', ask: 'Question (restants : {n})', scout: 'Éclaireur (restants : {n})',
       ruler: 'Règle-journées', ghost: 'Voir les indices', suspect: 'Je soupçonne ce témoin', single: 'Source unique',
@@ -2745,8 +2963,9 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
 
       move: 'Déplacer', draw: 'Tracer', drawPath: 'Tracer : {name}', undo: 'Annuler', removeStamp: 'Retirer',
       recenter: 'Recentrer', eraseStroke: 'Gommer le tracé', pin: 'Épingler sur la carte', unpin: 'Retirer de la carte',
-      stampsTitle: 'Tampons', stampsHelp: 'Glisse un tampon sur le parchemin. Relâche-le hors de la carte pour le reprendre.',
+      stampsTitle: 'Tampons', stampsHelp: 'Glisse un tampon sur la carte. Lâché dehors, il revient ici.',
       pathsTitle: 'Tracés', pathsHelp: 'Choisis un tracé, puis dessine au doigt. Un nouveau trait remplace l’ancien.',
+      notebookTitle: 'Carnet des témoins', closeNotebook: 'Fermer le carnet', eraseShort: 'Gommer',
       placed: 'posé', notPlaced: 'à poser', drawn: 'tracé', notDrawn: 'à tracer',
       rulerHint: 'Glisse d’un point à un autre pour mesurer.', drawHint: 'Dessine au doigt : {name}.',
       toolsTitle: 'Outils', ghostLegend: 'Zones décrites par les indices affichés (à toi de juger)',
@@ -2779,6 +2998,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
       exported: 'Image prête.', exportFail: 'Impossible d’exporter l’image ici.',
       endOfV0: 'Dernière contrée : le royaume est entièrement cartographié.',
       day: 'De jour', fAll: 'Tout', fDay: 'Jour', fNight: 'Nuit',
+      leaguesRule: 'Au-delà des marges, on compte en lieues : trois lieues font une journée de marche. Les gens du royaume, eux, parlent toujours en journées.',
       nightRule: 'Ici, ceux qui parlent de nuit voient la forêt à l’envers : l’est et l’ouest sont inversés dans leurs récits.',
       singleHint: 'Une étiquette « Source unique » signale un indice que personne d’autre ne confirme.',
       fogHint: 'Dans la brume, les caps sont donnés « environ » : compte large.',
@@ -2801,7 +3021,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
       tutA1: 'Orlan t’a laissé un exercice. Ouvre le Carnet : c’est là que vivent les témoignages.',
       tutA2: 'Touche Maître Odo pour lire ce qu’il raconte.',
       tutA3: 'Chaque phrase est un indice. Touche la première : elle s’épingle au-dessus de la carte et y reste.',
-      tutA4: 'Passe aux Outils : c’est là que se trouvent les lieux à placer.',
+      tutA4: 'Ferme le Carnet : les lieux à placer t’attendent dans le tiroir du bas.',
       tutA5: 'Glisse le Moulin sur le parchemin, et lâche-le où tu veux.',
       tutA6: 'La ferme est à l’est du moulin, à deux journées. Glisse-la à peu près au bon endroit.',
       tutA7: 'La loupe est allumée : elle dessine sur la carte la zone décrite par l’indice épinglé. Ta ferme devrait s’y trouver.',
@@ -2843,7 +3063,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
     en: {
       title: 'The Cartographer', titleA: 'The', titleB: 'Cartographer',
       tagline: 'Draw the world, one testimony at a time.',
-      version: 'v1.6',
+      version: 'v1.7',
       play: 'Play', continue_: 'Continue', atlas: 'Grand Atlas', notebook: 'Notebook', tools: 'Tools',
       submit: 'Submit map', ask: 'Question ({n} left)', scout: 'Scout ({n} left)',
       ruler: 'Day ruler', ghost: 'Show clues', suspect: 'I suspect this witness', single: 'Single source',
@@ -2863,8 +3083,9 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
 
       move: 'Move', draw: 'Draw', drawPath: 'Draw: {name}', undo: 'Undo', removeStamp: 'Remove',
       recenter: 'Recenter', eraseStroke: 'Erase stroke', pin: 'Pin to the map', unpin: 'Unpin from the map',
-      stampsTitle: 'Stamps', stampsHelp: 'Drag a stamp onto the parchment. Release it off the map to take it back.',
+      stampsTitle: 'Stamps', stampsHelp: 'Drag a stamp onto the map. Drop it outside to take it back.',
       pathsTitle: 'Strokes', pathsHelp: 'Pick a stroke, then draw with your finger. A new stroke replaces the old one.',
+      notebookTitle: 'Witness notebook', closeNotebook: 'Close the notebook', eraseShort: 'Erase',
       placed: 'placed', notPlaced: 'to place', drawn: 'drawn', notDrawn: 'to draw',
       rulerHint: 'Drag from one point to another to measure.', drawHint: 'Draw with your finger: {name}.',
       toolsTitle: 'Tools', ghostLegend: 'Areas described by the clues shown (you be the judge)',
@@ -2897,6 +3118,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
       exported: 'Image ready.', exportFail: 'Cannot export the image here.',
       endOfV0: 'Last region: the whole kingdom is now mapped.',
       day: 'By day', fAll: 'All', fDay: 'Day', fNight: 'Night',
+      leaguesRule: 'Beyond the margins, people count in leagues: three leagues make one day’s walk. Folk from the kingdom still talk in days.',
       nightRule: 'Here, those who speak at night see the forest upside down: east and west are swapped in their accounts.',
       singleHint: 'A “Single source” tag marks a clue nobody else confirms.',
       fogHint: 'In the fog, bearings are given “roughly”: allow a wide margin.',
@@ -2919,7 +3141,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
       tutA1: 'Orlan left you an exercise. Open the Notebook: that is where the testimonies live.',
       tutA2: 'Tap Master Odo to read what he says.',
       tutA3: 'Every sentence is a clue. Tap the first one: it is pinned above the map and stays there.',
-      tutA4: 'Switch to Tools: that is where the places to put down are.',
+      tutA4: 'Close the Notebook: the places to put down wait in the bottom tray.',
       tutA5: 'Drag the Mill onto the parchment and drop it anywhere you like.',
       tutA6: 'The farm is east of the mill, two days away. Drag it roughly to the right spot.',
       tutA7: 'The magnifier is on: it draws on the map the area the pinned clue describes. Your farm should lie in it.',
@@ -3697,8 +3919,11 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
   }
 
   /* ───────────── notes de mise à jour (la plus récente en premier) ───────────── */
-  var VERSION = '1.5';
+  var VERSION = '1.7';
   var PATCH_NOTES = [
+    { v: '1.7', d: ['12 décembre 2026', '12 December 2026'],
+      fr: ['Nouvelle interface : la carte prend toute la largeur et plus rien ne la recouvre. Les outils sont juste en dessous, les tampons et les tracés dans une rangée qui défile.', 'Le Carnet s’ouvre en tiroir par-dessus la carte ; les indices épinglés restent en haut et laissent passer les doigts.', 'Le titre de la contrée ne se coupe plus, et le verdict du roi met en avant la contrée suivante.'],
+      en: ['New layout: the map takes the full width and nothing covers it anymore. Tools sit right below it, stamps and strokes in a scrolling row.', 'The Notebook opens as a drawer over the map; pinned clues stay at the top and let your fingers through.', 'Region titles are no longer cut, and the king’s verdict puts the next region first.'] },
     { v: '1.6', d: ['12 décembre 2026', '12 December 2026'],
       fr: ['Nouveau : la contrée du jour. Une contrée inédite chaque jour, la même pour tout le monde, vérifiée pour qu’une seule carte colle à tous les témoignages vrais. Avec ta série de jours d’affilée et un résultat à partager.'],
       en: ['New: the daily region. A fresh region every day, the same for everyone, checked so that only one map fits every true testimony. With your day streak and a result to share.'] },
@@ -3993,14 +4218,16 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
       h('button', { class: 'iconbtn kingbtn', id: 'btn-king', 'aria-label': t('kingWord'), onclick: openKing }, [portraitKey('roi', 'xs') || h('span', { text: '👑' })]),
       h('button', { class: 'iconbtn', 'aria-label': t('settings'), onclick: openSettings }, [uiIcon('engrenage')])
     ]));
+    /* Refonte : rien ne recouvre le parchemin. Les outils sont sous la carte ; les zooms et les
+       indices épinglés vivent dans les bandes vides au-dessus et au-dessous (voir fitView). */
+    var zsvg = function (d) { var e = h('span', { class: 'zi' }); e.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>'; return e; };
     var wrap = h('div', { id: 'mapwrap' }, [
-      h('div', { id: 'rail' }),
       h('div', { id: 'mapcol' }, [
       h('canvas', { id: 'map', 'aria-label': 'map' }),
-      h('div', { class: 'mapfloat tr' }, [
-        h('button', { id: 'z-in', class: Art.src('ui.zoom_plus') ? 'coinb' : '', 'aria-label': t('zoomIn'), onclick: function () { zoomAt(cw / 2, ch / 2, 1.3); } }, [ico('zoom_plus') || document.createTextNode('+')]),
-        h('button', { id: 'z-out', class: Art.src('ui.zoom_moins') ? 'coinb' : '', 'aria-label': t('zoomOut'), onclick: function () { zoomAt(cw / 2, ch / 2, 1 / 1.3); } }, [ico('zoom_moins') || document.createTextNode('−')]),
-        h('button', { id: 'z-fit', class: Art.src('ui.cible') ? 'coinb' : '', 'aria-label': t('recenter'), onclick: function () { fitView(); draw(); } }, [uiIcon('cible')])
+      h('div', { class: 'mapfloat br' }, [
+        h('button', { id: 'z-out', 'aria-label': t('zoomOut'), onclick: function () { zoomAt(cw / 2, ch / 2, 1 / 1.3); } }, [zsvg('M5 12h14')]),
+        h('button', { id: 'z-fit', 'aria-label': t('recenter'), onclick: function () { fitView(); draw(); } }, [zsvg('M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5')]),
+        h('button', { id: 'z-in', 'aria-label': t('zoomIn'), onclick: function () { zoomAt(cw / 2, ch / 2, 1.3); } }, [zsvg('M12 5v14M5 12h14')])
       ]),
       h('div', { id: 'ribbon' }),
       h('div', { id: 'rtoggle' }),
@@ -4009,6 +4236,7 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
       ])
     ]);
     g.appendChild(wrap);
+    g.appendChild(h('div', { id: 'rail' }));
     g.appendChild(h('div', { id: 'panel' }));
     g.appendChild(h('div', { id: 'bar', class: 'gutter' }));
     cv = $('#map'); cx = cv.getContext('2d');
@@ -4021,7 +4249,12 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
     var r = cv.parentNode.getBoundingClientRect();
     if (!r.width || !r.height) return;
     var nw = Math.round(r.width), nh = Math.round(r.height); dpr = Math.min(window.devicePixelRatio || 1, 3);
-    if (nw !== cw || nh !== ch) { cw = nw; ch = nh; cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); fitView(); }
+    if (nw !== cw || nh !== ch) {
+      /* la carte change de taille (tiroir, rotation) : on garde le zoom et le point regardé */
+      var keep = cw && ch && view && view.z > 1.001 ? { z: view.z, c: s2w(cw / 2, ch / 2) } : null;
+      cw = nw; ch = nh; cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); fitView();
+      if (keep) { view.z = keep.z; var sc = SC(); view.ox = cw / 2 - keep.c.x * sc; view.oy = ch / 2 - (100 - keep.c.y) * sc; clampView(); }
+    }
   }
   function renderAll() { railKey = ''; renderTop(); renderBar(); renderPanel(); renderHint(); renderRibbon(); renderTut(); readColors(); draw(); }
 
@@ -4040,6 +4273,7 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
     if (S.free) { var m = S.free.cur; m.places = m.places.filter(function (p) { return p.id !== id; }); S.level.places = S.level.places.filter(function (p) { return p.id !== id; }); }
   }
   function removeSel() {
+    if (S.mode === 'draw' && S.activePath && S.drawn[S.activePath]) { snap(); delete S.drawn[S.activePath]; sfx('low'); changed(); return; }
     var sel = S.selected && S.placed[S.selected] ? S.selected : null; if (!sel) return;
     snap(); dropStamp(sel); S.selected = null; sfx('low'); changed();
   }
@@ -4051,7 +4285,7 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
     var el = $('#rail'), tg = $('#rtoggle'); if (!el || !tg) return;
     var inGame = S.screen === 'game' && S.level, play = inGame && S.phase === 'play', res = inGame && S.phase === 'result' && !S.free;
     var sel = !!(S.selected && S.placed[S.selected]);
-    var key = [play ? 1 : 0, res ? 1 : 0, S.free ? 1 : 0, S.mode, S.activePath || '', S.ghost ? 1 : 0, S.undo.length ? 1 : 0, sel ? 1 : 0, S.resultView, S.brushKey || '', S.armed || '', I.lang, inGame ? S.level.paths.length : 0].join('|');
+    var key = [play ? 1 : 0, res ? 1 : 0, S.free ? 1 : 0, S.mode, S.activePath || '', S.activePath && S.drawn[S.activePath] ? 1 : 0, S.ghost ? 1 : 0, S.undo.length ? 1 : 0, sel ? 1 : 0, S.resultView, S.brushKey || '', S.armed || '', I.lang, inGame ? S.level.paths.length : 0].join('|');
     if (key === railKey) return; railKey = key;
     clear(el); clear(tg);
     el.style.display = play ? 'flex' : 'none'; tg.style.display = 'none';
@@ -4063,7 +4297,8 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
         el.appendChild(railBtn('r-ruler', ico('regle'), t('rulerShort'), S.mode === 'ruler', false, toggleRuler));
         el.appendChild(railBtn('r-ghost', ico('loupe'), t('ghostShort'), S.ghost, false, toggleGhost));
         el.appendChild(railBtn('r-undo', uiIcon('annuler'), t('undo'), false, !S.undo.length, undo));
-        el.appendChild(railBtn('r-remove', uiIcon('corbeille'), t('removeStamp'), false, !sel, removeSel));
+        var canErase = S.mode === 'draw' && S.activePath && S.drawn[S.activePath];
+        el.appendChild(railBtn('r-remove', uiIcon('corbeille'), canErase ? t('eraseShort') : t('removeStamp'), false, !sel && !canErase, removeSel));
       }
     }
 
@@ -4077,8 +4312,9 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
     el.style.display = 'flex';
     pinned.forEach(function (e) {
       var txt = e.kind === 'reply' ? e.reply : e.st.text;
-      el.appendChild(h('button', { class: 'rb', 'aria-label': t('unpin'), onclick: function () { delete S.pins[e.key]; sfx('pick'); persistProgress(); draw(); renderPanel(); renderRibbon(); } }, [
-        h('span', { text: loc(txt) }), h('i', { text: '×' })
+      el.appendChild(h('div', { class: 'rb' }, [
+        h('span', { text: loc(txt) }),
+        h('button', { class: 'rbx', 'aria-label': t('unpin'), text: '×', onclick: function () { delete S.pins[e.key]; sfx('pick'); persistProgress(); draw(); renderPanel(); renderRibbon(); } })
       ]));
     });
   }
@@ -4099,7 +4335,10 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
   function renderTop() {
     if (!S.level) return;
     var kb = $('#btn-king'); if (kb) kb.style.display = (S.free || S.level.tuto) ? 'none' : '';
-    $('#g-title').textContent = S.free ? freeTitle(S.free.cur) : (S.level.tuto || S.level.gen ? loc(S.level.title) : S.level.id + ' · ' + loc(S.level.title));
+    var gt = $('#g-title'), L = S.level, eyebrow = S.free ? '' : (L.tuto ? '' : (L.gen ? genLabel(L) : t('region', { n: L.id })));
+    clear(gt);
+    if (eyebrow) gt.appendChild(h('small', { text: eyebrow }));
+    gt.appendChild(h('span', { text: S.free ? freeTitle(S.free.cur) : loc(L.title) }));
   }
   function renderBar() {
     var b = $('#bar'); clear(b);
@@ -4111,9 +4350,9 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
     }
     if (S.phase === 'result') {
       var hasNext = LEVELS[S.levelIdx + 1] && S.result && S.result.stars >= 1;
+      if (hasNext) b.appendChild(h('button', { class: 'btn primary wide', id: 'btn-next', text: t('next'), onclick: function () { openBriefing(S.levelIdx + 1); } }));
+      b.appendChild(h('button', { class: 'btn ' + (hasNext ? 'sec' : 'primary'), id: 'btn-retry', text: t('retry'), onclick: function () { startLevel(S.levelIdx, false); } }));
       b.appendChild(h('button', { class: 'btn', id: 'btn-atlas', text: t('atlas'), onclick: function () { go('atlas'); } }));
-      b.appendChild(h('button', { class: 'btn', id: 'btn-retry', text: t('retry'), onclick: function () { startLevel(S.levelIdx, false); } }));
-      b.appendChild(h('button', { class: 'btn primary', id: 'btn-next', disabled: hasNext ? null : true, text: t('next'), onclick: function () { openBriefing(S.levelIdx + 1); } }));
       return;
     }
     if (S.free) {
@@ -4121,10 +4360,10 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
       b.appendChild(h('button', { class: 'btn primary seal', id: 'btn-export-free', onclick: exportFree }, [ico('enveloppe', 'sm'), ' ' + t('exportMap')]));
       return;
     }
-    b.appendChild(h('button', { class: 'btn' + (S.panel === 'notebook' ? ' active' : ''), id: 'btn-notebook', onclick: function () { S.panel = 'notebook'; sfx('pick'); renderBar(); renderPanel(); tutCheck(); } }, [ico('carnet', 'sm'), ' ' + t('notebook')]));
-    b.appendChild(h('button', { class: 'btn' + (S.panel === 'tools' ? ' active' : ''), id: 'btn-tools', onclick: function () { S.panel = 'tools'; sfx('pick'); renderBar(); renderPanel(); tutCheck(); } }, [ico('boussole', 'sm'), ' ' + t('tools')]));
+    b.appendChild(h('button', { class: 'btn sec' + (S.panel === 'notebook' ? ' active' : ''), id: 'btn-notebook', 'aria-pressed': S.panel === 'notebook' ? 'true' : 'false', onclick: function () { setPanel(S.panel === 'notebook' ? 'tools' : 'notebook'); } }, [ico('carnet', 'sm'), ' ' + t('notebook')]));
     b.appendChild(h('button', { class: 'btn primary seal', id: 'btn-submit', onclick: askSubmit }, [ico('sceau', 'sm'), ' ' + t('submit')]));
   }
+  function setPanel(k) { S.panel = k; sfx('pick'); renderBar(); renderPanel(); tutCheck(); }
   function renderHint() {
     var el = $('#hint'), txt = '';
     if (S.phase === 'play') {
@@ -4156,6 +4395,9 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
     else if (S.phase === 'result') renderResult(p);
     else if (S.panel === 'notebook') renderNotebook(p);
     else renderTools(p);
+    var g = $('#game'), nb = !S.free && S.phase === 'play' && S.panel === 'notebook';
+    if (g) { g.classList.toggle('nb', nb); g.classList.toggle('res', S.phase === 'result'); }
+    var bar = $('#bar'); p.style.bottom = nb && bar ? bar.offsetHeight + 'px' : '';
     p.scrollTop = st;
     tutCheck();
   }
@@ -4167,10 +4409,17 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
     var c = document.createElement('canvas'); c.width = c.height = 76;
     Art.glyph(c.getContext('2d'), type, 38, 40, 29, '#cdb98c'); return c;
   }
+  var trayX = 0, trayFor = null;
+  /* Tiroir du bas : une seule rangée qui défile, les tampons puis les tracés */
   function renderTools(p) {
-    var L = S.level, pad = h('div', { class: 'pad gutter' });
-    pad.appendChild(h('h3', { text: t('stampsTitle') + ' · ' + Object.keys(S.placed).length + '/' + L.places.length }));
-    if (!Object.keys(S.placed).length) pad.appendChild(h('p', { class: 'help', text: t('stampsHelp') }));
+    var L = S.level, pad = h('div', { class: 'pad tray gutter' });
+    var nP = Object.keys(S.placed).length, nD = Object.keys(S.drawn).filter(function (k) { return S.drawn[k] && S.drawn[k].length >= 2; }).length;
+    var head = h('div', { class: 'trayhead' }, [
+      h('h3', {}, [t('stampsTitle'), h('span', { text: ' · ' + nP + '/' + L.places.length })]),
+      L.paths.length ? h('h3', {}, [t('pathsTitle'), h('span', { text: ' · ' + nD + '/' + L.paths.length })]) : null
+    ]);
+    pad.appendChild(head);
+    if (!nP) pad.appendChild(h('p', { class: 'help', text: t('stampsHelp') }));
     var chips = h('div', { class: 'chips' });
     L.places.forEach(function (pl) {
       var done = !!S.placed[pl.id];
@@ -4182,25 +4431,19 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
       chip.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); S.armed = S.armed === pl.id ? null : pl.id; renderPanel(); renderHint(); } });
       chips.appendChild(chip);
     });
+    L.paths.forEach(function (pa) {
+      var has = S.drawn[pa.id] && S.drawn[pa.id].length >= 2, on = S.mode === 'draw' && S.activePath === pa.id;
+      chips.appendChild(h('button', { class: 'chip pathchip' + (has ? ' done' : '') + (on ? ' armed' : ''), 'data-path': pa.id, 'aria-pressed': on ? 'true' : 'false',
+        'aria-label': t('drawPath', { name: loc(pa.name) }) + ' — ' + (has ? t('drawn') : t('notDrawn')),
+        onclick: function () { if (on) { S.mode = 'move'; S.activePath = null; } else { S.mode = 'draw'; S.activePath = pa.id; S.armed = null; } sfx('pick'); renderPanel(); renderHint(); draw(); } }, [
+        ico('plume'), h('span', { text: loc(pa.name) }), has ? h('b', { class: 'ck' }, [vIcon('ok', 'xs')]) : null
+      ]));
+    });
+    chips.addEventListener('wheel', function (ev) { if (Math.abs(ev.deltaY) > Math.abs(ev.deltaX) && chips.scrollWidth > chips.clientWidth) { ev.preventDefault(); chips.scrollLeft += ev.deltaY; } }, { passive: false });
     pad.appendChild(chips);
-
-    if (L.paths.length) {
-      pad.appendChild(h('h3', { text: t('pathsTitle') + ' · ' + Object.keys(S.drawn).filter(function (k) { return S.drawn[k] && S.drawn[k].length >= 2; }).length + '/' + L.paths.length }));
-      if (!Object.keys(S.drawn).length) pad.appendChild(h('p', { class: 'help', text: t('pathsHelp') }));
-      var tg = h('div', { class: 'tools' });
-      L.paths.forEach(function (pa) {
-        var has = S.drawn[pa.id] && S.drawn[pa.id].length >= 2;
-        tg.appendChild(h('button', { class: 'tool' + (S.mode === 'draw' && S.activePath === pa.id ? ' on' : ''), 'data-path': pa.id, style: 'grid-column: span 2',
-          onclick: function () { if (S.mode === 'draw' && S.activePath === pa.id) { S.mode = 'move'; S.activePath = null; } else { S.mode = 'draw'; S.activePath = pa.id; } sfx('pick'); renderPanel(); renderHint(); } }, [
-          h('b', {}, [ico('plume')]), t('drawPath', { name: loc(pa.name) }) + ' · ' + (has ? t('drawn') : t('notDrawn'))
-        ]));
-        tg.appendChild(h('button', { class: 'tool', disabled: has ? null : true, 'data-erase': pa.id, onclick: function () { snap(); delete S.drawn[pa.id]; sfx('low'); changed(); } }, [h('b', {}, [ico('eponge')]), t('eraseStroke')]));
-      });
-      pad.appendChild(tg);
-    }
-
-    if (S.ghost) pad.appendChild(h('div', { class: 'legend' }, [h('span', { text: t('ghostLegend') })]));
     p.appendChild(pad);
+    if (trayFor !== L.id) { trayFor = L.id; trayX = 0; }
+    chips.scrollLeft = trayX; chips.addEventListener('scroll', function () { trayX = chips.scrollLeft; });
   }
 
   /* ───────────── panneau : carnet ───────────── */
@@ -4244,6 +4487,7 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
   /* Aide du carnet : jetons et règles propres à la contrée (ouverte une fois d'office si la contrée a une règle spéciale) */
   function openNbHelp() {
     var L = S.level, kids = [h('h2', { text: t('nbHelpTitle') }), h('p', { text: t('tokenHelp') })];
+    if (L.leagues) kids.push(h('p', { text: t('leaguesRule') }));
     if (L.night) kids.push(h('p', { text: t('nightRule') }));
     if (L.single) kids.push(h('p', { text: t('singleHint') }));
     if (L.fog) kids.push(h('p', { text: t('fogHint') }));
@@ -4251,7 +4495,7 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
     modal(kids);
   }
   function maybeAutoHelp() {
-    var L = S.level; if (!L || L.tuto || S.free || !(L.night || L.single || L.fog)) return;
+    var L = S.level; if (!L || L.tuto || S.free || !(L.night || L.single || L.fog || L.leagues)) return;
     save.helpSeen = save.helpSeen || {};
     if (save.helpSeen[L.id]) return;
     save.helpSeen[L.id] = true; persist();
@@ -4262,6 +4506,10 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
     var L = S.level, left = tokensLeft(), pad = h('div', { class: 'pad gutter' });
     var sel = S.openCard;
     var head = h('div', { class: 'nbhead' });
+    head.appendChild(h('div', { class: 'nbtitle' }, [
+      h('h3', { text: t('notebookTitle') }),
+      h('button', { class: 'iconbtn nbclose', id: 'btn-tools', 'aria-label': t('closeNotebook'), onclick: function () { setPanel('tools'); } }, [h('span', { text: '×' })])
+    ]));
     head.appendChild(h('div', { class: 'tokenbar' }, [
       h('button', { class: 'chipt', id: 'btn-scout', disabled: left.scout > 0 ? null : true, 'aria-label': t('scout', { n: left.scout }), onclick: useScout }, [ico('jeton_eclaireur', 'sm'), h('span', { text: t('scoutShort') + ' ' }), h('b', { text: '×' + left.scout })]),
       h('span', { class: 'chipt info' }, [ico('jeton_question', 'sm'), h('span', { text: t('askShort') + ' ' }), h('b', { text: '×' + left.ask })]),
@@ -4791,7 +5039,12 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
   function SC() { return view.s0 * view.z; }
   function w2s(p) { return { x: view.ox + p.x * SC(), y: view.oy + (100 - p.y) * SC() }; }
   function s2w(x, y) { return { x: (x - view.ox) / SC(), y: 100 - (y - view.oy) / SC() }; }
-  function fitView() { view = fitFor(cw || 360, ch || 360, .9); }
+  var BAND = 50;
+  function fitView() {
+    var W = cw || 360, H = ch || 360, side = Math.min(W * .92, H - 2 * BAND);
+    if (side < Math.min(W, H) * .7) { view = fitFor(W, H, .9); return; }   /* fenêtre trop basse : on garde l'ancien cadrage */
+    var s0 = side / 100; view = { z: 1, s0: s0, ox: (W - side) / 2, oy: (H - side) / 2 };
+  }
   function clampView() {
     var s = SC(), size = 100 * s, m;
     if (size <= cw) view.ox = (cw - size) / 2; else { m = cw * .12; view.ox = clamp(view.ox, cw - size - m, m); }
@@ -5229,16 +5482,24 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
     if (S.phase !== 'play') return;
     e.preventDefault(); audio();
     var gh = $('#dragghost'), st = { sx: e.clientX, sy: e.clientY, moved: false, pid: e.pointerId }, touch = e.pointerType !== 'mouse', lift = touch ? 34 : 0;
+    /* la rangée de tampons défile : un geste surtout horizontal la fait défiler, un geste vers la carte prend le tampon */
+    var row = e.currentTarget && e.currentTarget.closest ? e.currentTarget.closest('.chips') : null, sl = row ? row.scrollLeft : 0;
     clear(gh); var cc = chipCanvas(pl.type); cc.style.cssText = 'width:54px;height:54px;background:#f1e7c8;border:2px solid #3a2c1c;border-radius:50%'; gh.appendChild(cc);
     function mv(ev) {
       if (ev.pointerId !== st.pid) return;
-      if (!st.moved && Math.hypot(ev.clientX - st.sx, ev.clientY - st.sy) > 8) { st.moved = true; gh.classList.add('on'); }
+      if (st.scroll) { row.scrollLeft = sl - (ev.clientX - st.sx); return; }
+      if (!st.moved && Math.hypot(ev.clientX - st.sx, ev.clientY - st.sy) > 8) {
+        var dx = Math.abs(ev.clientX - st.sx), dy = Math.abs(ev.clientY - st.sy);
+        if (row && row.scrollWidth > row.clientWidth + 2 && dx > dy * 1.2) { st.scroll = true; return; }
+        st.moved = true; gh.classList.add('on');
+      }
       if (st.moved) { gh.style.left = ev.clientX + 'px'; gh.style.top = (ev.clientY - lift) + 'px'; }
     }
     function up(ev) {
       if (ev.pointerId !== st.pid) return;
       window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
       gh.classList.remove('on');
+      if (st.scroll) return;
       if (st.moved) {
         var r = cv.getBoundingClientRect(), gx = ev.clientX, gy = ev.clientY - lift;
         if (ev.type !== 'pointercancel' && gx >= r.left && gx <= r.right && gy >= r.top && gy <= r.bottom) placeAt(pl.id, s2w(gx - r.left, gy - r.top));
