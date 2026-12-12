@@ -31,7 +31,7 @@
   }
 
   /* ───────────── sauvegarde ───────────── */
-  function defaultSave() { return { v: 1, settings: { lang: null, sound: true, music: true, mv: 1, sv: 1, vibrate: true, textSize: 0, cb: false }, progress: {}, notes: {}, inprogress: {}, free: { maps: [], seq: 0 }, explore: { daily: {}, done: [0, 0, 0], stars3: [0, 0, 0], cur: null, streak: 0, lastDaily: 0 }, tutDone: false, started: false }; }
+  function defaultSave() { return { v: 1, settings: { lang: null, sound: true, music: true, mv: 1, sv: 1, vibrate: true, textSize: 0, cb: false }, progress: {}, notes: {}, inprogress: {}, free: { maps: [], seq: 0 }, explore: { daily: {}, streak: 0, lastDaily: 0 }, tutDone: false, started: false }; }
   var save = (function () {
     var keys = [KEY, KEY + '.bak'];                       /* clé principale, puis copie de secours */
     for (var i = 0; i < keys.length; i++) {
@@ -299,8 +299,8 @@
   var VERSION = '1.5';
   var PATCH_NOTES = [
     { v: '1.6', d: ['12 décembre 2026', '12 December 2026'],
-      fr: ['Nouveau : la contrée du jour. Une contrée inédite chaque jour, la même pour tout le monde, avec ta série de jours d’affilée et un résultat à partager.', 'Nouveau : l’Exploration. Des contrées sans fin, en facile, moyen ou difficile. Chacune est vérifiée : une seule carte colle à tous les témoignages vrais.'],
-      en: ['New: the daily region. A fresh region every day, the same for everyone, with your day streak and a result to share.', 'New: Exploration. Endless regions on easy, medium or hard. Each one is checked: only one map fits every true testimony.'] },
+      fr: ['Nouveau : la contrée du jour. Une contrée inédite chaque jour, la même pour tout le monde, vérifiée pour qu’une seule carte colle à tous les témoignages vrais. Avec ta série de jours d’affilée et un résultat à partager.'],
+      en: ['New: the daily region. A fresh region every day, the same for everyone, checked so that only one map fits every true testimony. With your day streak and a result to share.'] },
     { v: '1.5', d: ['29 octobre 2026', '29 October 2026'],
       fr: ['Le jeu démarre bien plus vite : l’écran titre s’affiche avant que le reste des images soit chargé.', 'Options : curseurs de volume pour la musique et les bruitages, bouton « Retour au hub », et le même ordre que dans les autres jeux du studio.'],
       en: ['The game starts much faster: the title screen shows before the rest of the pictures have loaded.', 'Options: volume sliders for music and sound effects, a “Back to the hub” button, in the same order as the studio’s other games.'] },
@@ -706,8 +706,6 @@
       var GL = S.level;
       b.appendChild(h('button', { class: 'btn', id: 'btn-atlas', text: t('atlas'), onclick: function () { go('atlas'); } }));
       b.appendChild(h('button', { class: 'btn', id: 'btn-retry', text: t('retry'), onclick: function () { startLevel(-2, false, GL); } }));
-      if (GL.gen.daily) b.appendChild(h('button', { class: 'btn primary', id: 'btn-next', text: t('exploreShort'), onclick: function () { openExplore(); } }));
-      else b.appendChild(h('button', { class: 'btn primary', id: 'btn-next', text: t('newRegion'), onclick: function () { newExplore(GL.gen.diff); } }));
       return;
     }
     if (S.phase === 'result') {
@@ -1907,10 +1905,10 @@
     modal([h('h2', { text: t('freeName') }), inp, h('div', { class: 'btnrow' }, [h('button', { class: 'btn', text: t('cancel'), onclick: closeModal }), h('button', { class: 'btn primary', id: 'btn-name-ok', text: t('save'), onclick: okf })])]);
     setTimeout(function () { try { inp.focus(); } catch (e) {} }, 60);
   }
-  /* ───────────── exploration : contrée du jour et contrées sans fin (générées) ───────────── */
+  /* ───────────── contrée du jour (générée) ───────────── */
   function exploreUnlocked() { return freeUnlocked(); }
   function dayLabel(seed) { var d = new Date(Math.floor(seed / 10000), Math.floor(seed / 100) % 100 - 1, seed % 100); try { return d.toLocaleDateString(I.lang === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'long' }); } catch (e) { return String(seed); } }
-  function genLabel(L) { return L.gen.daily ? t('dailyTitle') + ' · ' + dayLabel(L.gen.seed) : t('exploreTitle') + ' · ' + t('diff' + L.gen.diff); }
+  function genLabel(L) { return t('dailyTitle') + ' · ' + dayLabel(L.gen.seed); }
   function genMake(seed, diff, daily) { var L = Gen.make(seed, diff); L.gen.daily = !!daily; if (daily) L.id = 'gd-' + seed; return L; }
   function seedPrev(seed) { var d = new Date(Math.floor(seed / 10000), Math.floor(seed / 100) % 100 - 1, seed % 100); d.setDate(d.getDate() - 1); return Gen.dailySeed(d); }
   function genRecord(L, sc, stars) {
@@ -1920,8 +1918,6 @@
       ex.daily[g.seed] = { score: Math.max(sc.score, pd ? pd.score : 0), stars: Math.max(stars, pd ? pd.stars : 0) };
       if (stars >= 1 && ex.lastDaily !== g.seed) { ex.streak = ex.lastDaily === seedPrev(g.seed) ? (ex.streak || 0) + 1 : 1; ex.lastDaily = g.seed; }
       var keys = Object.keys(ex.daily).sort(); while (keys.length > 60) delete ex.daily[keys.shift()];
-    } else if (stars >= 1 && ex.cur && ex.cur.seed === g.seed) {
-      ex.done[g.diff] = (ex.done[g.diff] || 0) + 1; if (stars >= 3) ex.stars3[g.diff] = (ex.stars3[g.diff] || 0) + 1; ex.cur = null;
     }
   }
   function genResultExtra(pad, L, R) {
@@ -1929,7 +1925,7 @@
     if (L.gen.daily) {
       if (ex.lastDaily === L.gen.seed && ex.streak > 1) pad.appendChild(h('div', { class: 'scoreline', style: 'color:var(--brass)', text: t('streak', { n: ex.streak }) }));
       pad.appendChild(h('button', { class: 'btn', id: 'btn-share', text: t('shareDaily'), onclick: function () { shareDaily(L, R); } }));
-    } else pad.appendChild(h('p', { class: 'help', text: t('exploreCount', { n: ex.done[L.gen.diff] || 0, d: t('diff' + L.gen.diff) }) }));
+    }
     if (R.stars >= 1) pad.appendChild(h('div', { class: 'orlan' }, [portraitKey(R.stars >= 3 ? 'orlan_clin' : 'orlan', 'sm'), h('div', {}, ['« ' + loc(L.note) + ' »'])]));
   }
   function shareDaily(L, R) {
@@ -1941,23 +1937,6 @@
     var seed = Gen.dailySeed(), L = genMake(seed, Gen.dailyDiff(seed), true);
     openBriefing(-2, L);
   }
-  function newExplore(diff) {
-    var seed = Math.floor(Math.random() * 1e9);
-    save.explore.cur = { diff: diff, seed: seed }; persist();
-    openBriefing(-2, genMake(seed, diff, false));
-  }
-  function openExplore() {
-    var ex = save.explore;
-    var rows = [0, 1, 2].map(function (d) {
-      var cur = ex.cur && ex.cur.diff === d, inprog = cur && save.inprogress['g' + d + '-' + ex.cur.seed];
-      return h('button', { class: 'region', id: 'explore-' + d, onclick: function () { closeModal(); audio(); if (cur) openBriefing(-2, genMake(ex.cur.seed, d, false)); else newExplore(d); } }, [
-        h('div', { class: 'thumb freeicon' }, [ico(d === 0 ? 'boussole' : (d === 1 ? 'loupe' : 'sceau'))]),
-        h('div', { class: 'meta' }, [h('div', { class: 'nm', text: t('diff' + d) }), h('div', { class: 'sub', text: t('diffSub' + d) }),
-          h('div', { class: 'sub', text: (inprog ? t('resume') + ' · ' : '') + t('exploreDone', { n: ex.done[d] || 0 }) })])
-      ]);
-    });
-    modal([h('h2', { text: t('exploreTitle') }), h('p', { class: 'help', text: t('exploreText') })].concat(rows, [h('button', { class: 'linkbtn', text: t('close'), onclick: closeModal })]));
-  }
   function exploreCards() {
     var ok = exploreUnlocked(), seed = Gen.dailySeed(), dd = save.explore.daily[seed];
     return [
@@ -1966,10 +1945,6 @@
         h('div', { class: 'meta' }, [h('div', { class: 'nm', text: t('dailyTitle') }), h('div', { class: 'sub', text: ok ? dayLabel(seed) + ' · ' + t('diff' + Gen.dailyDiff(seed)) : t('freeLockedText') }),
           ok && save.explore.streak > 1 && (save.explore.lastDaily === seed || save.explore.lastDaily === seedPrev(seed)) ? h('div', { class: 'sub', text: t('streak', { n: save.explore.streak }) }) : null]),
         ok && dd ? starsText(dd.stars) : null
-      ]),
-      h('button', { class: 'region freeentry', id: 'region-explore', disabled: ok ? null : true, onclick: function () { audio(); openExplore(); } }, [
-        h('div', { class: 'thumb freeicon' }, [ico('boussole')]),
-        h('div', { class: 'meta' }, [h('div', { class: 'nm', text: t('exploreTitle') }), h('div', { class: 'sub', text: ok ? t('exploreSub') : t('freeLockedText') })])
       ])
     ];
   }
@@ -2100,9 +2075,9 @@
     Art.preload();
     applySettings(); buildTitle(); buildGame(); go('title');
     var pnDelay = studioSplash() ? 3300 : 900;
-    (function () {                                  /* contrées générées abandonnées : on ne garde que celle du jour et l'exploration en cours */
-      var ex = save.explore, keep = { };
-      keep['gd-' + Gen.dailySeed()] = 1; if (ex.cur) keep['g' + ex.cur.diff + '-' + ex.cur.seed] = 1;
+    (function () {                                  /* contrées du jour des jours passés : abandonnées */
+      var keep = { };
+      keep['gd-' + Gen.dailySeed()] = 1;
       Object.keys(save.inprogress).forEach(function (k) { if (/^g/.test(k) && !keep[k]) delete save.inprogress[k]; });
     })();
     if (!save.pnV) { var had = Object.keys(save.progress).length > 0 || Object.keys(save.inprogress).length > 0; if (had) setTimeout(function () { if (!$('#modal').classList.contains('on')) openNotes(); }, pnDelay); else { save.pnV = VERSION; persist(); } }
