@@ -843,6 +843,7 @@
   /* Aide du carnet : jetons et règles propres à la contrée (ouverte une fois d'office si la contrée a une règle spéciale) */
   function openNbHelp() {
     var L = S.level, kids = [h('h2', { text: t('nbHelpTitle') }), h('p', { text: t('tokenHelp') })];
+    if (L.leagues) kids.push(h('p', { text: t('leaguesRule') }));
     if (L.night) kids.push(h('p', { text: t('nightRule') }));
     if (L.single) kids.push(h('p', { text: t('singleHint') }));
     if (L.fog) kids.push(h('p', { text: t('fogHint') }));
@@ -850,7 +851,7 @@
     modal(kids);
   }
   function maybeAutoHelp() {
-    var L = S.level; if (!L || L.tuto || S.free || !(L.night || L.single || L.fog)) return;
+    var L = S.level; if (!L || L.tuto || S.free || !(L.night || L.single || L.fog || L.leagues)) return;
     save.helpSeen = save.helpSeen || {};
     if (save.helpSeen[L.id]) return;
     save.helpSeen[L.id] = true; persist();

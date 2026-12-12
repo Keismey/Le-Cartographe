@@ -758,7 +758,8 @@
     scouts: []
   };
 
-  var Levels = { list: LEVELS, tuto: TUTO };
-  if (typeof module !== 'undefined' && module.exports) module.exports = Levels;
+  var Levels = { list: LEVELS, tuto: TUTO, h: { T: T, S: S, Wt: Wt } };
+  /* les actes 2 et suivants (levels-acte*.js) ajoutent leurs contrées à cette liste */
+  if (typeof module !== 'undefined' && module.exports) { module.exports = Levels; require('./levels-acte2.js'); }
   else root.Levels = Levels;
 })(typeof window !== 'undefined' ? window : globalThis);

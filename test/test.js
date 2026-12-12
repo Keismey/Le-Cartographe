@@ -12,7 +12,9 @@ function truthCtx(L, wit) {
   return { pos: function (id) { return pos[id] || null; }, path: function (id) { return paths[id] || null; }, scale: L.scale, witness: wit };
 }
 
+var ONLY = process.env.NIVEAUX ? process.env.NIVEAUX.split(',') : null;   /* NIVEAUX=9,10 node test/test.js : seulement ces contrées */
 Levels.forEach(function (L) {
+  if (ONLY && ONLY.indexOf(String(L.id)) < 0) return;
   console.log('\n=== Niveau ' + L.id + ' · ' + L.title.fr + ' ===');
   var honest = [], seenP = {}, seenPa = {};
   function mark(st) { var n = Core.needs(st); n.places.forEach(function (x) { seenP[x] = 1; }); n.paths.forEach(function (x) { seenPa[x] = 1; }); }
