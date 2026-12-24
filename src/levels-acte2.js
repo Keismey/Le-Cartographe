@@ -37,7 +37,7 @@
           S('rel', { a: 'auberge', b: 'col', cap: 'SW' }, 'L’Auberge des Deux Pays est au sud-ouest du Col.', 'The Two Lands Inn is southwest of the Pass.')
         ], 'De l’Auberge au Poste : une journée et quart, pas plus.', 'From the Inn to the Post: a day and a quarter, no more.',
         S('rel', { a: 'auberge', b: 'poste', j: 1.25, exact: true }, 'L’Auberge est à une journée et quart du Poste.', 'The Inn is a day and a quarter from the Post.')),
-        Wt('ostrik', '🛂', 'Ostrik', 'Ostrik', 'Douanier de Karsa', 'Karsa customs officer', 'Étranger : compte en lieues. Pointilleux et fiable.', 'A foreigner: counts in leagues. Fussy and reliable.', [
+        Wt('ostrik', '👮', 'Ostrik', 'Ostrik', 'Douanier de Karsa', 'Karsa customs officer', 'Étranger : compte en lieues. Pointilleux et fiable.', 'A foreigner: counts in leagues. Fussy and reliable.', [
           S('rel', { a: 'tour', b: 'col', cap: 'NE', j: 1.5 }, 'La Tour de Guet est au nord-est du Col, à quatre lieues et demie.', 'The Watchtower is northeast of the Pass, four and a half leagues away.'),
           S('rel', { a: 'hadrek', b: 'col', cap: 'NW', j: 5 / 3 }, 'Hadrek est au nord-ouest du Col, à cinq lieues.', 'Hadrek is northwest of the Pass, five leagues away.'),
           S('cross', { a: ['poste', 'col'], path: 'route' }, 'La Route du Col passe par votre Poste, puis par le Col.', 'The Pass Road goes through your Post, then over the Pass.')

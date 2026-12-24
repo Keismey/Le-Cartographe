@@ -8,8 +8,18 @@ var crypto = require('crypto');
 var outFiles = {};                       // chemin publié → contenu
 var hash = function (buf) { return crypto.createHash('sha1').update(buf).digest('hex').slice(0, 8); };
 var put = function (dir, name, buf) { var p = dir + '/' + name; outFiles[p] = buf; return p + '?v=' + hash(buf); };
+/* images de la carte en relief (assets/relief) : « ui-verdict_ok.webp » remplace ui.verdict_ok, les autres vont dans « monde » */
+var images = fs.readdirSync(path.join(__dirname, 'assets', 'relief')).filter(function (f) { return /\.webp$/.test(f); }).map(function (f) {
+  var m = /^(?:(ui)-)?(.+)\.webp$/.exec(f); return { g: m[1] || 'monde', n: m[2], buf: fs.readFileSync(path.join(__dirname, 'assets', 'relief', f)) };
+});
+/* images de l'ancienne interface, gardées dans assets.js mais plus publiées */
+var tri = function (A) {
+  ['parchment', 'title', 'table'].forEach(function (k) { delete A[k]; });
+  var utiles = ['plume', 'sceau_rubans', 'jeton_eclaireur', 'etoile', 'etoile_vide', 'fanion', 'verdict_ok', 'verdict_presque', 'verdict_rate'];
+  Object.keys(A.ui).forEach(function (k) { if (utiles.indexOf(k) < 0) delete A.ui[k]; });
+};
 var assetsJs = (function () {
-  var g = { window: {} }; new Function('window', S('assets.js'))(g.window);
+  var g = { window: {} }; new Function('window', S('assets.js'))(g.window); tri(g.window.ASSETS);
   var walk = function (o, pre) {
     Object.keys(o).forEach(function (k) {
       var v = o[k], name = pre ? pre + '-' + k : k;
@@ -20,17 +30,14 @@ var assetsJs = (function () {
     });
   };
   walk(g.window.ASSETS, '');
+  var enPage = g.window.ASSETS;
+  images.forEach(function (i) { (enPage[i.g] = enPage[i.g] || {})[i.n] = put('img', i.g + '-' + i.n + '.webp', i.buf); });
   return 'window.ASSETS = ' + JSON.stringify(g.window.ASSETS) + ';\n';
 })();
-var fontsCss = (function () {
-  var py = 'import sys,base64,io\nfrom fontTools.ttLib import TTFont\nf=TTFont(io.BytesIO(base64.b64decode(sys.stdin.read())),recalcTimestamp=False);f.flavor="woff2";o=io.BytesIO();f.save(o);sys.stdout.write(base64.b64encode(o.getvalue()).decode())';
-  var n = 0;
-  return S('fonts.css').replace(/url\(data:font\/woff;base64,([^)]+)\)\s*format\(["']?woff["']?\)|url\(data:font\/woff;base64,([^)]+)\)/g, function (all, a, b) {
-    var w2 = Buffer.from(require('child_process').execFileSync('python3', ['-c', py], { input: a || b, maxBuffer: 1 << 26 }).toString(), 'base64');
-    return 'url(' + put('fonts', 'police-' + (++n) + '.woff2', w2) + ') format("woff2")';
-  });
-})();
-var css = S('fonts.css') + S('style.css'), cssPage = fontsCss + S('style.css');
+var polices = [['Grenze Gotisch', 'grenze-gotisch', '400 800', 'normal'], ['Grenze', 'grenze', '400 600', 'normal'], ['Grenze', 'grenze-italique', '400', 'italic']];
+var faces = function (url) { return polices.map(function (p) { return '@font-face{font-family:"' + p[0] + '";font-weight:' + p[2] + ';font-style:' + p[3] + ';font-display:swap;src:url(' + url(p[1] + '.woff2', fs.readFileSync(path.join(__dirname, 'assets', 'polices', p[1] + '.woff2'))) + ') format("woff2")}'; }).join('\n') + '\n'; };
+var css = faces(function (n, b) { return 'data:font/woff2;base64,' + b.toString('base64'); }) + S('style.css'), cssPage = faces(function (n, b) { return put('fonts', n, b); }) + S('style.css');
+var trois = S('lib/three.min.js'), troisUrl = put('js', 'three.min.js', Buffer.from(trois));
 var musicMap = {}, musicJs = (function () {
   var dir = path.join(__dirname, 'music'), o = {};   // musiques : un seul exemplaire, celui publié à la racine
   try { fs.readdirSync(dir).filter(function (f) { return /\.mp3$/.test(f); }).forEach(function (f) { o[f.replace(/\.mp3$/, '')] = 'music/' + f + '?v=' + hash(fs.readFileSync(path.join(dir, f))); }); } catch (e) {}
@@ -38,12 +45,14 @@ var musicMap = {}, musicJs = (function () {
   return 'window.MUSIC=' + JSON.stringify(o) + ';';
 })();
 var logo = (function () { try { return 'window.STUDIO_LOGO="data:image/webp;base64,' + fs.readFileSync(path.join(__dirname, 'assets', 'out', 'keismey-studio.webp')).toString('base64') + '";'; } catch (e) { return ''; } })();
-var jsParts = function (assets) { return logo + '\n;\n' + assets + '\n;\n' + ['core.js', 'levels.js', 'levels-acte2.js', 'gen.js', 'i18n.js', 'i18n-es.js', 'i18n-de.js', 'i18n-pt.js', 'terrain.js', 'art.js', 'cloud.js'].map(S).join('\n;\n') + '\n;\n' + musicJs + '\n;\n' + S('app.js'); };
-var js = jsParts(S('assets.js')), jsPage = jsParts(assetsJs);
+var jsParts = function (assets) { return logo + '\n;\n' + assets + '\n;\n' + ['core.js', 'levels.js', 'levels-acte2.js', 'gen.js', 'i18n.js', 'i18n-es.js', 'i18n-de.js', 'i18n-pt.js', 'terrain.js', 'art.js', 'royaume.js', 'feuille.js', 'monde.js', 'cloud.js'].map(S).join('\n;\n') + '\n;\n' + musicJs + '\n;\n' + S('app.js'); };
+var assetsFrag = (function () { var g = { window: {} }; new Function('window', S('assets.js'))(g.window); var A = g.window.ASSETS; tri(A); images.forEach(function (i) { (A[i.g] = A[i.g] || {})[i.n] = 'data:image/webp;base64,' + i.buf.toString('base64'); }); return 'window.ASSETS = ' + JSON.stringify(A) + ';\n'; })();
+var js = trois + '\n;\n' + jsParts(assetsFrag), jsPage = jsParts(assetsJs);
 var b64 = function (f) { try { return fs.readFileSync(path.join(__dirname, 'assets', 'out', f)).toString('base64'); } catch (e) { return ''; } };
 var ic96 = b64('icon-192.png');
 var fonts = ic96 ? '<link rel="icon" type="image/png" href="data:image/png;base64,' + ic96 + '"><link rel="apple-touch-icon" href="data:image/png;base64,' + ic96 + '">' : '';
-var body = '<div id="app"></div><div id="modal"></div><div id="toast" role="status"></div><div id="dragghost"></div>';
+var body = '<canvas id="gl" aria-hidden="true"></canvas><div id="app"></div><div id="modal"></div><div id="toast" role="status"></div>';
+var troisTag = '<script src="' + troisUrl + '"></script>';
 var title = 'Le Cartographe';
 
 var URL_ = 'https://keismey.github.io/Le-Cartographe/';
@@ -58,8 +67,8 @@ var swReg = '<script>if("serviceWorker" in navigator&&/^https?:/.test(location.p
 var cfBeacon = "<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{\"token\": \"cdb82226cd1b401d9e4f4e899f9b8425\"}'></script><!-- End Cloudflare Web Analytics -->";
 var full = '<!doctype html>\n<html lang="fr"><head><meta charset="utf-8">' +
   '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">' +
-  '<meta name="theme-color" content="#15242c"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Le Cartographe"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" type="image/png" href="icon-192.png"><title>' + title + '</title>' + og +
-  '<style>' + cssPage + '</style></head><body>' + body + '<script>' + S('ks-studio.js') + '</script><script>' + S('ks-back.js') + '</script><script>' + jsPage + '</script>' + swReg + cfBeacon + '</body></html>\n';
+  '<meta name="theme-color" content="#21807a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Le Cartographe"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" type="image/png" href="icon-192.png"><title>' + title + '</title>' + og +
+  '<style>' + cssPage + '</style></head><body>' + body + '<script>' + S('ks-studio.js') + '</script><script>' + S('ks-back.js') + '</script>' + troisTag + '<script>' + jsPage + '</script>' + swReg + cfBeacon + '</body></html>\n';
 
 /* Fragment pour l'outil Artifact : pas de doctype/html/head/body, titre + méta en tête */
 var frag = '<title>' + title + '</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n' + fonts + '\n<style>' + css + '</style>\n' + body + '\n<script>' + js + '</script>\n';
@@ -80,7 +89,7 @@ var ver = crypto.createHash('sha1').update(full).digest('hex').slice(0, 10);
 fs.writeFileSync(path.join(__dirname, 'dist', 'manifest.webmanifest'), JSON.stringify({
   name: 'Le Cartographe', short_name: 'Cartographe', description: 'Dessine le monde, un témoignage à la fois.',
   lang: 'fr', start_url: './', scope: './', display: 'standalone', orientation: 'portrait',
-  background_color: '#15242c', theme_color: '#15242c',
+  background_color: '#21807a', theme_color: '#21807a',
   icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' }, { src: 'icon-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }]
 }, null, 2));
 fs.writeFileSync(path.join(__dirname, 'dist', 'sw.js'), fs.readFileSync(path.join(__dirname, 'src', 'sw.js'), 'utf8').replace('__VERSION__', ver).replace('__FILES__', JSON.stringify(Object.keys(outFiles).map(function (p) { return p + full.split(p)[1].match(/^\?v=[0-9a-f]+/)[0]; }))).replace('__MUSIC__', JSON.stringify(Object.values(musicMap))));
@@ -99,8 +108,8 @@ if (ai > 0) {
   var back = fs.readFileSync(path.join(__dirname, 'android-app', 'ks-back.js'), 'utf8');
   var app = '<!doctype html>\n<html lang="fr"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">' +
-    '<meta name="theme-color" content="#15242c"><title>' + title + '</title>' +
-    '<style>' + cssPage + '</style></head><body>' + body + '<script>window.APPLI=true;</script><script>' + studio + '</script><script>' + back + '</script><script>' + jsPage + '</script></body></html>\n';
+    '<meta name="theme-color" content="#21807a"><title>' + title + '</title>' +
+    '<style>' + cssPage + '</style></head><body>' + body + '<script>window.APPLI=true;</script><script>' + studio + '</script><script>' + back + '</script>' + troisTag + '<script>' + jsPage + '</script></body></html>\n';
   if (/cloudflare|serviceWorker\.register/.test(app.replace(jsPage, ''))) throw new Error('appli : script du site resté');
   fs.mkdirSync(out, { recursive: true });
   fs.writeFileSync(path.join(out, 'index.html'), app);

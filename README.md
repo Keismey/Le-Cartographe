@@ -2,7 +2,7 @@
 
 Jeu navigateur mobile d'enquête et de cartographie (Keismey Studio) : des témoins décrivent un pays, certains se trompent ; tu recoupes leurs phrases, poses les lieux, traces les rivières, puis remets ta carte au roi.
 
-**État : v1.7** — 10 contrées (acte 2 en cours), contrée du jour, mode libre, en français, anglais, espagnol, allemand et portugais (Brésil). Installable en application (PWA), jouable hors ligne après la première visite.
+**État : v2.0** (carte en relief) — 10 contrées (acte 2 en cours), contrée du jour, mode libre, en français, anglais, espagnol, allemand et portugais (Brésil). Installable en application (PWA), jouable hors ligne après la première visite.
 
 Jouer : https://keismey.github.io/Le-Cartographe/
 
@@ -17,12 +17,12 @@ node test/gen-test.js 60 --solveur   # contrées générées : cohérence et car
 node test/i18n-test.js      # traductions : interface, textes des contrées, contrée du jour dans les 5 langues
 node test/test.js           # tout, y compris le solveur qui vérifie que chaque contrée a une solution (plus de 5 minutes)
 ```
-Le build demande Node et Python 3 avec `fonttools` et `brotli` (conversion des polices en woff2) : `pip install fonttools brotli`.
+Le build ne demande que Node.
 Lancer au moins `--rapide` avant chaque PR, et le test complet quand une contrée change (`src/levels.js`, `src/core.js`).
 
 ### Publier
 GitHub Pages sert la racine de la branche `main` (`.nojekyll` présent). `build.js` écrit dans `dist/`, qui n'est pas suivi par git ; après un build, copier à la racine les fichiers de `dist/` :
-`index.html`, `sw.js`, `manifest.webmanifest`, `icon-*.png`, `img/`, `fonts/` et `music/`. La version du service worker est l'empreinte de `index.html` : chaque nouveau build force la mise à jour chez les joueurs.
+`index.html`, `sw.js`, `manifest.webmanifest`, `icon-*.png`, `img/`, `fonts/`, `js/` et `music/`. La version du service worker est l'empreinte de `index.html` : chaque nouveau build force la mise à jour chez les joueurs.
 
 ## Organisation
 - `src/core.js` : moteur pur (évaluation des indices, recalage, score), testé par `test/test.js`
@@ -32,10 +32,13 @@ GitHub Pages sert la racine de la branche `main` (`.nojekyll` présent). `build.
   - Langue : celle de l'appareil au premier lancement (anglais si elle n'est pas prise en charge), `?lang=es|de|pt|fr|en` dans l'adresse, pastille en haut à droite de l'écran titre ou Options.
   - Les contrées restent écrites en `T(fr, en)` ; chaque fichier de langue traduit leurs phrases dans `textes`, indexées par la phrase française exacte. **Nouvelle contrée ou phrase modifiée** : `node test/i18n-test.js --manques` liste les phrases à ajouter dans chaque fichier (en attendant, le jeu les affiche en anglais).
   - La contrée du jour (`src/gen.js`) écrit elle-même ses phrases dans les cinq langues (articles, contractions, datif allemand).
-  - Lexique : contrée = comarca / Gebiet / região ; Carnet = Cuaderno / Notizbuch / Caderno ; Éclaireur = Explorador / Kundschafter / Batedor ; Règle-journées = Regla de días / Tageslineal / Régua de dias ; lieue = legua / Meile / légua.
-- `src/terrain.js`, `src/art.js` : zones de terrain au crayon, tampons vectoriels, parchemin, rose des vents
-- `src/assets.js` : images du jeu en WebP base64 (généré par `assets/process.py`). Pour la page du site, `build.js` les écrit en fichiers dans `img/` et convertit les polices de `src/fonts.css` en woff2 dans `fonts/` : la page fait ~380 Ko au lieu de 3,8 Mo, et le service worker garde ces fichiers pour le hors-ligne. `artifact.html` garde tout embarqué.
-- `src/app.js` : interface et interactions ; `src/style.css`, `src/fonts.css` : styles et polices
+  - Lexique : contrée = comarca / Gebiet / região ; Éclaireur = Explorador / Kundschafter / Batedor ; lieue = legua / Meile / légua.
+- `src/monde.js` : la scène (three.js, `src/lib/`) : une feuille posée sur la mer, à plat pendant le relevé, dressée en relief ailleurs. Sans WebGL, rendu 2D à plat (`window.SANS_3D = true` le force pour tester).
+- `src/feuille.js` : peint le papier d'une contrée à l'aquarelle (WebGL2, sinon `terrain.js`). Pendant le relevé, `zonesSures()` (`app.js`) ne laisse que les zones qui ne donnent aucun lieu ; le pays entier apparaît sur la carte finie.
+- `src/royaume.js` : la carte de l'atlas (contours des contrées, repères). Après un changement, `python3 assets/relief/peindre.py` repeint `royaume.webp` (numpy, Pillow, scipy).
+- `src/terrain.js`, `src/art.js` : zones de terrain au crayon, tampons vectoriels, rose des vents
+- `src/assets.js` : images du jeu en WebP base64 (généré par `assets/process.py`). Pour la page du site, `build.js` les écrit en fichiers dans `img/` et y ajoute `assets/relief/` ; les polices (`assets/polices/`) vont dans `fonts/`, three.js dans `js/`, et le service worker garde ces fichiers pour le hors-ligne. `artifact.html` garde tout embarqué.
+- `src/app.js` : interface et interactions ; `src/style.css` : styles. `tisser()` retrouve les lieux et les tracés dans les phrases (à revérifier pour une nouvelle contrée : un nom qu'il ne reconnaît pas s'affiche sous la phrase) ; `coupe()` coupe les tracés au bord de la carte.
 - `src/cloud.js` : sauvegarde en ligne facultative, seulement quand le jeu tourne comme Artifact claude.ai (sinon tout reste dans le `localStorage`)
 - `src/sw.js` : modèle du service worker (`__VERSION__` remplacé au build)
 - `src/ks-studio.js`, `src/ks-back.js` : outils communs aux jeux Keismey Studio (soutien, écran studio) et gestion du bouton retour du téléphone
@@ -43,7 +46,7 @@ GitHub Pages sert la racine de la branche `main` (`.nojekyll` présent). `build.
   - `raw/` : planches d'origine générées ; `out/` : images découpées, dont les icônes PWA et le logo studio repris par `build.js`
   - `process.py` : découpe les planches et régénère `src/assets.js` (Python, numpy, Pillow, scipy ; chemins absolus à adapter dans le fichier)
   - `data.js`, `build-assets.js` (génère `assets-page.html` et `assets-prompts.md`), `music-prompts.md` : prompts utilisés pour les images et les musiques
-  - `fonts/` : licences OFL des polices
+  - `relief/` : images de la carte en relief et leur script ; `polices/` : Grenze et Grenze Gotisch (licence OFL)
 - `music/` à la racine : les musiques, en un seul exemplaire. `build.js` les lit là (empreinte `?v=` pour le cache) et les copie dans `dist/music/` ; pour changer une musique, remplacer le fichier dans `music/` puis relancer le build.
 - `icon-*.png`, `cover.webp`, `og.jpg` à la racine : fichiers publiés (`og.jpg` : image de partage 1200×630 ; `cover.webp` : image de couverture)
 

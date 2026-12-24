@@ -110,7 +110,7 @@
       else { fr = cap1(a.fr) + ' ' + est(a) + ' à ' + j + ' ' + b.de + '.'; en = cap1(a.en) + ' ' + isEn(a) + ' ' + je + ' from ' + b.en + '.'; }
     } else if (st.k === 'between') {
       var c = P[st.c];
-      fr = 'Sur la route ' + b.de.replace(/^de /, 'de ') + ' à ' + c.fr.replace(/^le /, 'au ').replace(/^les /, 'aux ') + ', on passe par ' + a.fr + '.';
+      fr = 'Sur la route ' + b.de.replace(/^de /, 'de ') + ' ' + ('à ' + c.fr).replace(/^à le /, 'au ').replace(/^à les /, 'aux ') + ', on passe par ' + a.fr + '.';
       en = 'On the road from ' + b.en + ' to ' + c.en + ', you go through ' + a.en + '.';
     } else if (st.k === 'cross') {
       fr = cap1(a.fr) + ' ' + est(a) + ' au bord ' + R.de.replace(/^de la /, 'de la ') + '.'; en = cap1(a.en) + ' ' + isEn(a) + ' right on ' + R.en + '.';
