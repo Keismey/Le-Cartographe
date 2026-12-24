@@ -101,36 +101,6 @@
     ctx.restore();
   }
 
-  /* Parchemin : texture générée une fois (taille fixe), puis étirée. */
-  var parch = null;
-  function parchment() {
-    if (parch) return parch;
-    var N = 768, c = document.createElement('canvas'); c.width = c.height = N;
-    var x = c.getContext('2d'), R = rng(7);
-    var g = x.createRadialGradient(N * .5, N * .46, N * .12, N * .5, N * .5, N * .78);
-    g.addColorStop(0, '#efe5c8'); g.addColorStop(.7, '#e2d3a8'); g.addColorStop(1, '#c8b077');
-    x.fillStyle = g; x.fillRect(0, 0, N, N);
-    var i;
-    for (i = 0; i < 26; i++) {
-      var px = R() * N, py = R() * N, pr = 40 + R() * 110, gg = x.createRadialGradient(px, py, 0, px, py, pr);
-      var dark = R() < .6;
-      gg.addColorStop(0, dark ? 'rgba(120,88,40,.10)' : 'rgba(255,248,225,.16)'); gg.addColorStop(1, 'rgba(0,0,0,0)');
-      x.fillStyle = gg; x.fillRect(px - pr, py - pr, pr * 2, pr * 2);
-    }
-    for (i = 0; i < 3800; i++) {
-      x.fillStyle = 'rgba(' + (90 + R() * 40 | 0) + ',' + (62 + R() * 30 | 0) + ',30,' + (R() * .07).toFixed(3) + ')';
-      x.fillRect(R() * N, R() * N, 1 + R() * 2, 1 + R() * 2);
-    }
-    x.lineWidth = 1;
-    for (i = 0; i < 90; i++) {
-      x.strokeStyle = 'rgba(110,80,40,' + (R() * .06).toFixed(3) + ')';
-      var sx = R() * N, sy = R() * N; x.beginPath(); x.moveTo(sx, sy);
-      x.quadraticCurveTo(sx + (R() - .5) * 90, sy + (R() - .5) * 90, sx + (R() - .5) * 140, sy + (R() - .5) * 140); x.stroke();
-    }
-    parch = c;
-    return c;
-  }
-
   function rose(ctx, cx, cy, r, ink) {
     ctx.save(); ctx.translate(cx, cy);
     ctx.strokeStyle = ink || INK; ctx.fillStyle = ink || INK; ctx.lineWidth = Math.max(1, r * .05);
@@ -172,15 +142,13 @@
     var im = new Image(); im.onload = function () { im._ok = true; if (Art.onload) Art.onload(); }; im.src = s; cache[path] = im;
     return im;
   }
-  /* l'image du titre d'abord (écran affiché au lancement), le reste ensuite */
+  /* l'interface d'abord, puis les tampons et les portraits */
   function preload() {
     var A = root.ASSETS; if (!A) return;
-    var done = false, rest = function () { if (done) return; done = true; ['ui', 'stamps', 'portraits'].forEach(function (g) { Object.keys(A[g] || {}).forEach(function (k) { img(g + '.' + k); }); }); img('parchment'); img('table'); };
-    var t = img('title');
-    if (t && !t._ok) { t.addEventListener('load', rest); t.addEventListener('error', rest); setTimeout(rest, 3000); } else rest();
+    ['ui', 'stamps', 'portraits'].forEach(function (g) { Object.keys(A[g] || {}).forEach(function (k) { img(g + '.' + k); }); });
   }
 
-  var Art = { asset: asset, src: src, img: img, preload: preload, INK: INK, glyph: glyph, parchment: parchment, rose: rose, smooth: smooth, rng: rng };
+  var Art = { asset: asset, src: src, img: img, preload: preload, INK: INK, glyph: glyph, rose: rose, smooth: smooth, rng: rng };
   if (typeof module !== 'undefined' && module.exports) module.exports = Art;
   else root.Art = Art;
 })(typeof window !== 'undefined' ? window : globalThis);
