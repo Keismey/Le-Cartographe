@@ -294,8 +294,13 @@
   }
 
   /* ───────────── notes de mise à jour (la plus récente en premier) ───────────── */
-  var VERSION = '2.0.1';
+  var VERSION = '2.0.2';
   var PATCH_NOTES = [
+    {
+      v: '2.0.2', d: ['24 décembre 2026', '24 December 2026'],
+      fr: ['Témoignages : une flèche de chaque côté passe d’une phrase à l’autre.', 'Le glissement est plus ferme : il faut un geste franc pour changer de phrase, et un geste n’en passe jamais plus d’une.', 'Glisser de côté sur un lieu tourne la phrase au lieu de décrocher le lieu ; tire-le vers la carte pour le prendre.'],
+      en: ['Testimonies: an arrow on each side moves from one sentence to the next.', 'Swiping is firmer: it takes a clear gesture to change sentence, and one gesture never skips more than one.', 'Swiping sideways on a place turns the sentence instead of picking the place up; pull it towards the map to take it.']
+    },
     {
       v: '2.0.1', d: ['24 décembre 2026', '24 December 2026'],
       fr: ['Atlas : les nuages ne clignotent plus quand ils se recouvrent, et les noms des contrées ne se chevauchent plus.', 'Carte en relief : arbres, montagnes et tampons gardent un ordre d’affichage stable, et les ombres ne bougent plus quand la carte défile.', 'Zoom : la carte agrandie ne passe plus derrière le titre et les textes.', 'Les « Règles d’ici » ne s’ouvrent plus pendant que tu poses un lieu ou que tu traces.'],
@@ -390,7 +395,7 @@
     ds.forEach(function (d) { d.classList.remove('l', 'tl'); });
     ['l', 'tl'].forEach(function (k) { ds.filter(trop).forEach(function (d) { d.classList.remove('l'); d.classList.add(k); }); });
   }
-  function recadre() { ajuste(); if (!W3 || (S.phase === 'result' && S.tournee)) return; var v = vueDe(); if (v) W3.cadre(v); draw(); }
+  function recadre() { ajuste(); caleCarte(); if (!W3 || (S.phase === 'result' && S.tournee)) return; var v = vueDe(); if (v) W3.cadre(v); draw(); }
 
   /* Papier de la contrée. Pendant le relevé, on n'y peint que ce qui ne donne aucun lieu : ni eau, ni sable, ni marais,
      ni zone où se cache un lieu. Le pays entier apparaît sur la carte finie. */
@@ -496,6 +501,7 @@
   }
   /* Icônes de l'interface, au trait */
   var FB = {
+    precedent: '<path d="M15 4 7 12l8 8"/>', suivant: '<path d="m9 4 8 8-8 8"/>',
     annuler: '<path d="M9 3L4 8l5 5M4 8h10a6 6 0 010 12h-3"/>', corbeille: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
     reglages: '<path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/>', retour: '<path d="M14 4l-8 8 8 8M6 12h14"/>',
     crayon: '<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>', gomme: '<path d="M4 16l9-9 6 6-6 6H8zM9 11l5 5M14 19h6"/>', partage: '<path d="M12 15V4M8 8l4-4 4 4M5 12v8h14v-8"/>'
@@ -735,7 +741,12 @@
         h('button', { id: 'mes', onclick: versManque }, [h('span', { role: 'status' })]),
         h('button', { id: 'btn-relief', onclick: function () { bascule(!S.relief); } })
       ]),
-      h('div', { id: 'cartes' }), h('div', { id: 'atelier' }),
+      h('div', { id: 'pile' }, [
+        h('button', { class: 'tourne', id: 'c-prec', 'aria-label': t('prevCard'), onclick: function () { sfx('pick'); versCarte(S.cur - 1); } }, [uiIcon('precedent')]),
+        h('div', { id: 'cartes' }),
+        h('button', { class: 'tourne', id: 'c-suiv', 'aria-label': t('nextCard'), onclick: function () { sfx('pick'); versCarte(S.cur + 1); } }, [uiIcon('suivant')])
+      ]),
+      h('div', { id: 'atelier' }),
       h('div', { id: 'qui' }, [h('div', { id: 'tem' }), h('button', { id: 'btn-submit', onclick: askSubmit })])
     ]));
     g.appendChild(h('section', { id: 'result', class: 'papier' }));
@@ -886,7 +897,7 @@
     if (cle !== cartesCle) {
       cartesCle = cle; CARTES = listeCartes(); var box = $('#cartes'), sl = box.scrollLeft, tem = $('#tem'), file = h('div', { class: 'file' }), fl = tem.querySelector('.file'); fl = fl ? fl.scrollLeft : 0; clear(box); clear(tem);
       CARTES.forEach(function (c, i) { box.appendChild(h('article', { class: 'carte papier' + (c.e && c.e.w && S.suspects[c.e.w.id] ? ' doute' : '') + (c.e && c.e.st.night ? ' nuit' : ''), 'data-i': i }, carteDe(c))); });
-      ajuste(); box.scrollLeft = sl;
+      ajuste(); box.scrollLeft = sl; if (!tourne) caleCarte();
       var gens = [{ id: 'roi', n: t('kingWord'), src: Art.src('portraits.roi') }].concat(L.witnesses.map(function (w) { return { id: w.id, n: loc(w.name), src: Art.src('portraits.' + w.id), em: w.emoji }; }));
       if (L.scouts.length && L.tokens.scout) gens.push({ id: 'scout', n: t('scoutCardTitle'), src: Art.src('ui.jeton_eclaireur') });
       gens.forEach(function (p) {
@@ -903,6 +914,7 @@
     var MOT = { ok: t('agrees'), ko: t('contradicts'), na: '' }, box = $('#cartes'), L = S.level;
     CARTES.forEach(function (c, i) { c.s = c.e ? accord(c.e) : 'na'; var x = box.children[i] && box.children[i].querySelector('.etat'); if (x) { x.className = 'etat ' + c.s; x.textContent = MOT[c.s]; } });
     var qui = CARTES[S.cur] && CARTES[S.cur].qui;
+    $('#c-prec').disabled = S.cur <= 0; $('#c-suiv').disabled = S.cur >= CARTES.length - 1;
     [].forEach.call($('#tem').querySelectorAll('button'), function (b) {
       var on = b.getAttribute('data-w') === qui, was = b.classList.contains('on'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
       if (on && !was && b.parentNode.className === 'file') { var T = b.parentNode; if (b.offsetLeft < T.scrollLeft || b.offsetLeft + b.offsetWidth > T.scrollLeft + T.clientWidth) T.scrollLeft = b.offsetLeft - (T.clientWidth - b.offsetWidth) / 2; }
@@ -911,9 +923,12 @@
     [].forEach.call(box.querySelectorAll('.jet'), function (j) { var id = j.getAttribute('data-id'); j.classList.toggle('mis', !!S.placed[id] || trace(id)); j.classList.toggle('arme', S.armed === id || (S.mode === 'draw' && S.activePath === id)); });
     var n = L.places.length + L.paths.length, m = missingCount(), arc = $('#arc'); if (arc) arc.style.strokeDasharray = (n - m) / n * 100 + ' 100'; $('#btn-submit').classList.toggle('pret', !m);
   }
+  function placeCarte(c) { var box = $('#cartes'); return c.offsetLeft - (box.clientWidth - c.offsetWidth) / 2; }
+  /* la largeur a changé, ou les cartes ont été refaites : la carte lue reste au milieu */
+  function caleCarte() { var c = $('#cartes') && $('#cartes').children[S.cur]; if (c && !S.free) $('#cartes').scrollLeft = placeCarte(c); }
   function versCarte(i, anime) {
-    var box = $('#cartes'), c = box.children[i]; if (!c) return; S.cur = i;
-    box.scrollTo({ left: c.offsetLeft - (box.clientWidth - c.offsetWidth) / 2, behavior: anime === false ? 'auto' : 'smooth' }); maj(); renderHint(); draw(); tutCheck();
+    var box = $('#cartes'), c = box.children[i]; if (!c) return; if (i !== S.cur) S.armed = null; S.cur = i;
+    box.scrollTo({ left: placeCarte(c), behavior: anime === false ? 'auto' : 'smooth' }); maj(); renderHint(); draw(); tutCheck();
   }
   /* touche l'aide : va à la prochaine phrase qui parle d'un élément absent de la carte */
   function versManque() { if (S.free || S.phase !== 'play' || S.relief) return; var m = {}; S.level.places.forEach(function (p) { if (!S.placed[p.id]) m[p.id] = 1; }); S.level.paths.forEach(function (p) { if (!trace(p.id)) m[p.id] = 1; }); citation(function (id) { return m[id]; }); }
@@ -989,7 +1004,7 @@
     { target: '.carte[data-i="1"] .jet[data-id="moulin"]', done: function () { return !!S.placed.moulin && !G; } },
     { target: '.carte[data-i="1"] .jet[data-id="ferme"]', done: function () { return !!S.placed.ferme && !G; } },
     { target: '#mes', info: true },
-    { target: '#cartes', done: function () { return S.cur === tutCarte('cross') || trace('riviere'); } },
+    { target: '#c-suiv', done: function () { return S.cur === tutCarte('cross') || trace('riviere'); } },
     { target: '.carte[data-i="2"] .jet[data-id="riviere"]', done: function () { return S.mode === 'draw' || trace('riviere'); } },
     { target: '#stage', done: function () { return trace('riviere'); } },
     { target: '#tem button[data-w="roi"]', done: function () { return CARTES[S.cur] && CARTES[S.cur].roi; } },
@@ -1609,14 +1624,43 @@
     st.addEventListener('pointerup', fin); st.addEventListener('pointercancel', fin);
     st.addEventListener('wheel', function (e) { if (S.phase !== 'play' || S.relief || !W3) return; e.preventDefault(); var w = W3.prend(e.clientX, e.clientY); zoom.z = clamp(zoom.z * Math.exp(-e.deltaY * .0015), 1, 3.2); recale(w, e.clientX, e.clientY); }, { passive: false });
   }
+  /* Tourner les phrases au doigt : le geste doit être franc et de côté, et n'en passe jamais plus d'une.
+     Le défilement du navigateur n'est pas utilisé, il partait au moindre frôlement. */
+  var tourne = false, SEUIL = 22;
+  function deuxColonnes() { var a = $('#stage').getBoundingClientRect(), b = $('#bas').getBoundingClientRect(); return b.left >= a.right - 2; }
+  function bindTourne(box) {
+    box.addEventListener('pointerdown', function (e) {
+      if (tourne || !e.isPrimary || e.button > 0 || S.phase !== 'play' || e.target.closest('.inv')) return;
+      if (e.target.closest('.jet') && (e.pointerType === 'mouse' || deuxColonnes()) && placeById(e.target.closest('.jet').getAttribute('data-id'))) return;
+      var x = e.clientX, y = e.clientY, t0 = e.timeStamp, dep = 0, i0 = S.cur, rejete = false;
+      function mv(ev) {
+        if (ev.pointerId !== e.pointerId || rejete) return; var dx = ev.clientX - x, dy = ev.clientY - y;
+        if (!tourne) {
+          if (G && G.lieu || Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx)) { rejete = true; return; }
+          if (Math.abs(dx) < SEUIL || Math.abs(dx) < Math.abs(dy) * 1.7) return;
+          tourne = true; dep = box.scrollLeft; x += dx > 0 ? SEUIL : -SEUIL; dx = ev.clientX - x;
+        }
+        var bout = (dx > 0 && !i0) || (dx < 0 && i0 === CARTES.length - 1); box.scrollLeft = dep - dx * (bout ? .2 : .8);
+      }
+      function up(ev) {
+        if (ev.pointerId !== e.pointerId) return; window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+        if (!tourne) return; var dx = ev.clientX - x, vif = Math.abs(dx) / Math.max(1, ev.timeStamp - t0) > .45, l = box.clientWidth;
+        var passe = ev.type !== 'pointercancel' && Math.abs(dx) > l * (vif ? .16 : .34), i = clamp(i0 + (passe ? (dx < 0 ? 1 : -1) : 0), 0, CARTES.length - 1);
+        /* le clic qui suit le geste ne doit rien déclencher */
+        function mange(c) { c.stopPropagation(); c.preventDefault(); } window.addEventListener('click', mange, true);
+        setTimeout(function () { window.removeEventListener('click', mange, true); tourne = false; }, 0); versCarte(i);
+      }
+      window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    });
+  }
   /* les lieux se glissent depuis la phrase, ou depuis le plateau du mode libre */
   function glisse(box, ouvre) {
     box.addEventListener('pointerdown', function (e) {
-      var j = e.target.closest('.jet'); if (!j || S.phase !== 'play') return; audio(); var id = j.getAttribute('data-id'), x = e.clientX, y = e.clientY, parti = false, rang = !!j.closest('.inv,.rang'); j._d = false;
+      var j = e.target.closest('.jet'); if (!j || S.phase !== 'play') return; audio(); var id = j.getAttribute('data-id'), x = e.clientX, y = e.clientY, parti = false, rang = !!j.closest('.inv,.rang'), cote = rang || (e.pointerType !== 'mouse' && !deuxColonnes()); j._d = false;
       if (!(id.indexOf('type:') === 0 || placeById(id))) return;
       function mv(ev) {
         if (ev.pointerId !== e.pointerId) return; if (parti) { bougeLieu(ev); return; }
-        var dx = Math.abs(ev.clientX - x), dy = Math.abs(ev.clientY - y); if (Math.hypot(dx, dy) < 7 || (rang && dx > dy)) return; parti = j._d = true; debutLieu(id, ev, true);
+        var dx = Math.abs(ev.clientX - x), dy = Math.abs(ev.clientY - y); if (tourne || Math.hypot(dx, dy) < 7 || (cote && dx > dy)) return; parti = j._d = true; debutLieu(id, ev, true);
       }
       function up(ev) { if (ev.pointerId !== e.pointerId) return; window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); if (parti && G && G.lieu) finLieu(ev, ev.type === 'pointercancel'); setTimeout(function () { j._d = false; }, 0); }
       window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
@@ -1624,14 +1668,14 @@
     box.addEventListener('click', function (e) { var j = e.target.closest('.jet'); if (!j || j._d || S.phase !== 'play') return; if (S.relief) bascule(false); ouvre(j.getAttribute('data-id')); sfx('pick'); renderPanel(); renderHint(); draw(); tutCheck(); });
   }
   function bindCartes() {
-    var box = $('#cartes'), tm;
+    var box = $('#cartes'), tm; bindTourne(box);
     glisse(box, function (id) {
       if (placeById(id)) { S.armed = S.armed === id ? null : id; S.mode = 'move'; S.activePath = null; }
       else { var on = S.mode === 'draw' && S.activePath === id; S.mode = on ? 'move' : 'draw'; S.activePath = on ? null : id; S.armed = null; }
     });
     box.addEventListener('scroll', function () {
       clearTimeout(tm); tm = setTimeout(function () {
-        if (S.screen !== 'game' || S.phase !== 'play' || S.free) return; var m = box.scrollLeft + box.clientWidth / 2, b = 0, d = 1e9;
+        if (tourne || S.screen !== 'game' || S.phase !== 'play' || S.free) return; var m = box.scrollLeft + box.clientWidth / 2, b = 0, d = 1e9;
         [].forEach.call(box.children, function (c, i) { var q = Math.abs(c.offsetLeft + c.offsetWidth / 2 - m); if (q < d) { d = q; b = i; } });
         if (b !== S.cur) { S.cur = b; S.armed = null; maj(); renderHint(); draw(); tutCheck(); }
       }, 70);
