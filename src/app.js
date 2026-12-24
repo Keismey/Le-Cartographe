@@ -294,8 +294,13 @@
   }
 
   /* ───────────── notes de mise à jour (la plus récente en premier) ───────────── */
-  var VERSION = '2.0';
+  var VERSION = '2.0.1';
   var PATCH_NOTES = [
+    {
+      v: '2.0.1', d: ['24 décembre 2026', '24 December 2026'],
+      fr: ['Atlas : les nuages ne clignotent plus quand ils se recouvrent, et les noms des contrées ne se chevauchent plus.', 'Carte en relief : arbres, montagnes et tampons gardent un ordre d’affichage stable, et les ombres ne bougent plus quand la carte défile.', 'Zoom : la carte agrandie ne passe plus derrière le titre et les textes.', 'Les « Règles d’ici » ne s’ouvrent plus pendant que tu poses un lieu ou que tu traces.'],
+      en: ['Atlas: clouds no longer flicker when they overlap, and region names no longer collide.', 'Relief map: trees, mountains and stamps keep a stable drawing order, and shadows no longer shift when the map scrolls.', 'Zoom: the enlarged map no longer runs behind the title and the text.', '“Local rules” no longer open while you are placing or drawing.']
+    },
     { v: '2.0', d: ['24 décembre 2026', '24 December 2026'],
       fr: ['Le jeu change de visage : une carte ancienne peinte à l’aquarelle, à plat pour travailler, et qui se dresse en relief à l’écran titre, dans l’atlas, au verdict ou quand tu touches « Relief ».', 'Les lieux se glissent directement depuis la phrase du témoin vers la carte. La carte et le témoignage restent visibles ensemble ; plus de tiroir ni de Carnet à ouvrir.', 'Une ligne sous la carte dit en mots ce que tu mesures (distance et direction) : elle remplace la Règle. La zone décrite par la phrase affichée est hachurée.', 'Le roi a sa place en tête des témoins : ses indications, ce qu’il reste à relever et sa lettre sont à portée pendant tout le relevé.', 'Un tracé qui sort de la carte s’arrête net au bord, au lieu de longer le cadre.', 'Le roi parcourt ta carte lieu par lieu avant de rendre son verdict, et « Corriger » te laisse reprendre ta carte où elle en était.'],
       en: ['A new look: an antique map painted in watercolour, flat while you work, that stands up in relief on the title screen, in the Atlas, at the verdict or when you tap “Relief”.', 'Places are dragged straight from the witness’s sentence onto the map. Map and testimony stay visible together; no more drawer or Notebook to open.', 'A line under the map tells you in words what you are measuring (distance and direction): it replaces the Ruler. The area described by the current sentence is hatched.', 'The king now sits first among the witnesses: his directions, what is left to chart and his letter are at hand throughout the survey.', 'A line that leaves the map stops cleanly at the edge instead of running along the frame.', 'The king walks your map place by place before giving his verdict, and “Fix” lets you pick your map up where you left it.'] },
@@ -416,7 +421,10 @@
   function scene() { return VIT || (S.level ? { level: S.level, placed: S.placed, drawn: S.drawn, strokes: S.free ? S.free.cur.strokes : null, fini: false } : null); }
   function tailleTampon(L) { return L.places.length > 10 && !L.free ? 12.5 : (L.places.length > 7 && !L.free ? 14 : 15.5); }
   var poses = {}, posesDe = '';
+  /* carte agrandie : elle passe sous les bandeaux, qui deviennent opaques */
+  function bandeaux() { $('#game').classList.toggle('zoome', zoom.z > 1.01 && !S.relief && S.phase === 'play'); }
   function synchro() {
+    bandeaux();
     var V = scene(); if (!V || !W3 || S.screen === 'atlas' || S.screen === 'free') return;
     var L = V.level; pinceau(L, V.fini, V.strokes, L.free ? S.free.cur.id + ':' + V.strokes.length + ':' + JSON.stringify(V.strokes[V.strokes.length - 1] || 0).length : '');
     if (posesDe !== String(L.id)) { Object.keys(poses).forEach(function (id) { W3.ote(W3.val, poses[id]); }); poses = {}; posesDe = String(L.id); }
@@ -520,7 +528,7 @@
     }
   }
   function etoiles(n) { return h('span', { class: 'et', role: 'img', 'aria-label': t('stars', { n: n }) }, starImgs(n)); }
-  function borneAtlas(y) { return clamp(y, 44, Math.max(80, lieuAtlas(LEVELS.length - 1).y)); }
+  function borneAtlas(y) { return clamp(y, 44, Math.max(80, lieuAtlas(LEVELS.length - 1).y - 22)); }
   function prochaine() { for (var i = 0; i < LEVELS.length; i++) { var p = save.progress[LEVELS[i].id]; if (unlocked(i) && !(p && p.stars >= 1)) return i; } return 0; }
   function renderAtlas() {
     var el = $('#atlas'), neuf = !$('#a-stage');
@@ -566,7 +574,7 @@
   /* les noms des contrées suivent la carte */
   function suitAtlas() {
     if (S.screen !== 'atlas') return; var st = $('#a-stage'); if (!st) return; var o = rect(st);
-    [].forEach.call($('#a-lab').children, function (b, i) { var c = lieuAtlas(i), p = W3.lieu(c.x, c.y - 1.5), x = p.x - o.left, y = p.y - o.top; b.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,0)'; b.style.visibility = y < 0 || y > o.height - 20 ? 'hidden' : ''; });
+    [].forEach.call($('#a-lab').children, function (b, i) { var c = lieuAtlas(i), p = W3.lieu(c.x, c.y - 1.5), l = b.offsetWidth / 2 + 2, x = clamp(p.x - o.left, l, Math.max(l, o.width - l)), y = p.y - o.top; b.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,0)'; b.style.visibility = y < 0 || y > o.height - 20 ? 'hidden' : ''; });
   }
   function gestesAtlas(st) {
     var g = null;
@@ -876,15 +884,16 @@
     if (S.free) { renderFreePanel(); return; }
     var L = S.level, reste = missingCount(), cle = [L.id, I.lang, Object.keys(S.asked).join(), S.scoutsUsed, Object.keys(S.suspects).join(), S.inv, reste].join('|');
     if (cle !== cartesCle) {
-      cartesCle = cle; CARTES = listeCartes(); var box = $('#cartes'), sl = box.scrollLeft, tem = $('#tem'); clear(box); clear(tem);
+      cartesCle = cle; CARTES = listeCartes(); var box = $('#cartes'), sl = box.scrollLeft, tem = $('#tem'), file = h('div', { class: 'file' }), fl = tem.querySelector('.file'); fl = fl ? fl.scrollLeft : 0; clear(box); clear(tem);
       CARTES.forEach(function (c, i) { box.appendChild(h('article', { class: 'carte papier' + (c.e && c.e.w && S.suspects[c.e.w.id] ? ' doute' : '') + (c.e && c.e.st.night ? ' nuit' : ''), 'data-i': i }, carteDe(c))); });
       ajuste(); box.scrollLeft = sl;
       var gens = [{ id: 'roi', n: t('kingWord'), src: Art.src('portraits.roi') }].concat(L.witnesses.map(function (w) { return { id: w.id, n: loc(w.name), src: Art.src('portraits.' + w.id), em: w.emoji }; }));
       if (L.scouts.length && L.tokens.scout) gens.push({ id: 'scout', n: t('scoutCardTitle'), src: Art.src('ui.jeton_eclaireur') });
       gens.forEach(function (p) {
-        tem.appendChild(h('button', { 'data-w': p.id, title: p.n, onclick: function () { sfx('pick'); var k = -1; CARTES.forEach(function (c, i) { if (c.qui === p.id && (k < 0 || (S.cur >= k && S.cur < i && CARTES[S.cur].qui === p.id && k <= S.cur))) k = i; }); versCarte(k); } }, [
+        (p.id === 'roi' ? tem : file).appendChild(h('button', { 'data-w': p.id, title: p.n, onclick: function () { sfx('pick'); var k = -1; CARTES.forEach(function (c, i) { if (c.qui === p.id && (k < 0 || (S.cur >= k && S.cur < i && CARTES[S.cur].qui === p.id && k <= S.cur))) k = i; }); versCarte(k); } }, [
           p.src ? h('img', { class: 'p', alt: '', src: p.src, draggable: 'false' }) : h('span', { class: 'p em', text: p.em || '' }), S.suspects[p.id] ? h('img', { class: 'f', alt: t('suspected'), src: Art.src('ui.fanion') }) : null, h('span', { class: 'n', text: court(p.n) }), h('span', { class: 'pts' })]));
       });
+      tem.appendChild(file); file.scrollLeft = fl;
     }
     maj();
   }
@@ -894,9 +903,9 @@
     var MOT = { ok: t('agrees'), ko: t('contradicts'), na: '' }, box = $('#cartes'), L = S.level;
     CARTES.forEach(function (c, i) { c.s = c.e ? accord(c.e) : 'na'; var x = box.children[i] && box.children[i].querySelector('.etat'); if (x) { x.className = 'etat ' + c.s; x.textContent = MOT[c.s]; } });
     var qui = CARTES[S.cur] && CARTES[S.cur].qui;
-    [].forEach.call($('#tem').children, function (b) {
+    [].forEach.call($('#tem').querySelectorAll('button'), function (b) {
       var on = b.getAttribute('data-w') === qui, was = b.classList.contains('on'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      if (on && !was) { var T = $('#tem'); if (b.offsetLeft < T.scrollLeft || b.offsetLeft + b.offsetWidth > T.scrollLeft + T.clientWidth) T.scrollLeft = b.offsetLeft - (T.clientWidth - b.offsetWidth) / 2; }
+      if (on && !was && b.parentNode.className === 'file') { var T = b.parentNode; if (b.offsetLeft < T.scrollLeft || b.offsetLeft + b.offsetWidth > T.scrollLeft + T.clientWidth) T.scrollLeft = b.offsetLeft - (T.clientWidth - b.offsetWidth) / 2; }
       var pts = b.querySelector('.pts'); clear(pts); CARTES.forEach(function (c) { if (c.e && c.qui === b.getAttribute('data-w')) pts.appendChild(h('i', { class: c.s })); });
     });
     [].forEach.call(box.querySelectorAll('.jet'), function (j) { var id = j.getAttribute('data-id'); j.classList.toggle('mis', !!S.placed[id] || trace(id)); j.classList.toggle('arme', S.armed === id || (S.mode === 'draw' && S.activePath === id)); });
@@ -941,7 +950,7 @@
     save.helpSeen = save.helpSeen || {};
     if (save.helpSeen[L.id]) return;
     save.helpSeen[L.id] = true; persist();
-    setTimeout(function () { if (S.level === L && S.phase === 'play' && S.screen === 'game' && !$('#modal').classList.contains('on')) openNbHelp(); }, 1500);
+    (function ouvre() { setTimeout(function () { if (S.level !== L || S.phase !== 'play' || S.screen !== 'game') return; if (G || $('#modal').classList.contains('on')) ouvre(); else openNbHelp(); }, 800); })();   /* jamais pendant un geste */
   }
 
   /* ───────────── la ligne d'aide : ce que mesure la carte, en mots ───────────── */
@@ -1107,7 +1116,7 @@
         var w = window.innerWidth, ht = window.innerHeight, v = { x: it.at.x, y: it.at.y + 6, px: Math.min(w, ht) * (GRAND.matches ? 1.3 : 1.75), pitch: 27, az: -.5 + (i % 6) * .2, cx: w / 2, cy: ht * .55, k: 1 };
         return (vif && !R.passe ? W3.va(W3.val, v, i ? pas : 1700) : Promise.resolve()).then(function () {
           if (S.result !== R || S.phase !== 'result') return;
-          var P = W3.pose(W3.val, Art.src('ui.' + { ok: 'verdict_ok', near: 'verdict_presque', ko: 'verdict_rate' }[it.verdict]), it.at.x, it.at.y - .3, 8.5, { base: 14, k: 1, scale: 0 }); marques.push(P);
+          var P = W3.pose(W3.val, Art.src('ui.' + { ok: 'verdict_ok', near: 'verdict_presque', ko: 'verdict_rate' }[it.verdict]), it.at.x, it.at.y - .3, 8.5, { base: 14, k: 1, scale: 0, dessus: true }); marques.push(P);
           tone({ ok: 660, near: 440, ko: 200 }[it.verdict], .3, 'triangle', .12); buzz(8);
           var a = W3.anim(vif ? 300 : 1, function (q) { P.scale = 1 + Math.sin(q * Math.PI) * .35 - (1 - q); }); return R.passe ? null : a;
         });
@@ -1558,7 +1567,7 @@
     if (Core.dist(a, w) < 2 || Core.dist(z, w) < 2) return q; q.splice(m.i + 1, 0, { x: w.x, y: w.y }); return q;
   }
   function borneZoom() { var m = 50 * (1 - 1 / zoom.z) + (zoom.z > 1.02 ? 7 : 0); zoom.x = clamp(zoom.x, 50 - m, 50 + m); zoom.y = clamp(zoom.y, 50 - m, 50 + m); }
-  function recale(w, x, y) { W3.cadre(vueDe()); var p = W3.prend(x, y); if (p && w) { zoom.x += w.x - p.x; zoom.y += w.y - p.y; } borneZoom(); W3.cadre(vueDe()); }
+  function recale(w, x, y) { bandeaux(); W3.cadre(vueDe()); var p = W3.prend(x, y); if (p && w) { zoom.x += w.x - p.x; zoom.y += w.y - p.y; } borneZoom(); W3.cadre(vueDe()); }
   function deux() { var k = Object.keys(doigts), a = doigts[k[0]], b = doigts[k[1]]; return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; }
   function bindMap() {
     var st = $('#stage'); st.addEventListener('contextmenu', function (e) { e.preventDefault(); });
@@ -1835,7 +1844,7 @@
       lang: function () { return ksLang(); },
       title: function () { return S.screen === 'title' && !$('#modal').classList.contains('on'); }
     });
-    window.__cart = { startTuto: startTuto, tutCheck: tutCheck, openKing: openKing, W3: W3, coupe: coupe, tisser: tisser, versCarte: versCarte, cartes: function () { return CARTES; }, openFinished: openFinished, startFree: startFree, newFree: newFree, openDaily: openDaily, corriger: corriger, mus: mus, playOnce: playOnce, sfx: sfx, S: S, save: function () { return save; }, zoom: zoom, startLevel: startLevel, openBriefing: openBriefing, go: go, doSubmit: doSubmit, placeAt: placeAt, snap: snap, draw: draw, changed: changed, askWitness: askWitness, useScout: useScout, renderAll: renderAll, setLang: function (l) { save.settings.lang = l; refreshUI(); } };
+    window.__cart = { startTuto: startTuto, tutCheck: tutCheck, openKing: openKing, W3: W3, coupe: coupe, tisser: tisser, versCarte: versCarte, cartes: function () { return CARTES; }, openFinished: openFinished, choisit: choisit, startFree: startFree, newFree: newFree, openDaily: openDaily, corriger: corriger, mus: mus, playOnce: playOnce, sfx: sfx, S: S, save: function () { return save; }, zoom: zoom, startLevel: startLevel, openBriefing: openBriefing, go: go, doSubmit: doSubmit, placeAt: placeAt, snap: snap, draw: draw, changed: changed, askWitness: askWitness, useScout: useScout, renderAll: renderAll, setLang: function (l) { save.settings.lang = l; refreshUI(); } };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

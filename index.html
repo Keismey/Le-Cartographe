@@ -59,7 +59,7 @@ h1, h2, h3 { font-family: "Grenze Gotisch", Grenze, serif; font-weight: 600; lin
 #a-stage { flex: 1; position: relative; touch-action: none; cursor: grab; }
 #a-lab { position: absolute; inset: 0; overflow: hidden; }
 #a-lab button { position: absolute; left: 0; top: 0; padding: 4px 8px 6px; min-width: 48px; min-height: 44px; text-align: center; font-weight: 600; font-size: calc(17px * var(--fs)); line-height: 1; color: var(--ink); text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 6px #fff, 0 0 9px #fff; }
-#a-lab button > span:not(.et) { display: block; width: max-content; max-width: 8.2em; margin: 0 auto; text-wrap: balance; }
+#a-lab button > span:not(.et) { display: block; width: max-content; max-width: 6.6em; margin: 0 auto; text-wrap: balance; }
 #a-lab button.ici > span:not(.et) { font-family: "Grenze Gotisch"; font-size: 1.25em; }
 #a-lab .num { font-family: "Grenze Gotisch"; font-size: calc(24px * var(--fs)); color: var(--soft); }
 #a-fiche { margin: 0 12px; display: grid; grid-template-columns: 104px 1fr; gap: 6px 14px; align-items: center; min-height: 176px; flex: none; }
@@ -90,11 +90,12 @@ h1, h2, h3 { font-family: "Grenze Gotisch", Grenze, serif; font-weight: 600; lin
 #stage { flex: 1; touch-action: none; position: relative; min-height: 120px; }
 #bas { position: relative; z-index: 2; flex: none; transition: transform .45s cubic-bezier(.6, 0, .3, 1); }
 #game.res #bas { position: absolute; left: 0; right: 0; bottom: 0; transform: translateY(110%); visibility: hidden; transition: transform .45s, visibility 0s .45s; }
-#lire { display: flex; align-items: center; min-height: 54px; padding: 0 6px; color: var(--paper); }
+#game.zoome .top, #game.zoome #bas { background: var(--sea); }
+#lire { display: flex; align-items: center; min-height: calc(56px + (var(--fs) - 1) * 48px); padding: 0 6px; color: var(--paper); }
 #mes { flex: 1; text-wrap: balance; min-height: 48px; text-align: center; font-size: calc(18px * var(--fs)); line-height: 1.12; font-weight: 600; }
 #btn-relief { min-width: 58px; min-height: 48px; font-weight: 600; color: var(--sun); }
 #cartes { --carte: calc(232px + (var(--fs) - 1) * 170px); display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; gap: 8px; padding: 0 18px; height: var(--carte); }
-#cartes::-webkit-scrollbar, #tem::-webkit-scrollbar, .rang::-webkit-scrollbar, .inv::-webkit-scrollbar { display: none; }
+#cartes::-webkit-scrollbar, .file::-webkit-scrollbar, .rang::-webkit-scrollbar, .inv::-webkit-scrollbar { display: none; }
 .carte { flex: 0 0 100%; scroll-snap-align: center; display: flex; flex-direction: column; height: 100%; padding: 0 4px; border-width: 12px; }
 .carte header { display: flex; gap: 8px; align-items: baseline; line-height: 1.1; flex: none; }
 .carte header b { font-weight: 600; white-space: nowrap; }
@@ -120,11 +121,13 @@ h1, h2, h3 { font-family: "Grenze Gotisch", Grenze, serif; font-weight: 600; lin
 .inv { flex: 1; display: grid; grid-template-rows: repeat(2, auto); grid-auto-flow: column; grid-auto-columns: max-content; justify-content: start; align-content: center; gap: 10px 8px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; margin: 6px 0; font-size: calc(19px * var(--fs)); touch-action: pan-x; }
 .inv .jet { min-height: 44px; margin: 0; white-space: nowrap; touch-action: pan-x; }
 #qui { display: flex; align-items: center; padding: 8px 8px 10px 10px; gap: 6px; }
-#tem { flex: 1; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; position: relative; padding-top: 6px; }
-#tem button { flex: 1 0 56px; max-width: 74px; position: relative; color: var(--paper); font-size: 15px; line-height: 1; padding-bottom: 2px; }
+#tem { flex: 1; display: flex; gap: 2px; align-items: flex-start; }
+#tem .file { flex: 1; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; position: relative; }
+#tem > button, #tem .file { padding-top: 6px; }
+#tem button { flex: 1 0 auto; min-width: 56px; max-width: 92px; position: relative; color: var(--paper); font-size: 15px; line-height: 1; padding-bottom: 2px; }
 #tem button > * { opacity: .8; }
 #tem button.on > * { opacity: 1; }
-#tem button:first-child { position: sticky; left: 0; z-index: 1; background: var(--sea); box-shadow: 4px 0 4px -2px var(--sea); }   /* le roi reste toujours à portée */
+#tem > button { flex: 0 0 56px; }   /* le roi reste toujours à portée, hors de la file qui défile */
 #tem .n { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #tem .p { display: block; width: 50px; height: 50px; margin: 0 auto 3px; object-fit: contain; object-position: 50% 100%; border-bottom: 3px solid transparent; }
 #tem .p.em { font-size: 34px; line-height: 46px; }
@@ -154,7 +157,7 @@ h1, h2, h3 { font-family: "Grenze Gotisch", Grenze, serif; font-weight: 600; lin
 .outil { flex: none; min-width: 84px; min-height: 78px; display: grid; justify-items: center; align-content: center; gap: 5px; font-size: 16px; font-weight: 600; line-height: 1; background: var(--paper); color: var(--ink); border-radius: 6px; padding: 6px 10px; }
 .outil .ico { width: 36px; height: 36px; object-fit: contain; } .outil i { width: 36px; height: 36px; border: 2px solid var(--ink); }
 .outil.on { outline: 3px solid var(--sun); outline-offset: 1px; }
-.sous { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; min-height: 48px; align-items: center; line-height: 1.15; }
+.sous { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0; height: calc(48px + (var(--fs) - 1) * 48px); align-items: center; line-height: 1.15; }
 .sous button { flex: none; min-height: 44px; padding: 0 12px; font-weight: 600; border: 2px solid var(--deep); display: inline-flex; align-items: center; gap: 6px; }
 .sous button svg { width: 20px; height: 20px; } .sous button[aria-pressed=true] { background: var(--paper); color: var(--ink); } .sous button:disabled { opacity: .45; }
 #free { background: var(--sea); }
@@ -215,13 +218,14 @@ input[type=text], textarea { width: 100%; min-height: 50px; font: inherit; color
 @keyframes studioIn { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
 
 @media (max-height: 760px) { #cartes { --carte: calc(206px + (var(--fs) - 1) * 150px); } .carte { border-width: 10px; } .carte .trait { -webkit-line-clamp: 1; } .carte .dit { font-size: calc(20px * var(--fs)); margin: 3px 0; } .carte .dit.l { font-size: calc(18.5px * var(--fs)); } #qui { padding: 2px 8px 6px 10px; } }
-@media (max-height: 680px) { #tutbub { padding: 4px 10px; } #tutbub img { display: none; } .top { min-height: 48px; } #lire { min-height: 48px; } #cartes { --carte: calc(180px + (var(--fs) - 1) * 130px); } .carte footer button { min-height: 44px; } .carte .trait { display: none; } #btn-submit svg { width: 60px; height: 60px; } #btn-submit img { width: 42px; top: 9px; } #tem .p { width: 42px; height: 42px; } #a-fiche { min-height: 0; } .roi img { width: 64px; height: 64px; } .dire { font-size: calc(19px * var(--fs)); } }
+@media (max-height: 680px) { #tutbub { padding: 4px 10px; } #tutbub img { display: none; } .top { min-height: 48px; } #lire { min-height: calc(50px + (var(--fs) - 1) * 48px); } #cartes { --carte: calc(180px + (var(--fs) - 1) * 130px); } .carte footer button { min-height: 44px; } .carte .trait { display: none; } #btn-submit svg { width: 60px; height: 60px; } #btn-submit img { width: 42px; top: 9px; } #tem .p { width: 42px; height: 42px; } #a-fiche { min-height: 0; } .roi img { width: 64px; height: 64px; } .dire { font-size: calc(19px * var(--fs)); } }
 /* deux colonnes : la carte à gauche, le reste à droite (ordinateur, tablette, téléphone couché) */
 @media (min-width: 860px), (orientation: landscape) and (max-height: 560px) {
   :root { --col: min(440px, 50vw); }
   #title { align-items: flex-start; text-align: left; padding-left: 6vw; } #title h1 { font-size: min(12vw, 24vh); margin-top: min(9vh, 76px); } #title header p { padding: 0; } #title nav { margin: 0 0 6vh; }
   #game.on { display: grid; grid-template: 56px auto 1fr/1fr var(--col); } #game .top { grid-column: 1/-1; } #tutbub { grid-column: 2; grid-row: 2; } #stage { grid-column: 1; grid-row: 2/4; } #bas { grid-column: 2; grid-row: 3; align-self: end; padding-bottom: 24px; }
-  #cartes { --carte: calc(250px + (var(--fs) - 1) * 170px); } #tem { flex-wrap: wrap; row-gap: 8px; }
+  #game.zoome { background: linear-gradient(90deg, transparent calc(100% - var(--col)), var(--sea) 0); }
+  #cartes { --carte: calc(250px + (var(--fs) - 1) * 170px); } #tem .file { flex-wrap: wrap; row-gap: 8px; }
   #game.res #bas { left: auto; width: var(--col); }
   #result { left: auto; right: 24px; width: calc(var(--col) - 20px); max-height: 84%; }
   #atlas.on { display: grid; grid-template: 56px 1fr auto/1fr min(420px, 50vw); } #atlas .top { grid-column: 1/-1; } #a-stage { grid-row: 2/4; grid-column: 1; } #a-fiche { align-self: end; grid-column: 2; grid-row: 2; } #a-nav { grid-column: 2; grid-row: 3; }
@@ -231,7 +235,7 @@ input[type=text], textarea { width: 100%; min-height: 50px; font: inherit; color
   #title { padding-top: 38px; } #title nav { width: min(44vw, 340px); margin-bottom: 8px; } #title h1 { margin-top: 8px; font-size: min(12vw, 22vh); } #title header p { margin-top: 8px; } .btn.big { min-height: 56px; }
   .top h2 br { display: none; }
   #game.on { grid-template-rows: 48px auto 1fr; } #bas { padding-bottom: 0; } #cartes { --carte: calc(100vh - 196px); --carte: calc(100dvh - 196px); max-height: 232px; }
-  #tem { flex-wrap: nowrap; } #tutbub { margin: 0 8px; }
+  #tem .file { flex-wrap: nowrap; } #tutbub { margin: 0 8px; }
   #result { right: 10px; bottom: 8px; max-height: calc(100% - 60px); } #atlas.on, #briefing.on { grid-template-rows: 48px 1fr auto; } #a-fiche > img { height: 72px; } #l-corps { grid-row: 2/4; max-height: 100%; margin-bottom: 8px; } #l-stage { grid-row: 2/4; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
@@ -2589,7 +2593,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
     fr: {
       title: 'Le Cartographe', titleA: 'Le', titleB: 'Cartographe',
       tagline: 'Dessine le monde, un témoignage à la fois.',
-      version: 'v2.0',
+      version: 'v2.0.1',
       play: 'Jouer', continue_: 'Continuer', atlas: 'Grand Atlas', 
       scout: 'Éclaireur (restants : {n})',
       single: 'Source unique',
@@ -2716,7 +2720,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
       freeHint: 'Glisse un tampon sur la carte. Hors de la carte, il disparaît.',
       freeHintPath: 'Choisis un tracé, puis dessine-le sur la carte.',
       freeHintBrush: 'Choisis un crayon, puis colorie la carte.',
-      freeCount: '{a} lieux, {b} tracés',
+      freeCount: 'Lieux : {a}, tracés : {b}',
       kingReads: 'Le roi parcourt ta carte',
       okOf: '{ok} sur {n} au bon endroit',
       fix: 'Corriger',
@@ -2735,7 +2739,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
     en: {
       title: 'The Cartographer', titleA: 'The', titleB: 'Cartographer',
       tagline: 'Draw the world, one testimony at a time.',
-      version: 'v2.0',
+      version: 'v2.0.1',
       play: 'Play', continue_: 'Continue', atlas: 'Grand Atlas', 
       scout: 'Scout ({n} left)',
       single: 'Single source',
@@ -2862,7 +2866,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
       freeHint: 'Drag a stamp onto the map. Off the map, it disappears.',
       freeHintPath: 'Pick a line, then draw it on the map.',
       freeHintBrush: 'Pick a pencil, then colour the map.',
-      freeCount: '{a} places, {b} lines',
+      freeCount: 'Places: {a}, lines: {b}',
       kingReads: 'The king reads your map',
       okOf: '{ok} of {n} in the right place',
       fix: 'Fix',
@@ -2943,7 +2947,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
   var ui = {
       title: 'El Cartógrafo', titleA: 'El', titleB: 'Cartógrafo',
       tagline: 'Dibuja el mundo, un testimonio cada vez.',
-      version: 'v2.0',
+      version: 'v2.0.1',
       play: 'Jugar', continue_: 'Continuar', atlas: 'Gran Atlas', 
       scout: 'Explorador (quedan {n})',
       single: 'Fuente única',
@@ -3070,7 +3074,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
       freeHint: 'Arrastra un sello al mapa. Fuera del mapa, desaparece.',
       freeHintPath: 'Elige un trazo y dibújalo en el mapa.',
       freeHintBrush: 'Elige un lápiz y colorea el mapa.',
-      freeCount: '{a} lugares, {b} trazos',
+      freeCount: 'Lugares: {a}, trazos: {b}',
       kingReads: 'El rey recorre tu mapa',
       okOf: '{ok} de {n} en su sitio',
       fix: 'Corregir',
@@ -3630,7 +3634,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
   var ui = {
       title: 'Der Kartograf', titleA: 'Der', titleB: 'Kartograf',
       tagline: 'Zeichne die Welt, Zeugenaussage für Zeugenaussage.',
-      version: 'v2.0',
+      version: 'v2.0.1',
       play: 'Spielen', continue_: 'Weiter', atlas: 'Großer Atlas', 
       scout: 'Kundschafter (noch {n})',
       single: 'Einzige Quelle',
@@ -3757,7 +3761,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
       freeHint: 'Zieh einen Stempel auf die Karte. Außerhalb verschwindet er.',
       freeHintPath: 'Wähle eine Linie und zeichne sie auf die Karte.',
       freeHintBrush: 'Wähle einen Stift und male auf der Karte.',
-      freeCount: '{a} Orte, {b} Linien',
+      freeCount: 'Orte: {a}, Linien: {b}',
       kingReads: 'Der König liest deine Karte',
       okOf: '{ok} von {n} am richtigen Ort',
       fix: 'Verbessern',
@@ -4317,7 +4321,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
   var ui = {
       title: 'O Cartógrafo', titleA: 'O', titleB: 'Cartógrafo',
       tagline: 'Desenhe o mundo, um depoimento de cada vez.',
-      version: 'v2.0',
+      version: 'v2.0.1',
       play: 'Jogar', continue_: 'Continuar', atlas: 'Grande Atlas', 
       scout: 'Batedor (restam {n})',
       single: 'Fonte única',
@@ -4444,7 +4448,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
       freeHint: 'Arraste um carimbo para o mapa. Fora do mapa, ele some.',
       freeHintPath: 'Escolha um traço e desenhe-o no mapa.',
       freeHintBrush: 'Escolha um lápis e pinte o mapa.',
-      freeCount: '{a} lugares, {b} traços',
+      freeCount: 'Lugares: {a}, traços: {b}',
       kingReads: 'O rei percorre seu mapa',
       okOf: '{ok} de {n} no lugar certo',
       fix: 'Corrigir',
@@ -5478,7 +5482,7 @@ void main(){
 
   root.Monde = function (canvas, src) {
     const vue = { x: 0, z: 0, pitch: 90, az: 0, ox: 0, oy: 0, px: 100 };
-    let sale = true, tw = null, W = 1, H = 1, actif = null, ciel = 0, cielV = 0, houle = 0;
+    let rangs = 0, balance = 0, sale = true, tw = null, W = 1, H = 1, actif = null, ciel = 0, cielV = 0, houle = 0;
     const anims = [];
     let R3 = null;
     try { if (root.THREE && !root.SANS_3D) R3 = relief(); } catch (e) { console.warn('relief indisponible', e); R3 = null; }
@@ -5494,7 +5498,7 @@ void main(){
       const cam = new T.PerspectiveCamera(30, 1, 1, 4000); scene.add(new T.HemisphereLight(0xffffff, 0xcfe0d8, 2));
       const soleil = new T.DirectionalLight(0xfff2dc, 1.55); soleil.castShadow = true; soleil.shadow.mapSize.set(2048, 2048);
       soleil.shadow.bias = -.0006; soleil.shadow.normalBias = .4; soleil.shadow.radius = 4;
-      Object.assign(soleil.shadow.camera, { left: -95, right: 95, top: 95, bottom: -95, near: 10, far: 420 }); scene.add(soleil, soleil.target);
+      scene.add(soleil, soleil.target); soleil.position.set(-70, 150, -50);
       const TL = new T.TextureLoader(), cache = {};
       const tex = u => { if (cache[u]) return cache[u]; const t = TL.load(u, () => { sale = true; }); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return cache[u] = t; };
       const mt = tex(src.mer); mt.wrapS = mt.wrapT = T.RepeatWrapping; mt.repeat.set(34, 34);
@@ -5512,13 +5516,21 @@ void main(){
         const f = { g, W: w, H: h, M: m, pops: [], k: 0, papier: null, encre: null };
         if (avecEncre) {
           const c = f.encre = document.createElement('canvas'); c.width = c.height = RES; const it = f.itex = new T.CanvasTexture(c); it.colorSpace = T.SRGBColorSpace; it.anisotropy = 8;
-          const im = new T.Mesh(geo, new T.MeshLambertMaterial({ map: it, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); im.receiveShadow = true; im.renderOrder = 1; g.add(im);
+          const im = new T.Mesh(geo, new T.MeshLambertMaterial({ map: it, transparent: true, depthWrite: false, depthTest: false })); im.receiveShadow = true; im.renderOrder = 1; g.add(im);
         }
         f.feuille = c => { const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; if (mat.map && f.papier) mat.map.dispose(); mat.map = t; mat.needsUpdate = true; f.papier = c; sale = true; };
         return f;
       }
       const X = (f, x) => x - f.W / 2, Z = (f, y) => f.H / 2 - y;
+      /* Les découpes sont peintes de la plus lointaine à la plus proche, sans test de profondeur : deux découpes sur la même
+         ligne se disputeraient sinon les mêmes pixels et clignoteraient. L'ordre ignore le balancement de la caméra et des nuages. */
+      function range(f) {
+        const a = vue.az - balance, sx = Math.sin(a), sz = Math.cos(a), plat = f.k < .5;
+        f.pops.forEach(P => { const x = P.x0 == null ? P.x : P.x0; P.cle = (P.dessus ? 1e5 : 0) + (P.lift > .5 ? 1e4 : 0) + (plat ? (P.plat ? 0 : 1e3) - P.y : X(f, x) * sx + Z(f, P.y) * sz); });
+        f.pops.slice().sort((p, q) => p.cle - q.cle || p.rang - q.rang).forEach((P, i) => { P.m.renderOrder = 10 + i; });
+      }
       function dispose(f) {
+        range(f);
         for (const P of f.pops) {
           const im = P.m.material.map.image, s = P.cache ? 0 : P.scale; if (!im || !im.width || s < .01) { P.m.visible = false; continue; }
           P.m.visible = true; const r = im.width / im.height, g = P.size * s * lerp(P.plat || 1, 1, f.k), w = P.large || r > 1 ? g : g * r, h = w / r;
@@ -5532,15 +5544,19 @@ void main(){
         cam.position.set(vue.x + d * Math.cos(p) * Math.sin(a), d * Math.sin(p), vue.z + d * Math.cos(p) * Math.cos(a));
         cam.up.set(-Math.sin(p) * Math.sin(a), Math.cos(p), -Math.sin(p) * Math.cos(a)); cam.lookAt(vue.x, 0, vue.z);
         cam.near = Math.max(1, d * .08); cam.far = d + 1400; cam.aspect = W / H; cam.setViewOffset(W, H, -vue.ox, -vue.oy, W, H); cam.updateMatrixWorld();
-        scene.fog.near = d * 1.12; scene.fog.far = d * 1.12 + 300; soleil.position.set(vue.x - 70, 150, vue.z - 50); soleil.target.position.set(vue.x, 0, vue.z);
+        scene.fog.near = d * 1.12; scene.fog.far = d * 1.12 + 300;
       }
       const rc = new T.Raycaster(), v2 = new T.Vector2(), v3 = new T.Vector3();
+      const val = Feuille(100, 100, M, null, true), roy = Feuille(src.royaumeW, src.royaumeH, 7, src.royaume, false);
       return {
-        val: Feuille(100, 100, M, null, true), roy: Feuille(src.royaumeW, src.royaumeH, 7, src.royaume, false),
-        pose(f, P) { const m = P.m = new T.Mesh(unite, new T.MeshBasicMaterial({ map: tex(P.src), alphaTest: .5, alphaToCoverage: true, side: T.DoubleSide, fog: true })); m.rotation.order = 'YXZ'; m.castShadow = true; f.g.add(m); },
-        ote(f, P) { f.g.remove(P.m); P.m.material.dispose(); },
+        val, roy,
+        pose(f, P) { const m = P.m = new T.Mesh(unite, new T.MeshBasicMaterial({ map: tex(P.src), transparent: true, alphaTest: .02, depthTest: false, depthWrite: false, side: T.DoubleSide, fog: true })); m.rotation.order = 'YXZ'; m.castShadow = true; m.customDepthMaterial = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map: tex(P.src), alphaTest: .5, side: T.DoubleSide }); f.g.add(m); },
+        ote(f, P) { f.g.remove(P.m); P.m.material.dispose(); P.m.customDepthMaterial.dispose(); },
         taille() { R.setSize(W, H, false); }, peint() { camera(); dispose(actif); R.render(scene, cam); },
-        montre(f) { val.g.visible = f === val; roy.g.visible = f === roy; }, encree() { val.itex.needsUpdate = true; },
+        montre(f) {
+          const c = soleil.shadow.camera, d = Math.hypot(f.W, f.H) / 2 + 22; val.g.visible = f === val; roy.g.visible = f === roy;
+          Object.assign(c, { left: -d, right: d, top: d, bottom: -d, near: 10, far: 180 + 2 * d }); c.updateProjectionMatrix();   /* toute la feuille : les ombres ne bougent pas quand la carte défile */
+        }, encree() { val.itex.needsUpdate = true; },
         prend(x, y) { camera(); rc.setFromCamera(v2.set(x / W * 2 - 1, 1 - y / H * 2), cam); const o = rc.ray.origin, d = rc.ray.direction, t = (.6 - o.y) / d.y; return t < 0 ? null : { x: o.x + d.x * t + actif.W / 2, y: actif.H / 2 - (o.z + d.z * t) }; },
         lieu(x, y) { camera(); v3.set(X(actif, x), .6, Z(actif, y)).project(cam); return { x: (v3.x + 1) / 2 * W, y: (1 - v3.y) / 2 * H }; }
       };
@@ -5564,7 +5580,7 @@ void main(){
     }
 
     /* ───────── commun ───────── */
-    function pose(f, u, x, y, size, o) { const P = Object.assign({ src: u, x, y, size, k: null, lift: 0, scale: 1, base: 0, large: false, plat: 0, retard: 0, cache: false }, o); moteur.pose(f, P); f.pops.push(P); sale = true; return P; }
+    function pose(f, u, x, y, size, o) { const P = Object.assign({ src: u, x, y, size, k: null, lift: 0, scale: 1, base: 0, large: false, plat: 0, retard: 0, cache: false, dessus: false, rang: rangs++ }, o); moteur.pose(f, P); f.pops.push(P); sale = true; return P; }
     function ote(f, P) { moteur.ote(f, P); f.pops = f.pops.filter(q => q !== P); sale = true; }
     const nuees = [[10, 62, 22, 19], [86, 88, 20, 15], [66, 26, 17, 21], [97, 60, 20, 19]].map((c, i) => pose(val, src.nuage, c[0], c[1], c[2], { large: true, base: c[3], k: 1, scale: 0, x0: c[0], i }));
     function taille() { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || (w === W && h === H)) return; W = w; H = h; moteur.taille(); sale = true; }
@@ -5592,9 +5608,9 @@ void main(){
       for (let i = anims.length - 1; i >= 0; i--) { const a = anims[i]; a.t += dt; if (a.t < 0) continue; const t = Math.min(1, a.t / a.ms); a.f(t); vif = true; if (t === 1) { anims.splice(i, 1); a.res(); } }
       if (cielV !== ciel) { cielV = calme.matches ? ciel : (ciel > cielV ? Math.min(ciel, cielV + dt / 900) : Math.max(ciel, cielV - dt / 500)); vif = true; }
       let az = 0; if (!calme.matches && R3 && (monde.derive || actif === roy)) { houle += dt / 1000; vif = true; az = monde.derive * Math.sin(houle * .22); }
-      if (!vif) return; vue.az += az;
+      if (!vif) return; vue.az += az; balance = az;
       if (actif === val) nuees.forEach(P => { P.scale = cielV; P.x = P.x0 + Math.sin(houle * .16 + P.i * 2) * 5; }); else roy.pops.forEach(P => { if (P.nuage) P.x = P.x0 + Math.sin(houle * .3 + P.i * 1.7) * 1.8; });
-      moteur.peint(); if (monde.image) monde.image(); vue.az -= az;
+      moteur.peint(); if (monde.image) monde.image(); vue.az -= az; balance = 0;
     }
     let avant = 0; (function boucle(t) { const dt = Math.min(200, (t || 0) - avant); avant = t || 0; if (!document.hidden) image(dt); requestAnimationFrame(boucle); })(0);
     addEventListener('resize', () => { sale = true; }); return monde;
@@ -5981,8 +5997,13 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
   }
 
   /* ───────────── notes de mise à jour (la plus récente en premier) ───────────── */
-  var VERSION = '2.0';
+  var VERSION = '2.0.1';
   var PATCH_NOTES = [
+    {
+      v: '2.0.1', d: ['24 décembre 2026', '24 December 2026'],
+      fr: ['Atlas : les nuages ne clignotent plus quand ils se recouvrent, et les noms des contrées ne se chevauchent plus.', 'Carte en relief : arbres, montagnes et tampons gardent un ordre d’affichage stable, et les ombres ne bougent plus quand la carte défile.', 'Zoom : la carte agrandie ne passe plus derrière le titre et les textes.', 'Les « Règles d’ici » ne s’ouvrent plus pendant que tu poses un lieu ou que tu traces.'],
+      en: ['Atlas: clouds no longer flicker when they overlap, and region names no longer collide.', 'Relief map: trees, mountains and stamps keep a stable drawing order, and shadows no longer shift when the map scrolls.', 'Zoom: the enlarged map no longer runs behind the title and the text.', '“Local rules” no longer open while you are placing or drawing.']
+    },
     { v: '2.0', d: ['24 décembre 2026', '24 December 2026'],
       fr: ['Le jeu change de visage : une carte ancienne peinte à l’aquarelle, à plat pour travailler, et qui se dresse en relief à l’écran titre, dans l’atlas, au verdict ou quand tu touches « Relief ».', 'Les lieux se glissent directement depuis la phrase du témoin vers la carte. La carte et le témoignage restent visibles ensemble ; plus de tiroir ni de Carnet à ouvrir.', 'Une ligne sous la carte dit en mots ce que tu mesures (distance et direction) : elle remplace la Règle. La zone décrite par la phrase affichée est hachurée.', 'Le roi a sa place en tête des témoins : ses indications, ce qu’il reste à relever et sa lettre sont à portée pendant tout le relevé.', 'Un tracé qui sort de la carte s’arrête net au bord, au lieu de longer le cadre.', 'Le roi parcourt ta carte lieu par lieu avant de rendre son verdict, et « Corriger » te laisse reprendre ta carte où elle en était.'],
       en: ['A new look: an antique map painted in watercolour, flat while you work, that stands up in relief on the title screen, in the Atlas, at the verdict or when you tap “Relief”.', 'Places are dragged straight from the witness’s sentence onto the map. Map and testimony stay visible together; no more drawer or Notebook to open.', 'A line under the map tells you in words what you are measuring (distance and direction): it replaces the Ruler. The area described by the current sentence is hatched.', 'The king now sits first among the witnesses: his directions, what is left to chart and his letter are at hand throughout the survey.', 'A line that leaves the map stops cleanly at the edge instead of running along the frame.', 'The king walks your map place by place before giving his verdict, and “Fix” lets you pick your map up where you left it.'] },
@@ -6103,7 +6124,10 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
   function scene() { return VIT || (S.level ? { level: S.level, placed: S.placed, drawn: S.drawn, strokes: S.free ? S.free.cur.strokes : null, fini: false } : null); }
   function tailleTampon(L) { return L.places.length > 10 && !L.free ? 12.5 : (L.places.length > 7 && !L.free ? 14 : 15.5); }
   var poses = {}, posesDe = '';
+  /* carte agrandie : elle passe sous les bandeaux, qui deviennent opaques */
+  function bandeaux() { $('#game').classList.toggle('zoome', zoom.z > 1.01 && !S.relief && S.phase === 'play'); }
   function synchro() {
+    bandeaux();
     var V = scene(); if (!V || !W3 || S.screen === 'atlas' || S.screen === 'free') return;
     var L = V.level; pinceau(L, V.fini, V.strokes, L.free ? S.free.cur.id + ':' + V.strokes.length + ':' + JSON.stringify(V.strokes[V.strokes.length - 1] || 0).length : '');
     if (posesDe !== String(L.id)) { Object.keys(poses).forEach(function (id) { W3.ote(W3.val, poses[id]); }); poses = {}; posesDe = String(L.id); }
@@ -6207,7 +6231,7 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
     }
   }
   function etoiles(n) { return h('span', { class: 'et', role: 'img', 'aria-label': t('stars', { n: n }) }, starImgs(n)); }
-  function borneAtlas(y) { return clamp(y, 44, Math.max(80, lieuAtlas(LEVELS.length - 1).y)); }
+  function borneAtlas(y) { return clamp(y, 44, Math.max(80, lieuAtlas(LEVELS.length - 1).y - 22)); }
   function prochaine() { for (var i = 0; i < LEVELS.length; i++) { var p = save.progress[LEVELS[i].id]; if (unlocked(i) && !(p && p.stars >= 1)) return i; } return 0; }
   function renderAtlas() {
     var el = $('#atlas'), neuf = !$('#a-stage');
@@ -6253,7 +6277,7 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
   /* les noms des contrées suivent la carte */
   function suitAtlas() {
     if (S.screen !== 'atlas') return; var st = $('#a-stage'); if (!st) return; var o = rect(st);
-    [].forEach.call($('#a-lab').children, function (b, i) { var c = lieuAtlas(i), p = W3.lieu(c.x, c.y - 1.5), x = p.x - o.left, y = p.y - o.top; b.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,0)'; b.style.visibility = y < 0 || y > o.height - 20 ? 'hidden' : ''; });
+    [].forEach.call($('#a-lab').children, function (b, i) { var c = lieuAtlas(i), p = W3.lieu(c.x, c.y - 1.5), l = b.offsetWidth / 2 + 2, x = clamp(p.x - o.left, l, Math.max(l, o.width - l)), y = p.y - o.top; b.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,0)'; b.style.visibility = y < 0 || y > o.height - 20 ? 'hidden' : ''; });
   }
   function gestesAtlas(st) {
     var g = null;
@@ -6563,15 +6587,16 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
     if (S.free) { renderFreePanel(); return; }
     var L = S.level, reste = missingCount(), cle = [L.id, I.lang, Object.keys(S.asked).join(), S.scoutsUsed, Object.keys(S.suspects).join(), S.inv, reste].join('|');
     if (cle !== cartesCle) {
-      cartesCle = cle; CARTES = listeCartes(); var box = $('#cartes'), sl = box.scrollLeft, tem = $('#tem'); clear(box); clear(tem);
+      cartesCle = cle; CARTES = listeCartes(); var box = $('#cartes'), sl = box.scrollLeft, tem = $('#tem'), file = h('div', { class: 'file' }), fl = tem.querySelector('.file'); fl = fl ? fl.scrollLeft : 0; clear(box); clear(tem);
       CARTES.forEach(function (c, i) { box.appendChild(h('article', { class: 'carte papier' + (c.e && c.e.w && S.suspects[c.e.w.id] ? ' doute' : '') + (c.e && c.e.st.night ? ' nuit' : ''), 'data-i': i }, carteDe(c))); });
       ajuste(); box.scrollLeft = sl;
       var gens = [{ id: 'roi', n: t('kingWord'), src: Art.src('portraits.roi') }].concat(L.witnesses.map(function (w) { return { id: w.id, n: loc(w.name), src: Art.src('portraits.' + w.id), em: w.emoji }; }));
       if (L.scouts.length && L.tokens.scout) gens.push({ id: 'scout', n: t('scoutCardTitle'), src: Art.src('ui.jeton_eclaireur') });
       gens.forEach(function (p) {
-        tem.appendChild(h('button', { 'data-w': p.id, title: p.n, onclick: function () { sfx('pick'); var k = -1; CARTES.forEach(function (c, i) { if (c.qui === p.id && (k < 0 || (S.cur >= k && S.cur < i && CARTES[S.cur].qui === p.id && k <= S.cur))) k = i; }); versCarte(k); } }, [
+        (p.id === 'roi' ? tem : file).appendChild(h('button', { 'data-w': p.id, title: p.n, onclick: function () { sfx('pick'); var k = -1; CARTES.forEach(function (c, i) { if (c.qui === p.id && (k < 0 || (S.cur >= k && S.cur < i && CARTES[S.cur].qui === p.id && k <= S.cur))) k = i; }); versCarte(k); } }, [
           p.src ? h('img', { class: 'p', alt: '', src: p.src, draggable: 'false' }) : h('span', { class: 'p em', text: p.em || '' }), S.suspects[p.id] ? h('img', { class: 'f', alt: t('suspected'), src: Art.src('ui.fanion') }) : null, h('span', { class: 'n', text: court(p.n) }), h('span', { class: 'pts' })]));
       });
+      tem.appendChild(file); file.scrollLeft = fl;
     }
     maj();
   }
@@ -6581,9 +6606,9 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
     var MOT = { ok: t('agrees'), ko: t('contradicts'), na: '' }, box = $('#cartes'), L = S.level;
     CARTES.forEach(function (c, i) { c.s = c.e ? accord(c.e) : 'na'; var x = box.children[i] && box.children[i].querySelector('.etat'); if (x) { x.className = 'etat ' + c.s; x.textContent = MOT[c.s]; } });
     var qui = CARTES[S.cur] && CARTES[S.cur].qui;
-    [].forEach.call($('#tem').children, function (b) {
+    [].forEach.call($('#tem').querySelectorAll('button'), function (b) {
       var on = b.getAttribute('data-w') === qui, was = b.classList.contains('on'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      if (on && !was) { var T = $('#tem'); if (b.offsetLeft < T.scrollLeft || b.offsetLeft + b.offsetWidth > T.scrollLeft + T.clientWidth) T.scrollLeft = b.offsetLeft - (T.clientWidth - b.offsetWidth) / 2; }
+      if (on && !was && b.parentNode.className === 'file') { var T = b.parentNode; if (b.offsetLeft < T.scrollLeft || b.offsetLeft + b.offsetWidth > T.scrollLeft + T.clientWidth) T.scrollLeft = b.offsetLeft - (T.clientWidth - b.offsetWidth) / 2; }
       var pts = b.querySelector('.pts'); clear(pts); CARTES.forEach(function (c) { if (c.e && c.qui === b.getAttribute('data-w')) pts.appendChild(h('i', { class: c.s })); });
     });
     [].forEach.call(box.querySelectorAll('.jet'), function (j) { var id = j.getAttribute('data-id'); j.classList.toggle('mis', !!S.placed[id] || trace(id)); j.classList.toggle('arme', S.armed === id || (S.mode === 'draw' && S.activePath === id)); });
@@ -6628,7 +6653,7 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
     save.helpSeen = save.helpSeen || {};
     if (save.helpSeen[L.id]) return;
     save.helpSeen[L.id] = true; persist();
-    setTimeout(function () { if (S.level === L && S.phase === 'play' && S.screen === 'game' && !$('#modal').classList.contains('on')) openNbHelp(); }, 1500);
+    (function ouvre() { setTimeout(function () { if (S.level !== L || S.phase !== 'play' || S.screen !== 'game') return; if (G || $('#modal').classList.contains('on')) ouvre(); else openNbHelp(); }, 800); })();   /* jamais pendant un geste */
   }
 
   /* ───────────── la ligne d'aide : ce que mesure la carte, en mots ───────────── */
@@ -6794,7 +6819,7 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
         var w = window.innerWidth, ht = window.innerHeight, v = { x: it.at.x, y: it.at.y + 6, px: Math.min(w, ht) * (GRAND.matches ? 1.3 : 1.75), pitch: 27, az: -.5 + (i % 6) * .2, cx: w / 2, cy: ht * .55, k: 1 };
         return (vif && !R.passe ? W3.va(W3.val, v, i ? pas : 1700) : Promise.resolve()).then(function () {
           if (S.result !== R || S.phase !== 'result') return;
-          var P = W3.pose(W3.val, Art.src('ui.' + { ok: 'verdict_ok', near: 'verdict_presque', ko: 'verdict_rate' }[it.verdict]), it.at.x, it.at.y - .3, 8.5, { base: 14, k: 1, scale: 0 }); marques.push(P);
+          var P = W3.pose(W3.val, Art.src('ui.' + { ok: 'verdict_ok', near: 'verdict_presque', ko: 'verdict_rate' }[it.verdict]), it.at.x, it.at.y - .3, 8.5, { base: 14, k: 1, scale: 0, dessus: true }); marques.push(P);
           tone({ ok: 660, near: 440, ko: 200 }[it.verdict], .3, 'triangle', .12); buzz(8);
           var a = W3.anim(vif ? 300 : 1, function (q) { P.scale = 1 + Math.sin(q * Math.PI) * .35 - (1 - q); }); return R.passe ? null : a;
         });
@@ -7245,7 +7270,7 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
     if (Core.dist(a, w) < 2 || Core.dist(z, w) < 2) return q; q.splice(m.i + 1, 0, { x: w.x, y: w.y }); return q;
   }
   function borneZoom() { var m = 50 * (1 - 1 / zoom.z) + (zoom.z > 1.02 ? 7 : 0); zoom.x = clamp(zoom.x, 50 - m, 50 + m); zoom.y = clamp(zoom.y, 50 - m, 50 + m); }
-  function recale(w, x, y) { W3.cadre(vueDe()); var p = W3.prend(x, y); if (p && w) { zoom.x += w.x - p.x; zoom.y += w.y - p.y; } borneZoom(); W3.cadre(vueDe()); }
+  function recale(w, x, y) { bandeaux(); W3.cadre(vueDe()); var p = W3.prend(x, y); if (p && w) { zoom.x += w.x - p.x; zoom.y += w.y - p.y; } borneZoom(); W3.cadre(vueDe()); }
   function deux() { var k = Object.keys(doigts), a = doigts[k[0]], b = doigts[k[1]]; return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; }
   function bindMap() {
     var st = $('#stage'); st.addEventListener('contextmenu', function (e) { e.preventDefault(); });
@@ -7522,7 +7547,7 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
       lang: function () { return ksLang(); },
       title: function () { return S.screen === 'title' && !$('#modal').classList.contains('on'); }
     });
-    window.__cart = { startTuto: startTuto, tutCheck: tutCheck, openKing: openKing, W3: W3, coupe: coupe, tisser: tisser, versCarte: versCarte, cartes: function () { return CARTES; }, openFinished: openFinished, startFree: startFree, newFree: newFree, openDaily: openDaily, corriger: corriger, mus: mus, playOnce: playOnce, sfx: sfx, S: S, save: function () { return save; }, zoom: zoom, startLevel: startLevel, openBriefing: openBriefing, go: go, doSubmit: doSubmit, placeAt: placeAt, snap: snap, draw: draw, changed: changed, askWitness: askWitness, useScout: useScout, renderAll: renderAll, setLang: function (l) { save.settings.lang = l; refreshUI(); } };
+    window.__cart = { startTuto: startTuto, tutCheck: tutCheck, openKing: openKing, W3: W3, coupe: coupe, tisser: tisser, versCarte: versCarte, cartes: function () { return CARTES; }, openFinished: openFinished, choisit: choisit, startFree: startFree, newFree: newFree, openDaily: openDaily, corriger: corriger, mus: mus, playOnce: playOnce, sfx: sfx, S: S, save: function () { return save; }, zoom: zoom, startLevel: startLevel, openBriefing: openBriefing, go: go, doSubmit: doSubmit, placeAt: placeAt, snap: snap, draw: draw, changed: changed, askWitness: askWitness, useScout: useScout, renderAll: renderAll, setLang: function (l) { save.settings.lang = l; refreshUI(); } };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

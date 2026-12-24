@@ -8,7 +8,7 @@
   var ui = {
       title: 'El Cartógrafo', titleA: 'El', titleB: 'Cartógrafo',
       tagline: 'Dibuja el mundo, un testimonio cada vez.',
-      version: 'v2.0',
+      version: 'v2.0.1',
       play: 'Jugar', continue_: 'Continuar', atlas: 'Gran Atlas', 
       scout: 'Explorador (quedan {n})',
       single: 'Fuente única',
@@ -135,7 +135,7 @@
       freeHint: 'Arrastra un sello al mapa. Fuera del mapa, desaparece.',
       freeHintPath: 'Elige un trazo y dibújalo en el mapa.',
       freeHintBrush: 'Elige un lápiz y colorea el mapa.',
-      freeCount: '{a} lugares, {b} trazos',
+      freeCount: 'Lugares: {a}, trazos: {b}',
       kingReads: 'El rey recorre tu mapa',
       okOf: '{ok} de {n} en su sitio',
       fix: 'Corregir',

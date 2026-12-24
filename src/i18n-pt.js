@@ -8,7 +8,7 @@
   var ui = {
       title: 'O Cartógrafo', titleA: 'O', titleB: 'Cartógrafo',
       tagline: 'Desenhe o mundo, um depoimento de cada vez.',
-      version: 'v2.0',
+      version: 'v2.0.1',
       play: 'Jogar', continue_: 'Continuar', atlas: 'Grande Atlas', 
       scout: 'Batedor (restam {n})',
       single: 'Fonte única',
@@ -135,7 +135,7 @@
       freeHint: 'Arraste um carimbo para o mapa. Fora do mapa, ele some.',
       freeHintPath: 'Escolha um traço e desenhe-o no mapa.',
       freeHintBrush: 'Escolha um lápis e pinte o mapa.',
-      freeCount: '{a} lugares, {b} traços',
+      freeCount: 'Lugares: {a}, traços: {b}',
       kingReads: 'O rei percorre seu mapa',
       okOf: '{ok} de {n} no lugar certo',
       fix: 'Corrigir',

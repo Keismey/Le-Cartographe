@@ -14,7 +14,7 @@
 
   root.Monde = function (canvas, src) {
     const vue = { x: 0, z: 0, pitch: 90, az: 0, ox: 0, oy: 0, px: 100 };
-    let sale = true, tw = null, W = 1, H = 1, actif = null, ciel = 0, cielV = 0, houle = 0;
+    let rangs = 0, balance = 0, sale = true, tw = null, W = 1, H = 1, actif = null, ciel = 0, cielV = 0, houle = 0;
     const anims = [];
     let R3 = null;
     try { if (root.THREE && !root.SANS_3D) R3 = relief(); } catch (e) { console.warn('relief indisponible', e); R3 = null; }
@@ -30,7 +30,7 @@
       const cam = new T.PerspectiveCamera(30, 1, 1, 4000); scene.add(new T.HemisphereLight(0xffffff, 0xcfe0d8, 2));
       const soleil = new T.DirectionalLight(0xfff2dc, 1.55); soleil.castShadow = true; soleil.shadow.mapSize.set(2048, 2048);
       soleil.shadow.bias = -.0006; soleil.shadow.normalBias = .4; soleil.shadow.radius = 4;
-      Object.assign(soleil.shadow.camera, { left: -95, right: 95, top: 95, bottom: -95, near: 10, far: 420 }); scene.add(soleil, soleil.target);
+      scene.add(soleil, soleil.target); soleil.position.set(-70, 150, -50);
       const TL = new T.TextureLoader(), cache = {};
       const tex = u => { if (cache[u]) return cache[u]; const t = TL.load(u, () => { sale = true; }); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return cache[u] = t; };
       const mt = tex(src.mer); mt.wrapS = mt.wrapT = T.RepeatWrapping; mt.repeat.set(34, 34);
@@ -48,13 +48,21 @@
         const f = { g, W: w, H: h, M: m, pops: [], k: 0, papier: null, encre: null };
         if (avecEncre) {
           const c = f.encre = document.createElement('canvas'); c.width = c.height = RES; const it = f.itex = new T.CanvasTexture(c); it.colorSpace = T.SRGBColorSpace; it.anisotropy = 8;
-          const im = new T.Mesh(geo, new T.MeshLambertMaterial({ map: it, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); im.receiveShadow = true; im.renderOrder = 1; g.add(im);
+          const im = new T.Mesh(geo, new T.MeshLambertMaterial({ map: it, transparent: true, depthWrite: false, depthTest: false })); im.receiveShadow = true; im.renderOrder = 1; g.add(im);
         }
         f.feuille = c => { const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; if (mat.map && f.papier) mat.map.dispose(); mat.map = t; mat.needsUpdate = true; f.papier = c; sale = true; };
         return f;
       }
       const X = (f, x) => x - f.W / 2, Z = (f, y) => f.H / 2 - y;
+      /* Les découpes sont peintes de la plus lointaine à la plus proche, sans test de profondeur : deux découpes sur la même
+         ligne se disputeraient sinon les mêmes pixels et clignoteraient. L'ordre ignore le balancement de la caméra et des nuages. */
+      function range(f) {
+        const a = vue.az - balance, sx = Math.sin(a), sz = Math.cos(a), plat = f.k < .5;
+        f.pops.forEach(P => { const x = P.x0 == null ? P.x : P.x0; P.cle = (P.dessus ? 1e5 : 0) + (P.lift > .5 ? 1e4 : 0) + (plat ? (P.plat ? 0 : 1e3) - P.y : X(f, x) * sx + Z(f, P.y) * sz); });
+        f.pops.slice().sort((p, q) => p.cle - q.cle || p.rang - q.rang).forEach((P, i) => { P.m.renderOrder = 10 + i; });
+      }
       function dispose(f) {
+        range(f);
         for (const P of f.pops) {
           const im = P.m.material.map.image, s = P.cache ? 0 : P.scale; if (!im || !im.width || s < .01) { P.m.visible = false; continue; }
           P.m.visible = true; const r = im.width / im.height, g = P.size * s * lerp(P.plat || 1, 1, f.k), w = P.large || r > 1 ? g : g * r, h = w / r;
@@ -68,15 +76,19 @@
         cam.position.set(vue.x + d * Math.cos(p) * Math.sin(a), d * Math.sin(p), vue.z + d * Math.cos(p) * Math.cos(a));
         cam.up.set(-Math.sin(p) * Math.sin(a), Math.cos(p), -Math.sin(p) * Math.cos(a)); cam.lookAt(vue.x, 0, vue.z);
         cam.near = Math.max(1, d * .08); cam.far = d + 1400; cam.aspect = W / H; cam.setViewOffset(W, H, -vue.ox, -vue.oy, W, H); cam.updateMatrixWorld();
-        scene.fog.near = d * 1.12; scene.fog.far = d * 1.12 + 300; soleil.position.set(vue.x - 70, 150, vue.z - 50); soleil.target.position.set(vue.x, 0, vue.z);
+        scene.fog.near = d * 1.12; scene.fog.far = d * 1.12 + 300;
       }
       const rc = new T.Raycaster(), v2 = new T.Vector2(), v3 = new T.Vector3();
+      const val = Feuille(100, 100, M, null, true), roy = Feuille(src.royaumeW, src.royaumeH, 7, src.royaume, false);
       return {
-        val: Feuille(100, 100, M, null, true), roy: Feuille(src.royaumeW, src.royaumeH, 7, src.royaume, false),
-        pose(f, P) { const m = P.m = new T.Mesh(unite, new T.MeshBasicMaterial({ map: tex(P.src), alphaTest: .5, alphaToCoverage: true, side: T.DoubleSide, fog: true })); m.rotation.order = 'YXZ'; m.castShadow = true; f.g.add(m); },
-        ote(f, P) { f.g.remove(P.m); P.m.material.dispose(); },
+        val, roy,
+        pose(f, P) { const m = P.m = new T.Mesh(unite, new T.MeshBasicMaterial({ map: tex(P.src), transparent: true, alphaTest: .02, depthTest: false, depthWrite: false, side: T.DoubleSide, fog: true })); m.rotation.order = 'YXZ'; m.castShadow = true; m.customDepthMaterial = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map: tex(P.src), alphaTest: .5, side: T.DoubleSide }); f.g.add(m); },
+        ote(f, P) { f.g.remove(P.m); P.m.material.dispose(); P.m.customDepthMaterial.dispose(); },
         taille() { R.setSize(W, H, false); }, peint() { camera(); dispose(actif); R.render(scene, cam); },
-        montre(f) { val.g.visible = f === val; roy.g.visible = f === roy; }, encree() { val.itex.needsUpdate = true; },
+        montre(f) {
+          const c = soleil.shadow.camera, d = Math.hypot(f.W, f.H) / 2 + 22; val.g.visible = f === val; roy.g.visible = f === roy;
+          Object.assign(c, { left: -d, right: d, top: d, bottom: -d, near: 10, far: 180 + 2 * d }); c.updateProjectionMatrix();   /* toute la feuille : les ombres ne bougent pas quand la carte défile */
+        }, encree() { val.itex.needsUpdate = true; },
         prend(x, y) { camera(); rc.setFromCamera(v2.set(x / W * 2 - 1, 1 - y / H * 2), cam); const o = rc.ray.origin, d = rc.ray.direction, t = (.6 - o.y) / d.y; return t < 0 ? null : { x: o.x + d.x * t + actif.W / 2, y: actif.H / 2 - (o.z + d.z * t) }; },
         lieu(x, y) { camera(); v3.set(X(actif, x), .6, Z(actif, y)).project(cam); return { x: (v3.x + 1) / 2 * W, y: (1 - v3.y) / 2 * H }; }
       };
@@ -100,7 +112,7 @@
     }
 
     /* ───────── commun ───────── */
-    function pose(f, u, x, y, size, o) { const P = Object.assign({ src: u, x, y, size, k: null, lift: 0, scale: 1, base: 0, large: false, plat: 0, retard: 0, cache: false }, o); moteur.pose(f, P); f.pops.push(P); sale = true; return P; }
+    function pose(f, u, x, y, size, o) { const P = Object.assign({ src: u, x, y, size, k: null, lift: 0, scale: 1, base: 0, large: false, plat: 0, retard: 0, cache: false, dessus: false, rang: rangs++ }, o); moteur.pose(f, P); f.pops.push(P); sale = true; return P; }
     function ote(f, P) { moteur.ote(f, P); f.pops = f.pops.filter(q => q !== P); sale = true; }
     const nuees = [[10, 62, 22, 19], [86, 88, 20, 15], [66, 26, 17, 21], [97, 60, 20, 19]].map((c, i) => pose(val, src.nuage, c[0], c[1], c[2], { large: true, base: c[3], k: 1, scale: 0, x0: c[0], i }));
     function taille() { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || (w === W && h === H)) return; W = w; H = h; moteur.taille(); sale = true; }
@@ -128,9 +140,9 @@
       for (let i = anims.length - 1; i >= 0; i--) { const a = anims[i]; a.t += dt; if (a.t < 0) continue; const t = Math.min(1, a.t / a.ms); a.f(t); vif = true; if (t === 1) { anims.splice(i, 1); a.res(); } }
       if (cielV !== ciel) { cielV = calme.matches ? ciel : (ciel > cielV ? Math.min(ciel, cielV + dt / 900) : Math.max(ciel, cielV - dt / 500)); vif = true; }
       let az = 0; if (!calme.matches && R3 && (monde.derive || actif === roy)) { houle += dt / 1000; vif = true; az = monde.derive * Math.sin(houle * .22); }
-      if (!vif) return; vue.az += az;
+      if (!vif) return; vue.az += az; balance = az;
       if (actif === val) nuees.forEach(P => { P.scale = cielV; P.x = P.x0 + Math.sin(houle * .16 + P.i * 2) * 5; }); else roy.pops.forEach(P => { if (P.nuage) P.x = P.x0 + Math.sin(houle * .3 + P.i * 1.7) * 1.8; });
-      moteur.peint(); if (monde.image) monde.image(); vue.az -= az;
+      moteur.peint(); if (monde.image) monde.image(); vue.az -= az; balance = 0;
     }
     let avant = 0; (function boucle(t) { const dt = Math.min(200, (t || 0) - avant); avant = t || 0; if (!document.hidden) image(dt); requestAnimationFrame(boucle); })(0);
     addEventListener('resize', () => { sale = true; }); return monde;
