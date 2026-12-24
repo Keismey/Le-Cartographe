@@ -1447,12 +1447,13 @@
     var L = V.level, T = tailleTampon(L), px = vif && S.screen === 'game' && S.phase === 'play' && !S.relief ? vueDe().px / zoom.z : 390, fs = clamp(1450 / px, L.places.length > 8 ? 3.5 : 3.9, 5.2) * ([1, 1.1, 1.2][save.settings.textSize] || 1), faits = [], blocs = [];
     c.font = 'italic 400 ' + fs * s + 'px ' + FONT; c.textAlign = 'left'; c.textBaseline = 'top'; c.lineJoin = 'round';
     L.places.forEach(function (pl) { var p = V.placed[pl.id]; if (p) blocs.push(plat ? { id: pl.id, x: p.x - T * .42, y: p.y - T * .42, w: T * .84, h: T * .84 } : { id: pl.id, x: p.x - T * .36, y: p.y - 1, w: T * .72, h: T * .5 }); });
+    if (vif && plat) decors.forEach(function (d) { if (!d.cache) blocs.push({ x: d.x - d.size * .38, y: d.y - d.size * .38, w: d.size * .76, h: d.size * .76, arbre: true }); });
     function touche(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; }
     function pose(id, txt, p, choix, col) {
       var w = c.measureText(txt).width / s, best = null, bd = 1e9;
       choix(w).forEach(function (q, i) {
         var r = { x: clamp(q.x, .5, 99.5 - w), y: clamp(q.y, .5, 99.5 - fs), w: w, h: fs }, k = i * .6 + Math.abs(r.x - q.x) * .4 + Math.abs(r.y - q.y) * 2;
-        faits.forEach(function (f) { if (touche(r, f)) k += 30; }); blocs.forEach(function (b) { if (touche(r, b)) k += b.id === id ? 6 : 14; }); if (k < bd) { bd = k; best = r; }
+        faits.forEach(function (f) { if (touche(r, f)) k += 30; }); blocs.forEach(function (b) { if (touche(r, b)) k += b.arbre ? 5 : (b.id === id ? 6 : 14); }); if (k < bd) { bd = k; best = r; }
       });
       faits.push(best); c.lineWidth = 1.1 * s; c.strokeStyle = 'rgba(250,247,234,.92)'; c.strokeText(txt, X(best.x), Y(best.y + fs)); c.fillStyle = col; c.fillText(txt, X(best.x), Y(best.y + fs));
     }
