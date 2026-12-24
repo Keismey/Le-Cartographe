@@ -8,7 +8,7 @@
   var ui = {
       title: 'Der Kartograf', titleA: 'Der', titleB: 'Kartograf',
       tagline: 'Zeichne die Welt, Zeugenaussage für Zeugenaussage.',
-      version: 'v2.0',
+      version: 'v2.0.1',
       play: 'Spielen', continue_: 'Weiter', atlas: 'Großer Atlas', 
       scout: 'Kundschafter (noch {n})',
       single: 'Einzige Quelle',
@@ -135,7 +135,7 @@
       freeHint: 'Zieh einen Stempel auf die Karte. Außerhalb verschwindet er.',
       freeHintPath: 'Wähle eine Linie und zeichne sie auf die Karte.',
       freeHintBrush: 'Wähle einen Stift und male auf der Karte.',
-      freeCount: '{a} Orte, {b} Linien',
+      freeCount: 'Orte: {a}, Linien: {b}',
       kingReads: 'Der König liest deine Karte',
       okOf: '{ok} von {n} am richtigen Ort',
       fix: 'Verbessern',
