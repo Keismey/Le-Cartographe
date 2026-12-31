@@ -2599,7 +2599,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
     fr: {
       title: 'Le Cartographe', titleA: 'Le', titleB: 'Cartographe',
       tagline: 'Dessine le monde, un témoignage à la fois.',
-      version: 'v2.0.3',
+      version: 'v2.0.4',
       play: 'Jouer', continue_: 'Continuer', atlas: 'Grand Atlas', 
       scout: 'Éclaireur (restants : {n})',
       single: 'Source unique',
@@ -2747,7 +2747,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
     en: {
       title: 'The Cartographer', titleA: 'The', titleB: 'Cartographer',
       tagline: 'Draw the world, one testimony at a time.',
-      version: 'v2.0.3',
+      version: 'v2.0.4',
       play: 'Play', continue_: 'Continue', atlas: 'Grand Atlas', 
       scout: 'Scout ({n} left)',
       single: 'Single source',
@@ -2957,7 +2957,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
   var ui = {
       title: 'El Cartógrafo', titleA: 'El', titleB: 'Cartógrafo',
       tagline: 'Dibuja el mundo, un testimonio cada vez.',
-      version: 'v2.0.3',
+      version: 'v2.0.4',
       play: 'Jugar', continue_: 'Continuar', atlas: 'Gran Atlas', 
       scout: 'Explorador (quedan {n})',
       single: 'Fuente única',
@@ -3646,7 +3646,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
   var ui = {
       title: 'Der Kartograf', titleA: 'Der', titleB: 'Kartograf',
       tagline: 'Zeichne die Welt, Zeugenaussage für Zeugenaussage.',
-      version: 'v2.0.3',
+      version: 'v2.0.4',
       play: 'Spielen', continue_: 'Weiter', atlas: 'Großer Atlas', 
       scout: 'Kundschafter (noch {n})',
       single: 'Einzige Quelle',
@@ -4335,7 +4335,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
   var ui = {
       title: 'O Cartógrafo', titleA: 'O', titleB: 'Cartógrafo',
       tagline: 'Desenhe o mundo, um depoimento de cada vez.',
-      version: 'v2.0.3',
+      version: 'v2.0.4',
       play: 'Jogar', continue_: 'Continuar', atlas: 'Grande Atlas', 
       scout: 'Batedor (restam {n})',
       single: 'Fonte única',
@@ -5521,32 +5521,37 @@ void main(){
       const table = new T.Mesh(new T.PlaneGeometry(3000, 3000), new T.MeshLambertMaterial({ map: mt })); table.rotation.x = -Math.PI / 2; table.receiveShadow = true; scene.add(table);
       const unite = new T.PlaneGeometry(1, 1); unite.translate(0, .5, 0);
 
-      /* Ombres des découpes dressées, peintes sur la feuille : une tache douce sous le pied, et la silhouette couchée vers
-         l'arrière. Elles partent toujours du pied ; une ombre calculée tombait devant l'image, qui semblait flotter. */
-      const flou = 56, bord = 6, silhouettes = {};
+      /* Ombres des découpes dressées. Chaque colonne de l'image a son propre pied (le bas d'un mur vu de biais remonte sur
+         les côtés) : l'ombre part de ce contour et se couche vers la droite. Elle est peinte dans le plan de la découpe, juste
+         derrière elle, et ne peut donc pas s'en détacher. Les dessins déjà à ras de terre (sol) n'en ont pas. */
+      const GR = 88, silhouettes = {};
       const toile = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
       const enTex = c => { const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; };
       const tache = (() => { const c = toile(64, 64), x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(38,32,62,1)'); g.addColorStop(.55, 'rgba(38,32,62,.8)'); g.addColorStop(1, 'rgba(38,32,62,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return enTex(c); })();
       function silhouette(u, im) {
         if (silhouettes[u]) return silhouettes[u];
-        const c = toile(flou, flou), x = c.getContext('2d'), l = flou - 2 * bord; x.imageSmoothingQuality = 'high';
-        for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { x.globalAlpha = .28; x.drawImage(im, bord + i * 1.5, bord + j * 1.5, l, l); }
-        x.globalAlpha = 1; x.globalCompositeOperation = 'source-in'; x.fillStyle = 'rgb(38,32,62)'; x.fillRect(0, 0, flou, flou);
-        x.globalCompositeOperation = 'destination-in'; const g = x.createLinearGradient(0, bord, 0, flou - bord); g.addColorStop(0, 'rgba(0,0,0,.35)'); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(0, 0, flou, flou);
-        return silhouettes[u] = enTex(c);
+        const e = GR / Math.max(im.width, im.height), w = Math.round(im.width * e), h = Math.round(im.height * e), c0 = toile(w, h), x0 = c0.getContext('2d', { willReadFrequently: true });
+        x0.imageSmoothingQuality = 'high'; x0.drawImage(im, 0, 0, w, h); const A = x0.getImageData(0, 0, w, h).data, plein = (i, v) => A[((h - 1 - v) * w + i) * 4 + 3] > 110;
+        const pied = [], sur = []; for (let i = 0; i < w; i++) { let v = 0; while (v < h && !plein(i, v)) v++; pied[i] = v; if (v < h * .3) sur.push(i); }
+        for (let i = 0; i < w; i++) if (pied[i] >= h * .3) { let b = 0, d = 1e9; sur.forEach(q => { if (Math.abs(q - i) < d) { d = Math.abs(q - i); b = pied[q]; } }); pied[i] = b; }   /* feuillage, ailes : le pied est celui du tronc */
+        const m = 8, W2 = w + Math.round(h * .55) + 2 * m, H2 = Math.round(h * .75) + 2 * m; let F = new Float32Array(W2 * H2);
+        const met = (x, y, a) => { x = Math.round(x) + m; y = Math.round(y) + m; if (x >= 0 && y >= 0 && x < W2 && y < H2) { const k = y * W2 + x; if (F[k] < a) F[k] = a; } };
+        for (let i = 0; i < w; i++) for (let v = 0; v < h; v++) if (plein(i, v)) { const z = Math.max(0, v - pied[i]), a = .62 - .34 * z / h; for (let q = 0; q < 2; q++) met(i + z * .55 + q, pied[i] + z * .24, a); if (v === pied[i]) { met(i, v, 1); met(i, v - 1, 1); } }
+        for (let n = 0; n < 2; n++) { const G = new Float32Array(W2 * H2); for (let y = 1; y < H2 - 1; y++) for (let x = 1; x < W2 - 1; x++) { let t = 0; for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) t += F[(y + b) * W2 + x + a]; G[y * W2 + x] = t / 9; } F = G; }
+        const c = toile(W2, H2), x = c.getContext('2d'), D = x.createImageData(W2, H2);
+        for (let y = 0; y < H2; y++) for (let k = 0; k < W2; k++) { const o = ((H2 - 1 - y) * W2 + k) * 4; D.data[o] = 38; D.data[o + 1] = 32; D.data[o + 2] = 62; D.data[o + 3] = 255 * F[y * W2 + k]; }
+        x.putImageData(D, 0, 0); return silhouettes[u] = { map: enTex(c), l: W2 / w, h: H2 / h, x: (W2 / 2 - m) / w - .5, y: -m / h };
       }
-      const centree = new T.PlaneGeometry(1, 1), e1 = new T.Vector3(), e2 = new T.Vector3(), e3 = new T.Vector3(0, 1, 0);
-      function ombre(f, geo, map, rang) { const m = new T.Mesh(geo, new T.MeshBasicMaterial({ map, transparent: true, depthTest: false, depthWrite: false, side: T.DoubleSide, fog: true })); m.matrixAutoUpdate = false; m.renderOrder = rang; m.visible = false; f.g.add(m); return m; }
+      const centree = new T.PlaneGeometry(1, 1);
+      function ombre(f, geo, map, rang) { const m = new T.Mesh(geo, new T.MeshBasicMaterial({ map, transparent: true, depthTest: false, depthWrite: false, side: T.DoubleSide, fog: true })); m.rotation.order = 'YXZ'; m.renderOrder = rang; m.visible = false; f.g.add(m); return m; }
       function ombres(f, P, w, h, k) {
-        const a = vue.az, c = Math.cos(a), s = Math.sin(a), haut = P.base > 0, x = X(f, P.x), z = Z(f, P.y), couche = !P.sol && !haut;
-        const pose = (m, ax, by, cx, cy, op) => {          /* axes de l'image exprimés en (droite, fond) vus de la caméra */
-          e1.set(c * ax[0] - s * ax[1], 0, -s * ax[0] - c * ax[1]); e2.set(c * by[0] - s * by[1], 0, -s * by[0] - c * by[1]);
-          m.matrix.makeBasis(e1, e2, e3).setPosition(x + c * cx - s * cy, .56, z - s * cx - c * cy); m.material.opacity = op; m.visible = op > .01;
-        };
-        if (!P.o1) P.o1 = ombre(f, centree, tache, 3);
-        pose(P.o1, [w * (haut ? .9 : 1.12), 0], [0, haut ? w * .3 : Math.min(w * .4, h * .55)], 0, haut ? 0 : w * .05, k * (haut ? .2 : P.sol ? .34 : .5));
-        if (!couche) return; if (!P.o2) P.o2 = ombre(f, unite, silhouette(P.src, P.m.material.map.image), 4);
-        const q = flou / (flou - 2 * bord), d = h * bord / (flou - 2 * bord); pose(P.o2, [w * q, 0], [h * q * .62, h * q * .5], -d * .62, w * .07 - d * .5, k * .42);
+        if (P.base > 10) return;                           /* nuages hauts du titre : leur tache semblait une saleté sur la carte */
+        if (P.base > 0) {                                  /* un nuage : une tache douce, à l'aplomb */
+          const o = P.o1 || (P.o1 = ombre(f, centree, tache, 3)); o.rotation.set(-Math.PI / 2, vue.az, 0); o.scale.set(w * .9, w * .3, 1); o.position.set(X(f, P.x), .56, Z(f, P.y)); o.material.opacity = k * .2; o.visible = true; return;
+        }
+        if (P.sol) return; const s = silhouette(P.src, P.m.material.map.image), o = P.o2 || (P.o2 = ombre(f, unite, s.map, 4)), a = P.m.rotation.y, dx = s.x * w, dy = s.y * h, t = P.m.rotation.x;
+        o.rotation.copy(P.m.rotation); o.scale.set(w * s.l, h * s.h, 1); o.material.opacity = k * .5; o.visible = true;
+        o.position.copy(P.m.position); o.position.x += dx * Math.cos(a) + dy * Math.sin(t) * Math.sin(a); o.position.y += dy * Math.cos(t); o.position.z += -dx * Math.sin(a) + dy * Math.sin(t) * Math.cos(a);
       }
       function sansOmbre(P) { if (P.o1) P.o1.visible = false; if (P.o2) P.o2.visible = false; }
 
@@ -6043,8 +6048,13 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
   }
 
   /* ───────────── notes de mise à jour (la plus récente en premier) ───────────── */
-  var VERSION = '2.0.3';
+  var VERSION = '2.0.4';
   var PATCH_NOTES = [
+    {
+      v: '2.0.4', d: ['31 décembre 2026', '31 December 2026'],
+      fr: ['Le corrigé en pointillé rouge de « Voir les écarts » ne reste plus dessiné sur la carte suivante.', 'Ombres redessinées : elles épousent le pied de chaque maison, arbre ou montagne. Les mares, ponts et clairières, déjà posés sur leur terrain, n’en ont plus.'],
+      en: ['The red dashed answer from “See the gaps” no longer stays drawn on the next map.', 'Shadows redrawn: they follow the foot of each house, tree or mountain. Ponds, bridges and glades, which sit on their own ground, no longer have any.']
+    },
     {
       v: '2.0.3', d: ['31 décembre 2026', '31 December 2026'],
       fr: ['Contrée du jour : tu peux revoir ta carte, et retrouver celles des jours passés.', 'Douter ne barre plus que la phrase touchée : la réponse du témoin et ses autres phrases restent lisibles.', 'Toucher un tracé sur la carte fait défiler les phrases qui en parlent, comme pour un lieu.', 'Vue en relief et Grand Atlas : les ombres partent du pied des arbres, des maisons et des montagnes, qui ne flottent plus.', 'Les marques de validation disparaissent bien quand tu passes à la contrée suivante.'],
@@ -6178,8 +6188,8 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
     decors = f.decor.map(function (d) { return W3.pose(W3.val, Art.src('stamps.' + d.type), d.x, d.y, d.taille, { plat: d.plat, retard: d.retard, e: d.e, sol: SOL[d.type] }); });
   }
 
-  /* dessins déjà à ras de terre : pas de silhouette couchée derrière eux */
-  var SOL = {}; 'carriere colline crique croisee falaise fin_route gue ile lac marais mare plage_noire prairie rochers val_perdu'.split(' ').forEach(function (k) { SOL[k] = true; });
+  /* dessins posés sur leur propre bout de terrain ou d'eau : pas d'ombre, elle les décollerait du papier */
+  var SOL = {}; 'carriere colline crique croisee epave falaise fin_route gue ile lac marais mare plage_noire pont pont_casse port prairie rochers source val_perdu'.split(' ').forEach(function (k) { SOL[k] = true; });
 
   /* ce que la feuille montre en ce moment */
   function scene() { return VIT || (S.level ? { level: S.level, placed: S.placed, drawn: S.drawn, strokes: S.free ? S.free.cur.strokes : null, fini: false } : null); }
@@ -7209,7 +7219,7 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
   }
   /* part : 'traits', 'noms' ou rien (les deux) ; vif : dans la partie (zones et étiquettes de jeu) */
   function encre(c, s, M, V, vif, part) {
-    var L = V.level, X = function (v) { return (v + M) * s; }, Y = function (v) { return (100 + M - v) * s; }, enJeu = vif && S.screen === 'game' && S.phase === 'play' && !S.free, plat = !W3 || !vif || W3.val.k < .5 && !S.relief && S.phase !== 'result' || (S.phase === 'result' && S.resultView === 'diff');
+    var L = V.level, X = function (v) { return (v + M) * s; }, Y = function (v) { return (100 + M - v) * s; }, enJeu = vif && S.screen === 'game' && S.phase === 'play' && !S.free, verdict = S.screen === 'game' && S.phase === 'result', plat = !W3 || !vif || W3.val.k < .5 && !S.relief && !verdict || (verdict && S.resultView === 'diff');
     c.clearRect(0, 0, c.canvas.width, c.canvas.height); c.lineJoin = c.lineCap = 'round';
     function trait(pts, w, col, dash) { c.beginPath(); pts.forEach(function (p, i) { c[i ? 'lineTo' : 'moveTo'](X(p.x), Y(p.y)); }); c.lineWidth = w * s; c.strokeStyle = col; c.setLineDash(dash ? [dash * s, dash * s * .75] : []); c.stroke(); c.setLineDash([]); }
     function chemin(pts, type) {
@@ -7228,7 +7238,7 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
       L.paths.forEach(function (pa) { var pts = D && D.path === pa.id ? D.pts : V.drawn[pa.id]; if (pts && pts.length > 1) chemin(pts, pa.type); });
       if (D && D.path === '__new' && D.pts.length > 1) chemin(D.pts, S.freePath);
       if (st && st.k === 'rel' && S.placed[st.a] && S.placed[st.b]) trait([S.placed[st.b], S.placed[st.a]], .8, accord(cur.e) === 'ok' ? COL.ok : COL.ko, 1.8);
-      if (vif && S.phase === 'result' && S.result && S.resultView === 'diff' && !S.tournee) S.result.sc.items.forEach(function (it) {
+      if (vif && verdict && S.result && S.resultView === 'diff' && !S.tournee) S.result.sc.items.forEach(function (it) {
         if (it.verdict === 'ok') return; var o = it.kind === 'path' ? pathById(it.id) : placeById(it.id);
         if (it.kind === 'path') { trait(lisse(Core.toPts(o.truth)), 1.1, '#c43422', 2.4); return; }
         var v = { x: o.truth[0], y: o.truth[1] }; if (it.at) trait([it.at, v], .9, '#c43422', 2);

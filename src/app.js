@@ -294,8 +294,13 @@
   }
 
   /* ───────────── notes de mise à jour (la plus récente en premier) ───────────── */
-  var VERSION = '2.0.3';
+  var VERSION = '2.0.4';
   var PATCH_NOTES = [
+    {
+      v: '2.0.4', d: ['31 décembre 2026', '31 December 2026'],
+      fr: ['Le corrigé en pointillé rouge de « Voir les écarts » ne reste plus dessiné sur la carte suivante.', 'Ombres redessinées : elles épousent le pied de chaque maison, arbre ou montagne. Les mares, ponts et clairières, déjà posés sur leur terrain, n’en ont plus.'],
+      en: ['The red dashed answer from “See the gaps” no longer stays drawn on the next map.', 'Shadows redrawn: they follow the foot of each house, tree or mountain. Ponds, bridges and glades, which sit on their own ground, no longer have any.']
+    },
     {
       v: '2.0.3', d: ['31 décembre 2026', '31 December 2026'],
       fr: ['Contrée du jour : tu peux revoir ta carte, et retrouver celles des jours passés.', 'Douter ne barre plus que la phrase touchée : la réponse du témoin et ses autres phrases restent lisibles.', 'Toucher un tracé sur la carte fait défiler les phrases qui en parlent, comme pour un lieu.', 'Vue en relief et Grand Atlas : les ombres partent du pied des arbres, des maisons et des montagnes, qui ne flottent plus.', 'Les marques de validation disparaissent bien quand tu passes à la contrée suivante.'],
@@ -429,8 +434,8 @@
     decors = f.decor.map(function (d) { return W3.pose(W3.val, Art.src('stamps.' + d.type), d.x, d.y, d.taille, { plat: d.plat, retard: d.retard, e: d.e, sol: SOL[d.type] }); });
   }
 
-  /* dessins déjà à ras de terre : pas de silhouette couchée derrière eux */
-  var SOL = {}; 'carriere colline crique croisee falaise fin_route gue ile lac marais mare plage_noire prairie rochers val_perdu'.split(' ').forEach(function (k) { SOL[k] = true; });
+  /* dessins posés sur leur propre bout de terrain ou d'eau : pas d'ombre, elle les décollerait du papier */
+  var SOL = {}; 'carriere colline crique croisee epave falaise fin_route gue ile lac marais mare plage_noire pont pont_casse port prairie rochers source val_perdu'.split(' ').forEach(function (k) { SOL[k] = true; });
 
   /* ce que la feuille montre en ce moment */
   function scene() { return VIT || (S.level ? { level: S.level, placed: S.placed, drawn: S.drawn, strokes: S.free ? S.free.cur.strokes : null, fini: false } : null); }
@@ -1460,7 +1465,7 @@
   }
   /* part : 'traits', 'noms' ou rien (les deux) ; vif : dans la partie (zones et étiquettes de jeu) */
   function encre(c, s, M, V, vif, part) {
-    var L = V.level, X = function (v) { return (v + M) * s; }, Y = function (v) { return (100 + M - v) * s; }, enJeu = vif && S.screen === 'game' && S.phase === 'play' && !S.free, plat = !W3 || !vif || W3.val.k < .5 && !S.relief && S.phase !== 'result' || (S.phase === 'result' && S.resultView === 'diff');
+    var L = V.level, X = function (v) { return (v + M) * s; }, Y = function (v) { return (100 + M - v) * s; }, enJeu = vif && S.screen === 'game' && S.phase === 'play' && !S.free, verdict = S.screen === 'game' && S.phase === 'result', plat = !W3 || !vif || W3.val.k < .5 && !S.relief && !verdict || (verdict && S.resultView === 'diff');
     c.clearRect(0, 0, c.canvas.width, c.canvas.height); c.lineJoin = c.lineCap = 'round';
     function trait(pts, w, col, dash) { c.beginPath(); pts.forEach(function (p, i) { c[i ? 'lineTo' : 'moveTo'](X(p.x), Y(p.y)); }); c.lineWidth = w * s; c.strokeStyle = col; c.setLineDash(dash ? [dash * s, dash * s * .75] : []); c.stroke(); c.setLineDash([]); }
     function chemin(pts, type) {
@@ -1479,7 +1484,7 @@
       L.paths.forEach(function (pa) { var pts = D && D.path === pa.id ? D.pts : V.drawn[pa.id]; if (pts && pts.length > 1) chemin(pts, pa.type); });
       if (D && D.path === '__new' && D.pts.length > 1) chemin(D.pts, S.freePath);
       if (st && st.k === 'rel' && S.placed[st.a] && S.placed[st.b]) trait([S.placed[st.b], S.placed[st.a]], .8, accord(cur.e) === 'ok' ? COL.ok : COL.ko, 1.8);
-      if (vif && S.phase === 'result' && S.result && S.resultView === 'diff' && !S.tournee) S.result.sc.items.forEach(function (it) {
+      if (vif && verdict && S.result && S.resultView === 'diff' && !S.tournee) S.result.sc.items.forEach(function (it) {
         if (it.verdict === 'ok') return; var o = it.kind === 'path' ? pathById(it.id) : placeById(it.id);
         if (it.kind === 'path') { trait(lisse(Core.toPts(o.truth)), 1.1, '#c43422', 2.4); return; }
         var v = { x: o.truth[0], y: o.truth[1] }; if (it.at) trait([it.at, v], .9, '#c43422', 2);
