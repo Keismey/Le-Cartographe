@@ -37,32 +37,37 @@
       const table = new T.Mesh(new T.PlaneGeometry(3000, 3000), new T.MeshLambertMaterial({ map: mt })); table.rotation.x = -Math.PI / 2; table.receiveShadow = true; scene.add(table);
       const unite = new T.PlaneGeometry(1, 1); unite.translate(0, .5, 0);
 
-      /* Ombres des découpes dressées, peintes sur la feuille : une tache douce sous le pied, et la silhouette couchée vers
-         l'arrière. Elles partent toujours du pied ; une ombre calculée tombait devant l'image, qui semblait flotter. */
-      const flou = 56, bord = 6, silhouettes = {};
+      /* Ombres des découpes dressées. Chaque colonne de l'image a son propre pied (le bas d'un mur vu de biais remonte sur
+         les côtés) : l'ombre part de ce contour et se couche vers la droite. Elle est peinte dans le plan de la découpe, juste
+         derrière elle, et ne peut donc pas s'en détacher. Les dessins déjà à ras de terre (sol) n'en ont pas. */
+      const GR = 88, silhouettes = {};
       const toile = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
       const enTex = c => { const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; };
       const tache = (() => { const c = toile(64, 64), x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(38,32,62,1)'); g.addColorStop(.55, 'rgba(38,32,62,.8)'); g.addColorStop(1, 'rgba(38,32,62,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return enTex(c); })();
       function silhouette(u, im) {
         if (silhouettes[u]) return silhouettes[u];
-        const c = toile(flou, flou), x = c.getContext('2d'), l = flou - 2 * bord; x.imageSmoothingQuality = 'high';
-        for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { x.globalAlpha = .28; x.drawImage(im, bord + i * 1.5, bord + j * 1.5, l, l); }
-        x.globalAlpha = 1; x.globalCompositeOperation = 'source-in'; x.fillStyle = 'rgb(38,32,62)'; x.fillRect(0, 0, flou, flou);
-        x.globalCompositeOperation = 'destination-in'; const g = x.createLinearGradient(0, bord, 0, flou - bord); g.addColorStop(0, 'rgba(0,0,0,.35)'); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(0, 0, flou, flou);
-        return silhouettes[u] = enTex(c);
+        const e = GR / Math.max(im.width, im.height), w = Math.round(im.width * e), h = Math.round(im.height * e), c0 = toile(w, h), x0 = c0.getContext('2d', { willReadFrequently: true });
+        x0.imageSmoothingQuality = 'high'; x0.drawImage(im, 0, 0, w, h); const A = x0.getImageData(0, 0, w, h).data, plein = (i, v) => A[((h - 1 - v) * w + i) * 4 + 3] > 110;
+        const pied = [], sur = []; for (let i = 0; i < w; i++) { let v = 0; while (v < h && !plein(i, v)) v++; pied[i] = v; if (v < h * .3) sur.push(i); }
+        for (let i = 0; i < w; i++) if (pied[i] >= h * .3) { let b = 0, d = 1e9; sur.forEach(q => { if (Math.abs(q - i) < d) { d = Math.abs(q - i); b = pied[q]; } }); pied[i] = b; }   /* feuillage, ailes : le pied est celui du tronc */
+        const m = 8, W2 = w + Math.round(h * .55) + 2 * m, H2 = Math.round(h * .75) + 2 * m; let F = new Float32Array(W2 * H2);
+        const met = (x, y, a) => { x = Math.round(x) + m; y = Math.round(y) + m; if (x >= 0 && y >= 0 && x < W2 && y < H2) { const k = y * W2 + x; if (F[k] < a) F[k] = a; } };
+        for (let i = 0; i < w; i++) for (let v = 0; v < h; v++) if (plein(i, v)) { const z = Math.max(0, v - pied[i]), a = .62 - .34 * z / h; for (let q = 0; q < 2; q++) met(i + z * .55 + q, pied[i] + z * .24, a); if (v === pied[i]) { met(i, v, 1); met(i, v - 1, 1); } }
+        for (let n = 0; n < 2; n++) { const G = new Float32Array(W2 * H2); for (let y = 1; y < H2 - 1; y++) for (let x = 1; x < W2 - 1; x++) { let t = 0; for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) t += F[(y + b) * W2 + x + a]; G[y * W2 + x] = t / 9; } F = G; }
+        const c = toile(W2, H2), x = c.getContext('2d'), D = x.createImageData(W2, H2);
+        for (let y = 0; y < H2; y++) for (let k = 0; k < W2; k++) { const o = ((H2 - 1 - y) * W2 + k) * 4; D.data[o] = 38; D.data[o + 1] = 32; D.data[o + 2] = 62; D.data[o + 3] = 255 * F[y * W2 + k]; }
+        x.putImageData(D, 0, 0); return silhouettes[u] = { map: enTex(c), l: W2 / w, h: H2 / h, x: (W2 / 2 - m) / w - .5, y: -m / h };
       }
-      const centree = new T.PlaneGeometry(1, 1), e1 = new T.Vector3(), e2 = new T.Vector3(), e3 = new T.Vector3(0, 1, 0);
-      function ombre(f, geo, map, rang) { const m = new T.Mesh(geo, new T.MeshBasicMaterial({ map, transparent: true, depthTest: false, depthWrite: false, side: T.DoubleSide, fog: true })); m.matrixAutoUpdate = false; m.renderOrder = rang; m.visible = false; f.g.add(m); return m; }
+      const centree = new T.PlaneGeometry(1, 1);
+      function ombre(f, geo, map, rang) { const m = new T.Mesh(geo, new T.MeshBasicMaterial({ map, transparent: true, depthTest: false, depthWrite: false, side: T.DoubleSide, fog: true })); m.rotation.order = 'YXZ'; m.renderOrder = rang; m.visible = false; f.g.add(m); return m; }
       function ombres(f, P, w, h, k) {
-        const a = vue.az, c = Math.cos(a), s = Math.sin(a), haut = P.base > 0, x = X(f, P.x), z = Z(f, P.y), couche = !P.sol && !haut;
-        const pose = (m, ax, by, cx, cy, op) => {          /* axes de l'image exprimés en (droite, fond) vus de la caméra */
-          e1.set(c * ax[0] - s * ax[1], 0, -s * ax[0] - c * ax[1]); e2.set(c * by[0] - s * by[1], 0, -s * by[0] - c * by[1]);
-          m.matrix.makeBasis(e1, e2, e3).setPosition(x + c * cx - s * cy, .56, z - s * cx - c * cy); m.material.opacity = op; m.visible = op > .01;
-        };
-        if (!P.o1) P.o1 = ombre(f, centree, tache, 3);
-        pose(P.o1, [w * (haut ? .9 : 1.12), 0], [0, haut ? w * .3 : Math.min(w * .4, h * .55)], 0, haut ? 0 : w * .05, k * (haut ? .2 : P.sol ? .34 : .5));
-        if (!couche) return; if (!P.o2) P.o2 = ombre(f, unite, silhouette(P.src, P.m.material.map.image), 4);
-        const q = flou / (flou - 2 * bord), d = h * bord / (flou - 2 * bord); pose(P.o2, [w * q, 0], [h * q * .62, h * q * .5], -d * .62, w * .07 - d * .5, k * .42);
+        if (P.base > 10) return;                           /* nuages hauts du titre : leur tache semblait une saleté sur la carte */
+        if (P.base > 0) {                                  /* un nuage : une tache douce, à l'aplomb */
+          const o = P.o1 || (P.o1 = ombre(f, centree, tache, 3)); o.rotation.set(-Math.PI / 2, vue.az, 0); o.scale.set(w * .9, w * .3, 1); o.position.set(X(f, P.x), .56, Z(f, P.y)); o.material.opacity = k * .2; o.visible = true; return;
+        }
+        if (P.sol) return; const s = silhouette(P.src, P.m.material.map.image), o = P.o2 || (P.o2 = ombre(f, unite, s.map, 4)), a = P.m.rotation.y, dx = s.x * w, dy = s.y * h, t = P.m.rotation.x;
+        o.rotation.copy(P.m.rotation); o.scale.set(w * s.l, h * s.h, 1); o.material.opacity = k * .5; o.visible = true;
+        o.position.copy(P.m.position); o.position.x += dx * Math.cos(a) + dy * Math.sin(t) * Math.sin(a); o.position.y += dy * Math.cos(t); o.position.z += -dx * Math.sin(a) + dy * Math.sin(t) * Math.cos(a);
       }
       function sansOmbre(P) { if (P.o1) P.o1.visible = false; if (P.o2) P.o2.visible = false; }
 

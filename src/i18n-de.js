@@ -8,7 +8,7 @@
   var ui = {
       title: 'Der Kartograf', titleA: 'Der', titleB: 'Kartograf',
       tagline: 'Zeichne die Welt, Zeugenaussage für Zeugenaussage.',
-      version: 'v2.0.3',
+      version: 'v2.0.4',
       play: 'Spielen', continue_: 'Weiter', atlas: 'Großer Atlas', 
       scout: 'Kundschafter (noch {n})',
       single: 'Einzige Quelle',
