@@ -8,7 +8,7 @@
   var ui = {
       title: 'El Cartógrafo', titleA: 'El', titleB: 'Cartógrafo',
       tagline: 'Dibuja el mundo, un testimonio cada vez.',
-      version: 'v2.0.2',
+      version: 'v2.0.3',
       play: 'Jugar', continue_: 'Continuar', atlas: 'Gran Atlas', 
       scout: 'Explorador (quedan {n})',
       single: 'Fuente única',
@@ -18,6 +18,7 @@
       error: 'Vaya, no se pudo guardar.',
 
       back: 'Volver', leaveT: '¿Salir del juego?', leaveX: 'Tu progreso está guardado. Encontrarás los demás juegos de Keismey Studio en el hub.', toHub: 'Ir al hub', close: 'Cerrar', notYet: 'Todavía no', handIn: 'Entregar', erase: 'Borrar',
+      dailyPast: 'Mis comarcas del día', dailyDone: 'Ya has cartografiado la comarca de hoy.', dailyTodo: 'La comarca de hoy te espera.', dailyRedo: 'Rehacer la de hoy', dailyNoMap: 'Mapa no guardado', today: 'Hoy',
       dailyTitle: 'Comarca del día', diff0: 'Fácil', diff1: 'Media', diff2: 'Difícil',
       streak: 'Racha: {n} días seguidos',
       shareDaily: 'Compartir mi resultado', shareText: 'El Cartógrafo · Comarca del día, {d}\n{s} {p} %', copied: 'Copiado.',
@@ -49,7 +50,7 @@
       vOk: 'correcto', vNear: 'aproximado', vKo: 'fallado', vMissing: 'ausente', gap: 'desvío: {d} d',
       unmasked: 'Desenmascarado', unnoticed: 'Pasó desapercibido',
       falseSuspect: 'Sospecha injustificada: {name} decía la verdad.', noScoutBadge: 'Sin explorador',
-      thirdStarNeed: 'Para la 3.ª estrella, toca también «Dudar» en los testigos culpables antes de entregar el mapa.',
+      thirdStarNeed: 'Para la 3.ª estrella, toca también «Dudar» en una frase de cada testigo culpable antes de entregar el mapa.',
       newBest: '¡Nuevo récord!', legendTruth: 'En rojo: el lugar verdadero', 
       exportFail: 'No se puede exportar la imagen aquí.',
 

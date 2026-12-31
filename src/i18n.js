@@ -5,7 +5,7 @@
     fr: {
       title: 'Le Cartographe', titleA: 'Le', titleB: 'Cartographe',
       tagline: 'Dessine le monde, un témoignage à la fois.',
-      version: 'v2.0.2',
+      version: 'v2.0.3',
       play: 'Jouer', continue_: 'Continuer', atlas: 'Grand Atlas', 
       scout: 'Éclaireur (restants : {n})',
       single: 'Source unique',
@@ -15,6 +15,7 @@
       error: 'Oups, la sauvegarde a échoué.',
 
       back: 'Retour', leaveT: 'Quitter le jeu ?', leaveX: 'Ta progression est enregistrée. Retrouve les autres jeux de Keismey Studio sur le hub.', toHub: 'Aller au hub', close: 'Fermer', notYet: 'Pas encore', handIn: 'Remettre', erase: 'Effacer',
+      dailyPast: 'Mes contrées du jour', dailyDone: 'Tu as déjà relevé la contrée d’aujourd’hui.', dailyTodo: 'La contrée d’aujourd’hui t’attend.', dailyRedo: 'Refaire celle d’aujourd’hui', dailyNoMap: 'Carte non conservée', today: 'Aujourd’hui',
       dailyTitle: 'Contrée du jour', diff0: 'Facile', diff1: 'Moyen', diff2: 'Difficile',
       streak: 'Série : {n} jours d’affilée',
       shareDaily: 'Partager mon résultat', shareText: 'Le Cartographe · Contrée du jour, {d}\n{s} {p} %', copied: 'Résultat copié',
@@ -46,7 +47,7 @@
       vOk: 'juste', vNear: 'approché', vKo: 'raté', vMissing: 'absent', gap: 'écart : {d} j',
       unmasked: 'Démasqué', unnoticed: 'Passé inaperçu',
       falseSuspect: 'Soupçon injustifié : {name} disait vrai.', noScoutBadge: 'Sans éclaireur',
-      thirdStarNeed: 'Pour la 3e étoile, touche aussi « Douter » sur les témoins fautifs avant de remettre la carte.',
+      thirdStarNeed: 'Pour la 3e étoile, touche aussi « Douter » sur une phrase de chaque témoin fautif avant de remettre la carte.',
       newBest: 'Nouveau meilleur score !', legendTruth: 'En rouge : le vrai emplacement', 
       exportFail: 'Impossible d’exporter l’image ici.',
 
@@ -152,7 +153,7 @@
     en: {
       title: 'The Cartographer', titleA: 'The', titleB: 'Cartographer',
       tagline: 'Draw the world, one testimony at a time.',
-      version: 'v2.0.2',
+      version: 'v2.0.3',
       play: 'Play', continue_: 'Continue', atlas: 'Grand Atlas', 
       scout: 'Scout ({n} left)',
       single: 'Single source',
@@ -162,6 +163,7 @@
       error: 'Oops, saving failed.',
 
       back: 'Back', leaveT: 'Leave the game?', leaveX: 'Your progress is saved. You’ll find the other Keismey Studio games on the hub.', toHub: 'Go to the hub', close: 'Close', notYet: 'Not yet', handIn: 'Submit', erase: 'Erase',
+      dailyPast: 'My daily regions', dailyDone: 'You have already charted today’s region.', dailyTodo: 'Today’s region is waiting for you.', dailyRedo: 'Redo today’s region', dailyNoMap: 'Map not kept', today: 'Today',
       dailyTitle: 'Daily region', diff0: 'Easy', diff1: 'Medium', diff2: 'Hard',
       streak: 'Streak: {n} days in a row',
       shareDaily: 'Share my result', shareText: 'The Cartographer · Daily region, {d}\n{s} {p}%', copied: 'Result copied',
@@ -193,7 +195,7 @@
       vOk: 'correct', vNear: 'close', vKo: 'missed', vMissing: 'missing', gap: 'off by {d} d',
       unmasked: 'Unmasked', unnoticed: 'Went unnoticed',
       falseSuspect: 'Unfounded suspicion: {name} was telling the truth.', noScoutBadge: 'No scout',
-      thirdStarNeed: 'For the 3rd star, also tap “Doubt” on the faulty witnesses before submitting.',
+      thirdStarNeed: 'For the 3rd star, also tap “Doubt” on a sentence from each faulty witness before submitting.',
       newBest: 'New best score!', legendTruth: 'In red: the true position', 
       exportFail: 'Cannot export the image here.',
 
