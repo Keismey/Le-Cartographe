@@ -37,6 +37,35 @@
       const table = new T.Mesh(new T.PlaneGeometry(3000, 3000), new T.MeshLambertMaterial({ map: mt })); table.rotation.x = -Math.PI / 2; table.receiveShadow = true; scene.add(table);
       const unite = new T.PlaneGeometry(1, 1); unite.translate(0, .5, 0);
 
+      /* Ombres des découpes dressées, peintes sur la feuille : une tache douce sous le pied, et la silhouette couchée vers
+         l'arrière. Elles partent toujours du pied ; une ombre calculée tombait devant l'image, qui semblait flotter. */
+      const flou = 56, bord = 6, silhouettes = {};
+      const toile = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+      const enTex = c => { const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; };
+      const tache = (() => { const c = toile(64, 64), x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(38,32,62,1)'); g.addColorStop(.55, 'rgba(38,32,62,.8)'); g.addColorStop(1, 'rgba(38,32,62,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return enTex(c); })();
+      function silhouette(u, im) {
+        if (silhouettes[u]) return silhouettes[u];
+        const c = toile(flou, flou), x = c.getContext('2d'), l = flou - 2 * bord; x.imageSmoothingQuality = 'high';
+        for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { x.globalAlpha = .28; x.drawImage(im, bord + i * 1.5, bord + j * 1.5, l, l); }
+        x.globalAlpha = 1; x.globalCompositeOperation = 'source-in'; x.fillStyle = 'rgb(38,32,62)'; x.fillRect(0, 0, flou, flou);
+        x.globalCompositeOperation = 'destination-in'; const g = x.createLinearGradient(0, bord, 0, flou - bord); g.addColorStop(0, 'rgba(0,0,0,.35)'); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(0, 0, flou, flou);
+        return silhouettes[u] = enTex(c);
+      }
+      const centree = new T.PlaneGeometry(1, 1), e1 = new T.Vector3(), e2 = new T.Vector3(), e3 = new T.Vector3(0, 1, 0);
+      function ombre(f, geo, map, rang) { const m = new T.Mesh(geo, new T.MeshBasicMaterial({ map, transparent: true, depthTest: false, depthWrite: false, side: T.DoubleSide, fog: true })); m.matrixAutoUpdate = false; m.renderOrder = rang; m.visible = false; f.g.add(m); return m; }
+      function ombres(f, P, w, h, k) {
+        const a = vue.az, c = Math.cos(a), s = Math.sin(a), haut = P.base > 0, x = X(f, P.x), z = Z(f, P.y), couche = !P.sol && !haut;
+        const pose = (m, ax, by, cx, cy, op) => {          /* axes de l'image exprimés en (droite, fond) vus de la caméra */
+          e1.set(c * ax[0] - s * ax[1], 0, -s * ax[0] - c * ax[1]); e2.set(c * by[0] - s * by[1], 0, -s * by[0] - c * by[1]);
+          m.matrix.makeBasis(e1, e2, e3).setPosition(x + c * cx - s * cy, .56, z - s * cx - c * cy); m.material.opacity = op; m.visible = op > .01;
+        };
+        if (!P.o1) P.o1 = ombre(f, centree, tache, 3);
+        pose(P.o1, [w * (haut ? .9 : 1.12), 0], [0, haut ? w * .3 : Math.min(w * .4, h * .55)], 0, haut ? 0 : w * .05, k * (haut ? .2 : P.sol ? .34 : .5));
+        if (!couche) return; if (!P.o2) P.o2 = ombre(f, unite, silhouette(P.src, P.m.material.map.image), 4);
+        const q = flou / (flou - 2 * bord), d = h * bord / (flou - 2 * bord); pose(P.o2, [w * q, 0], [h * q * .62, h * q * .5], -d * .62, w * .07 - d * .5, k * .42);
+      }
+      function sansOmbre(P) { if (P.o1) P.o1.visible = false; if (P.o2) P.o2.visible = false; }
+
       function Feuille(w, h, m, papier, avecEncre) {
         const g = new T.Group(); g.visible = false; scene.add(g);
         const geo = new T.PlaneGeometry(w + 2 * m, h + 2 * m, 48, Math.round(48 * h / w)); geo.rotateX(-Math.PI / 2); const p = geo.attributes.position;
@@ -64,11 +93,12 @@
       function dispose(f) {
         range(f);
         for (const P of f.pops) {
-          const im = P.m.material.map.image, s = P.cache ? 0 : P.scale; if (!im || !im.width || s < .01) { P.m.visible = false; continue; }
+          const im = P.m.material.map.image, s = P.cache ? 0 : P.scale; if (!im || !im.width || s < .01) { P.m.visible = false; sansOmbre(P); continue; }
           P.m.visible = true; const r = im.width / im.height, g = P.size * s * lerp(P.plat || 1, 1, f.k), w = P.large || r > 1 ? g : g * r, h = w / r;
           const k0 = P.k == null ? f.k : P.k, k = doux(Math.max(0, Math.min(1, k0 * (1 + P.retard) - P.retard)));
           P.m.scale.set(w, h, 1); P.m.rotation.x = -Math.PI / 2 * (1 - k); P.m.rotation.y = vue.az * k;
           P.m.position.set(X(f, P.x), .62 + P.lift + P.base * k + (1 - k) * (.1 + (f.H - P.y) * .004 + (P.plat ? 0 : .5)), Z(f, P.y) + h * .5 * (1 - k));
+          P.m.castShadow = k < .3; if (P.dessus || k < .02) sansOmbre(P); else ombres(f, P, w, h, k * Math.min(1, s));   /* à plat, seule la découpe soulevée porte une ombre */
         }
       }
       function camera() {
@@ -83,7 +113,7 @@
       return {
         val, roy,
         pose(f, P) { const m = P.m = new T.Mesh(unite, new T.MeshBasicMaterial({ map: tex(P.src), transparent: true, alphaTest: .02, depthTest: false, depthWrite: false, side: T.DoubleSide, fog: true })); m.rotation.order = 'YXZ'; m.castShadow = true; m.customDepthMaterial = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map: tex(P.src), alphaTest: .5, side: T.DoubleSide }); f.g.add(m); },
-        ote(f, P) { f.g.remove(P.m); P.m.material.dispose(); P.m.customDepthMaterial.dispose(); },
+        ote(f, P) { f.g.remove(P.m); P.m.material.dispose(); P.m.customDepthMaterial.dispose(); [P.o1, P.o2].forEach(m => { if (m) { f.g.remove(m); m.material.dispose(); } }); },
         taille() { R.setSize(W, H, false); }, peint() { camera(); dispose(actif); R.render(scene, cam); },
         montre(f) {
           const c = soleil.shadow.camera, d = Math.hypot(f.W, f.H) / 2 + 22; val.g.visible = f === val; roy.g.visible = f === roy;
@@ -112,7 +142,7 @@
     }
 
     /* ───────── commun ───────── */
-    function pose(f, u, x, y, size, o) { const P = Object.assign({ src: u, x, y, size, k: null, lift: 0, scale: 1, base: 0, large: false, plat: 0, retard: 0, cache: false, dessus: false, rang: rangs++ }, o); moteur.pose(f, P); f.pops.push(P); sale = true; return P; }
+    function pose(f, u, x, y, size, o) { const P = Object.assign({ src: u, x, y, size, k: null, lift: 0, scale: 1, base: 0, large: false, plat: 0, sol: false, retard: 0, cache: false, dessus: false, rang: rangs++ }, o); moteur.pose(f, P); f.pops.push(P); sale = true; return P; }
     function ote(f, P) { moteur.ote(f, P); f.pops = f.pops.filter(q => q !== P); sale = true; }
     const nuees = [[10, 62, 22, 19], [86, 88, 20, 15], [66, 26, 17, 21], [97, 60, 20, 19]].map((c, i) => pose(val, src.nuage, c[0], c[1], c[2], { large: true, base: c[3], k: 1, scale: 0, x0: c[0], i }));
     function taille() { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || (w === W && h === H)) return; W = w; H = h; moteur.taille(); sale = true; }

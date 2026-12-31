@@ -72,7 +72,7 @@
     save.free.maps.sort(function (a, b) { return (b.t || 0) - (a.t || 0); });
     if (ch) {
       persistNow();
-      if (S.screen === 'title') { buildTitle(); go('title'); } else if (S.screen === 'atlas') renderAtlas(); else if (S.screen === 'free') buildFreeList();
+      if (S.screen === 'title') { buildTitle(); go('title'); } else if (S.screen === 'atlas') renderAtlas(); else if (S.screen === 'free') buildFreeList(); else if (S.screen === 'jours') listeJours();
       applySettings();
     }
   }
@@ -157,7 +157,7 @@
     if (mus.once && mus.once.excl) return null;                       /* morceau de fin : seul sur scène */
     var s = S.screen;
     if (s === 'title') return mpick(['titre']);
-    if (s === 'atlas' || s === 'briefing') return mpick(['atlas', 'titre']);
+    if (s === 'atlas' || s === 'briefing' || s === 'jours') return mpick(['atlas', 'titre']);
     if (s === 'free') return mpick(['libre', 'atlas', 'titre']);
     if (s === 'game' && S.level) return S.free ? mpick(['libre']) : (S.level.tuto ? mpick(['atlas', 'titre']) : mpick(['c' + (S.level.gen ? 1 + S.level.gen.seed % 8 : S.level.id)]));
     return null;
@@ -294,8 +294,13 @@
   }
 
   /* ───────────── notes de mise à jour (la plus récente en premier) ───────────── */
-  var VERSION = '2.0.2';
+  var VERSION = '2.0.3';
   var PATCH_NOTES = [
+    {
+      v: '2.0.3', d: ['31 décembre 2026', '31 December 2026'],
+      fr: ['Contrée du jour : tu peux revoir ta carte, et retrouver celles des jours passés.', 'Douter ne barre plus que la phrase touchée : la réponse du témoin et ses autres phrases restent lisibles.', 'Toucher un tracé sur la carte fait défiler les phrases qui en parlent, comme pour un lieu.', 'Vue en relief et Grand Atlas : les ombres partent du pied des arbres, des maisons et des montagnes, qui ne flottent plus.', 'Les marques de validation disparaissent bien quand tu passes à la contrée suivante.'],
+      en: ['Daily region: look at your map again, and find those of past days.', 'Doubt now strikes out only the sentence you tapped: the witness’s answer and other sentences stay readable.', 'Tapping a line on the map goes through the sentences about it, as for a place.', 'Relief view and Grand Atlas: shadows start at the foot of trees, houses and mountains, which no longer float.', 'Verdict marks now go away when you move on to the next region.']
+    },
     {
       v: '2.0.2', d: ['24 décembre 2026', '24 December 2026'],
       fr: ['Témoignages : une flèche de chaque côté passe d’une phrase à l’autre.', 'Le glissement est plus ferme : il faut un geste franc pour changer de phrase, et un geste n’en passe jamais plus d’une.', 'Glisser de côté sur un lieu tourne la phrase au lieu de décrocher le lieu ; tire-le vers la carte pour le prendre.'],
@@ -350,14 +355,15 @@
   }
 
   /* ───────────── navigation ───────────── */
-  var ECRANS = ['title', 'atlas', 'briefing', 'free', 'game'];
-  function montreEcran(name) { S.screen = name; ECRANS.forEach(function (n) { $('#' + n).classList.toggle('on', n === name); }); }
+  var ECRANS = ['title', 'atlas', 'briefing', 'free', 'jours', 'game'];
+  function montreEcran(name) { if (name !== 'game') oteMarques(); S.screen = name; ECRANS.forEach(function (n) { $('#' + n).classList.toggle('on', n === name); }); }
   function go(name, ms) {
-    if (name !== 'game') { VIT = null; oteMarques(); clearInterval(tutTimer); tutTimer = null; }
+    if (name !== 'game') { VIT = null; clearInterval(tutTimer); tutTimer = null; }
     if (name === 'title') vitrineTitre();
     montreEcran(name);
     if (name === 'atlas') renderAtlas();
     if (name === 'free') buildFreeList();
+    if (name === 'jours') listeJours();
     vaVue(ms || 0);
   }
 
@@ -389,11 +395,12 @@
     W3.ciel(S.screen === 'title');
     synchro(); return W3.va(S.screen === 'atlas' ? W3.roy : W3.val, v, ms);
   }
-  /* phrase trop longue pour sa carte : un cran plus petit, puis deux ; au-delà, elle défile */
+  /* phrase trop longue pour sa carte : un cran plus petit, puis deux, puis lignes serrées ; au-delà, elle défile */
   function ajuste() {
     var ds = [].slice.call(document.querySelectorAll('#cartes .dit')), trop = function (d) { return d.scrollHeight > d.clientHeight + 3; };
-    ds.forEach(function (d) { d.classList.remove('l', 'tl'); });
+    ds.forEach(function (d) { d.classList.remove('l', 'tl'); d.parentNode.classList.remove('serre'); });
     ['l', 'tl'].forEach(function (k) { ds.filter(trop).forEach(function (d) { d.classList.remove('l'); d.classList.add(k); }); });
+    ds.filter(trop).forEach(function (d) { d.parentNode.classList.add('serre'); });
   }
   function recadre() { ajuste(); caleCarte(); if (!W3 || (S.phase === 'result' && S.tournee)) return; var v = vueDe(); if (v) W3.cadre(v); draw(); }
 
@@ -419,8 +426,11 @@
     var cle = [L.id, fini ? 1 : 0, version || '', I.lang].join('|'); if (cle === papierCle || !W3) return; papierCle = cle;
     var f = feuilles[cle]; if (!f) { var ks = Object.keys(feuilles); if (ks.length > 2) delete feuilles[ks[0]]; f = papierDe(L, fini, traits, (window.devicePixelRatio || 1) > 1.5 ? 1725 : 1380); if (!L.free) feuilles[cle] = f; }
     W3.val.feuille(f.canvas); decors.forEach(function (P) { W3.ote(W3.val, P); });
-    decors = f.decor.map(function (d) { return W3.pose(W3.val, Art.src('stamps.' + d.type), d.x, d.y, d.taille, { plat: d.plat, retard: d.retard, e: d.e }); });
+    decors = f.decor.map(function (d) { return W3.pose(W3.val, Art.src('stamps.' + d.type), d.x, d.y, d.taille, { plat: d.plat, retard: d.retard, e: d.e, sol: SOL[d.type] }); });
   }
+
+  /* dessins déjà à ras de terre : pas de silhouette couchée derrière eux */
+  var SOL = {}; 'carriere colline crique croisee falaise fin_route gue ile lac marais mare plage_noire prairie rochers val_perdu'.split(' ').forEach(function (k) { SOL[k] = true; });
 
   /* ce que la feuille montre en ce moment */
   function scene() { return VIT || (S.level ? { level: S.level, placed: S.placed, drawn: S.drawn, strokes: S.free ? S.free.cur.strokes : null, fini: false } : null); }
@@ -430,14 +440,14 @@
   function bandeaux() { $('#game').classList.toggle('zoome', zoom.z > 1.01 && !S.relief && S.phase === 'play'); }
   function synchro() {
     bandeaux();
-    var V = scene(); if (!V || !W3 || S.screen === 'atlas' || S.screen === 'free') return;
+    var V = scene(); if (!V || !W3 || S.screen === 'atlas' || S.screen === 'free' || S.screen === 'jours') return;
     var L = V.level; pinceau(L, V.fini, V.strokes, L.free ? S.free.cur.id + ':' + V.strokes.length + ':' + JSON.stringify(V.strokes[V.strokes.length - 1] || 0).length : '');
     if (posesDe !== String(L.id)) { Object.keys(poses).forEach(function (id) { W3.ote(W3.val, poses[id]); }); poses = {}; posesDe = String(L.id); }
     var T = tailleTampon(L), id;
     for (id in poses) if (!V.placed[id]) { W3.ote(W3.val, poses[id]); delete poses[id]; }
     L.places.forEach(function (pl) {
       var p = V.placed[pl.id]; if (!p) return; var P = poses[pl.id];
-      if (!P) P = poses[pl.id] = W3.pose(W3.val, Art.src('stamps.' + pl.type) || Art.src('stamps.village'), p.x, p.y, T);
+      if (!P) P = poses[pl.id] = W3.pose(W3.val, Art.src('stamps.' + pl.type) || Art.src('stamps.village'), p.x, p.y, T, { sol: SOL[pl.type] });
       P.x = p.x; P.y = p.y; P.size = T;
     });
     var chemins = Object.keys(V.drawn).map(function (k) { return V.drawn[k]; }).filter(function (q) { return q && q.length > 1; });
@@ -525,8 +535,8 @@
     W3.roy.pops.slice().forEach(function (P) { W3.ote(W3.roy, P); });
     var C = LEVELS.map(function (L, i) { return Object.assign({ ok: unlocked(i) }, lieuAtlas(i)); });
     function voisine(x, y) { var b = null, d = 1e9; C.forEach(function (c) { var q = Math.hypot(c.x - x, c.y - y); if (q < d) { d = q; b = c; } }); return b; }
-    C.forEach(function (c) { if (c.ok) W3.pose(W3.roy, Art.src('stamps.' + c.mark), c.x, c.y, 17); });
-    window.Royaume.decor.forEach(function (a) { if (voisine(a[1], a[2]).ok) W3.pose(W3.roy, Art.src('stamps.' + a[0]), a[1], a[2], a[3]); });
+    C.forEach(function (c) { if (c.ok) W3.pose(W3.roy, Art.src('stamps.' + c.mark), c.x, c.y, 17, { sol: SOL[c.mark] }); });
+    window.Royaume.decor.forEach(function (a) { if (voisine(a[1], a[2]).ok) W3.pose(W3.roy, Art.src('stamps.' + a[0]), a[1], a[2], a[3], { sol: SOL[a[0]] }); });
     var n = 0;
     for (var y = 6; y < 224; y += 13) for (var x = (n % 2 ? 6 : 20); x < 104; x += 27) {
       var v = voisine(x, y - 3); n++; if (v.ok) continue;
@@ -553,7 +563,7 @@
       lab.appendChild(h('button', { id: 'region-' + L.id, 'data-i': i, 'aria-label': t('region', { n: L.id }) + ', ' + (ok ? loc(L.title) : t('locked')) }, ok ? [h('span', { text: loc(L.title) }), p ? etoiles(p.stars) : null] : [h('b', { class: 'num', text: String(L.id) })]));
     });
     var nav = $('#a-nav'), dj = exploreUnlocked(), seed = Gen.dailySeed(), dd = save.explore.daily[seed]; clear(nav);
-    nav.appendChild(h('button', { class: 'btn', id: 'region-daily', disabled: dj ? null : true, onclick: function () { audio(); sfx('pick'); openDaily(); } }, [h('span', { text: t('dailyTitle') }), dj && dd ? etoiles(dd.stars) : null]));
+    nav.appendChild(h('button', { class: 'btn', id: 'region-daily', disabled: dj ? null : true, onclick: function () { audio(); sfx('pick'); if (dd) go('jours'); else openDaily(); } }, [h('span', { text: t('dailyTitle') }), dj && dd ? etoiles(dd.stars) : null]));
     nav.appendChild(h('button', { class: 'btn', id: 'region-free', disabled: freeUnlocked() ? null : true, text: t('freeMode'), onclick: function () { audio(); sfx('pick'); go('free'); } }));
     nav.appendChild(h('button', { class: 'btn', id: 'btn-orlan', text: t('orlanNotes'), onclick: openOrlan }));
     choisit(idx, true);
@@ -670,7 +680,8 @@
   function openBriefing(idx, G) {
     var L = G || LEVELS[idx]; S.brief = { idx: idx, L: G || null };
     if (save.inprogress[L.id]) { startLevel(idx, true, G); return; }
-    ecranLettre(loc(L.title), lettreRoi(L).concat([h('button', { class: 'btn primary', id: 'btn-start', text: t('unfold'), onclick: function () { sfx('rustle'); startLevel(idx, false, G); } })]));
+    ecranLettre(loc(L.title), lettreRoi(L).concat([h('button', { class: 'btn primary', id: 'btn-start', text: t('unfold'), onclick: function () { sfx('rustle'); startLevel(idx, false, G); } }),
+      G && G.gen && G.gen.daily && Object.keys(save.explore.daily).length ? h('button', { class: 'btn', id: 'btn-jours', text: t('dailyPast'), onclick: function () { sfx('pick'); go('jours'); } }) : null]));
     VIT = { level: L, placed: {}, drawn: {}, fini: false }; montreEcran('briefing'); sfx('rustle'); vaVue(0);
   }
 
@@ -685,10 +696,19 @@
     if (!resume) delete save.inprogress[L.id];
     S.placed = ip ? ip.placed || {} : {}; S.drawn = ip ? ip.drawn || {} : {};
     S.asked = ip ? ip.asked || {} : {}; S.scoutsUsed = ip ? ip.scoutsUsed || 0 : 0;
-    S.suspects = ip ? ip.suspects || {} : {}; S.pins = ip ? ip.pins || {} : {};
+    S.suspects = ip ? doutesDe(L, ip.suspects) : {}; S.pins = ip ? ip.pins || {} : {};
     S.cur = 1; save.started = true; persist();
     renderAll(); go('game', depuis); versCarte(S.cur, false); maybeAutoHelp();
   }
+  /* le doute porte sur une phrase (« odile:1 ») ; les anciennes sauvegardes doutaient d'un témoin entier */
+  function doutesDe(L, d) {
+    var out = {}; Object.keys(d || {}).forEach(function (k) {
+      if (k.indexOf(':') >= 0) { out[k] = true; return; }
+      L.witnesses.forEach(function (w) { if (w.id === k) w.statements.forEach(function (st, i) { out[k + ':' + i] = true; }); });
+    }); return out;
+  }
+  /* un témoin est soupçonné dès qu'on doute d'une de ses phrases */
+  function soupcons() { var o = {}; Object.keys(S.suspects).forEach(function (k) { o[k.split(':')[0]] = true; }); return o; }
   function persistProgress() {
     if (S.free) { S.free.cur.t = Date.now(); persist(); return; }
     if (S.phase !== 'play' || !S.level || S.level.tuto) return;
@@ -877,14 +897,14 @@
     var e = c.e, w = e.w, txt = loc(e.kind === 'reply' ? e.reply : e.st.text), tags = [];
     if (e.kind === 'scout') return [h('header', {}, [h('b', { text: t('scoutCardTitle') }), h('span'), h('i', { class: 'etat' })]), h('p', { class: 'trait', text: t('scoutVerified') }), phrase(txt, e.st, false)];
     if (e.kind === 'reply') tags.push(t('reply')); if (e.st.night) tags.push(t('night')); if (e.st.day) tags.push(t('day')); if (isSingle(e)) tags.push(t('single'));
-    var left = tokensLeft().ask, asked = !!S.asked[w.id], sus = !!S.suspects[w.id];
+    var left = tokensLeft().ask, asked = !!S.asked[w.id], sus = !!S.suspects[e.key];
     return [
       h('header', {}, [h('b', { text: loc(w.name) }), h('span', { text: loc(w.job) }), h('i', { class: 'etat' })]),
       h('p', { class: 'trait' }, [tags.length ? h('b', { text: tags.join(' · ') + '. ' }) : null, loc(w.trait)]),
       phrase(txt, e.st, true),
       pied([
         w.ask ? h('button', { 'data-ask': w.id, disabled: asked || left < 1 ? true : null, text: asked ? t('alreadyAsked') : (left ? t('askN', { n: left }) : t('noToken')), onclick: function () { askWitness(w); } }) : null,
-        h('button', { 'data-suspect': w.id, 'aria-pressed': sus ? 'true' : 'false', text: sus ? t('undoubt') : t('doubt'), onclick: function () { if (sus) delete S.suspects[w.id]; else S.suspects[w.id] = true; sfx('stamp'); buzz(12); persistProgress(); renderPanel(); } })
+        h('button', { 'data-suspect': w.id, 'aria-pressed': sus ? 'true' : 'false', text: sus ? t('undoubt') : t('doubt'), onclick: function () { if (sus) delete S.suspects[e.key]; else S.suspects[e.key] = true; sfx('stamp'); buzz(12); persistProgress(); renderPanel(); } })
       ])
     ];
   }
@@ -896,13 +916,13 @@
     var L = S.level, reste = missingCount(), cle = [L.id, I.lang, Object.keys(S.asked).join(), S.scoutsUsed, Object.keys(S.suspects).join(), S.inv, reste].join('|');
     if (cle !== cartesCle) {
       cartesCle = cle; CARTES = listeCartes(); var box = $('#cartes'), sl = box.scrollLeft, tem = $('#tem'), file = h('div', { class: 'file' }), fl = tem.querySelector('.file'); fl = fl ? fl.scrollLeft : 0; clear(box); clear(tem);
-      CARTES.forEach(function (c, i) { box.appendChild(h('article', { class: 'carte papier' + (c.e && c.e.w && S.suspects[c.e.w.id] ? ' doute' : '') + (c.e && c.e.st.night ? ' nuit' : ''), 'data-i': i }, carteDe(c))); });
+      CARTES.forEach(function (c, i) { box.appendChild(h('article', { class: 'carte papier' + (c.e && S.suspects[c.e.key] ? ' doute' : '') + (c.e && c.e.st.night ? ' nuit' : ''), 'data-i': i }, carteDe(c))); });
       ajuste(); box.scrollLeft = sl; if (!tourne) caleCarte();
       var gens = [{ id: 'roi', n: t('kingWord'), src: Art.src('portraits.roi') }].concat(L.witnesses.map(function (w) { return { id: w.id, n: loc(w.name), src: Art.src('portraits.' + w.id), em: w.emoji }; }));
       if (L.scouts.length && L.tokens.scout) gens.push({ id: 'scout', n: t('scoutCardTitle'), src: Art.src('ui.jeton_eclaireur') });
-      gens.forEach(function (p) {
+      var soup = soupcons(); gens.forEach(function (p) {
         (p.id === 'roi' ? tem : file).appendChild(h('button', { 'data-w': p.id, title: p.n, onclick: function () { sfx('pick'); var k = -1; CARTES.forEach(function (c, i) { if (c.qui === p.id && (k < 0 || (S.cur >= k && S.cur < i && CARTES[S.cur].qui === p.id && k <= S.cur))) k = i; }); versCarte(k); } }, [
-          p.src ? h('img', { class: 'p', alt: '', src: p.src, draggable: 'false' }) : h('span', { class: 'p em', text: p.em || '' }), S.suspects[p.id] ? h('img', { class: 'f', alt: t('suspected'), src: Art.src('ui.fanion') }) : null, h('span', { class: 'n', text: court(p.n) }), h('span', { class: 'pts' })]));
+          p.src ? h('img', { class: 'p', alt: '', src: p.src, draggable: 'false' }) : h('span', { class: 'p em', text: p.em || '' }), soup[p.id] ? h('img', { class: 'f', alt: t('suspected'), src: Art.src('ui.fanion') }) : null, h('span', { class: 'n', text: court(p.n) }), h('span', { class: 'pts' })]));
       });
       tem.appendChild(file); file.scrollLeft = fl;
     }
@@ -933,7 +953,11 @@
   /* touche l'aide : va à la prochaine phrase qui parle d'un élément absent de la carte */
   function versManque() { if (S.free || S.phase !== 'play' || S.relief) return; var m = {}; S.level.places.forEach(function (p) { if (!S.placed[p.id]) m[p.id] = 1; }); S.level.paths.forEach(function (p) { if (!trace(p.id)) m[p.id] = 1; }); citation(function (id) { return m[id]; }); }
   function citation(ok) {
-    for (var k = 1; k <= CARTES.length; k++) { var i = (S.cur + k) % CARTES.length, e = CARTES[i].e; if (!e) continue; var nd = Core.needs(e.st); if (nd.places.concat(nd.paths).some(ok)) { sfx('pick'); versCarte(i); return; } }
+    for (var k = 1; k <= CARTES.length; k++) { var i = (S.cur + k) % CARTES.length, e = CARTES[i].e; if (!e) continue; var nd = Core.needs(e.st); if (nd.places.concat(nd.paths).some(ok)) { sfx('pick'); versCarte(i); designe(i, ok); return; } }
+  }
+  /* un éclat sur le nom cherché, utile aussi quand une seule phrase en parle */
+  function designe(i, ok) {
+    var c = $('#cartes').children[i]; if (c) [].forEach.call(c.querySelectorAll('.jet'), function (j) { if (!ok(j.getAttribute('data-id'))) return; j.classList.remove('vise'); void j.offsetWidth; j.classList.add('vise'); setTimeout(function () { j.classList.remove('vise'); }, 1300); });
   }
   function askWitness(w) {
     var left = tokensLeft(); if (S.asked[w.id] || left.ask < 1 || !w.ask) return;
@@ -1081,10 +1105,10 @@
   function doSubmit() {
     var L = S.level;
     var sc = Core.score(L, S.placed, S.drawn);
-    var stars = Core.stars(sc.score, L, S.suspects);
+    var stars = Core.stars(sc.score, L, soupcons());
     var newMap = { placed: clone(S.placed), drawn: clone(S.drawn), score: sc.score, stars: stars, t: Date.now() };
     if (L.gen) {
-      genRecord(L, sc, stars); delete save.inprogress[L.id]; persist();
+      genRecord(L, sc, stars, newMap); delete save.inprogress[L.id]; persist();
       S.result = { sc: sc, stars: stars, isBest: false, noScout: S.scoutsUsed === 0, final: finalFor(L, newMap), choice: null };
       return submitShow(stars);
     }
@@ -1130,7 +1154,7 @@
         if (S.result !== R || S.phase !== 'result' || S.screen !== 'game') return;
         var w = window.innerWidth, ht = window.innerHeight, v = { x: it.at.x, y: it.at.y + 6, px: Math.min(w, ht) * (GRAND.matches ? 1.3 : 1.75), pitch: 27, az: -.5 + (i % 6) * .2, cx: w / 2, cy: ht * .55, k: 1 };
         return (vif && !R.passe ? W3.va(W3.val, v, i ? pas : 1700) : Promise.resolve()).then(function () {
-          if (S.result !== R || S.phase !== 'result') return;
+          if (S.result !== R || S.phase !== 'result' || S.screen !== 'game') return;
           var P = W3.pose(W3.val, Art.src('ui.' + { ok: 'verdict_ok', near: 'verdict_presque', ko: 'verdict_rate' }[it.verdict]), it.at.x, it.at.y - .3, 8.5, { base: 14, k: 1, scale: 0, dessus: true }); marques.push(P);
           tone({ ok: 660, near: 440, ko: 200 }[it.verdict], .3, 'triangle', .12); buzz(8);
           var a = W3.anim(vif ? 300 : 1, function (q) { P.scale = 1 + Math.sin(q * Math.PI) * .35 - (1 - q); }); return R.passe ? null : a;
@@ -1164,9 +1188,9 @@
     if (plat) p.appendChild(h('p', { class: 'help leg' }, [h('i'), t('legendTruth')]));
     L.faulty.forEach(function (id) {
       var w = L.witnesses.filter(function (x) { return x.id === id; })[0];
-      p.appendChild(h('div', { class: 'men' }, [portrait(w), h('p', {}, [h('b', { text: loc(w.name) + ' : ' + (S.suspects[id] ? t('unmasked') : t('unnoticed')).toLowerCase() + '. ' }), loc(w.why)])]));
+      p.appendChild(h('div', { class: 'men' }, [portrait(w), h('p', {}, [h('b', { text: loc(w.name) + ' : ' + (soupcons()[id] ? t('unmasked') : t('unnoticed')).toLowerCase() + '. ' }), loc(w.why)])]));
     });
-    L.witnesses.forEach(function (w) { if (S.suspects[w.id] && L.faulty.indexOf(w.id) < 0) p.appendChild(h('p', { class: 'help', text: t('falseSuspect', { name: loc(w.name) }) })); });
+    L.witnesses.forEach(function (w) { if (soupcons()[w.id] && L.faulty.indexOf(w.id) < 0) p.appendChild(h('p', { class: 'help', text: t('falseSuspect', { name: loc(w.name) }) })); });
     if (R.stars >= 1) p.appendChild(h('div', { class: 'men' }, [portraitKey(R.stars >= 3 ? 'orlan_clin' : 'orlan'), h('p', {}, [h('b', { text: (L.gen ? 'Orlan' : t('orlanNote', { n: L.id })) + '. ' }), I.q(loc(L.note))])]));
     if (loc(L.outro)) p.appendChild(h('p', { class: 'ind', text: loc(L.outro) }));
     if (R.noScout && R.stars >= 1 && L.scouts.length) p.appendChild(h('p', { class: 'help', text: t('noScoutBadge') }));
@@ -1319,7 +1343,7 @@
   }
   function refreshUI() {
     applySettings(); buildTitle(); if (S.screen === 'title') vitrineTitre();
-    if (S.screen === 'atlas') renderAtlas(); else if (S.screen === 'free') buildFreeList();
+    if (S.screen === 'atlas') renderAtlas(); else if (S.screen === 'free') buildFreeList(); else if (S.screen === 'jours') listeJours();
     else if (S.screen === 'game' && S.level) renderAll();
     else if (S.screen === 'briefing' && S.brief) { if (S.brief.vue) openFinished(S.brief.idx); else openBriefing(S.brief.idx, S.brief.L); }
     recadre();
@@ -1534,6 +1558,8 @@
   function dansCarte(x, y) { var r = rect($('#stage')); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; }
   function dedans(p) { return { x: round1(clamp(p.x, 1, 99)), y: round1(clamp(p.y, 1, 99)) }; }
   function touche(w) { var b = null, d = 9 / Math.sqrt(zoom.z); for (var id in S.placed) { var q = Core.dist(w, S.placed[id]); if (q < d) { d = q; b = id; } } return b; }
+  /* tracé sous le doigt : une marge d'environ 16 px, quel que soit le zoom */
+  function toucheTrace(w) { var b = null, d = Math.max(2.2, 1600 / W3.vue.px); for (var id in S.drawn) { var q = S.drawn[id]; if (!q || q.length < 2) continue; var e = Core.polyClosest(w, q).d; if (e < d) { d = e; b = id; } } return b; }
   function leve(id, on) { var p = poses[id]; if (!p || !W3) return; var a = p.lift, b = on ? 7 : 0, s = p.scale, z = on ? 1.14 : 1; W3.anim(on ? 120 : 220, function (q) { p.lift = a + (b - a) * q; p.scale = s + (z - s) * q; }); }
   function nouveau(type) {                             /* mode libre : un lieu de plus de ce type */
     var m = S.free.cur; m.seq = (m.seq || 0) + 1; var id = 'f' + m.seq; m.places.push({ id: id, type: type }); S.level.places.push({ id: id, type: type, name: { fr: '', en: '' }, truth: [0, 0] }); return id;
@@ -1598,7 +1624,7 @@
       if (S.free && S.mode === 'brush' && S.brush) { G = { pinceau: { k: S.brush.k || 'plain', w: S.brushSize, erase: !!S.brush.erase, pts: [[round1(w.x), round1(w.y)]] } }; draw(); return; }
       var id = touche(w);
       if (S.armed && !(id && S.free)) { G = { tape: 1, x: e.clientX, y: e.clientY }; return; }
-      G = id ? { attente: id, x: e.clientX, y: e.clientY } : { pan: 1, x: e.clientX, y: e.clientY, zx: zoom.x, zy: zoom.y };
+      G = id ? { attente: id, x: e.clientX, y: e.clientY } : { pan: 1, x: e.clientX, y: e.clientY, zx: zoom.x, zy: zoom.y, trace: S.free ? null : toucheTrace(w) };
     });
     st.addEventListener('pointermove', function (e) {
       if (!doigts[e.pointerId]) return; doigts[e.pointerId] = { x: e.clientX, y: e.clientY };
@@ -1608,7 +1634,7 @@
       else if (G.pinceau) { var w = W3.prend(e.clientX, e.clientY), P = G.pinceau.pts, l = P[P.length - 1]; if (w && Math.hypot(w.x - l[0], w.y - l[1]) > .6) { P.push([round1(w.x), round1(w.y)]); sfx('brush'); draw(); } }
       else if (G.attente) { if (Math.hypot(e.clientX - G.x, e.clientY - G.y) > 6) debutLieu(G.attente, e, false); }
       else if (G.tape) { if (Math.hypot(e.clientX - G.x, e.clientY - G.y) > 10) G.rate = 1; }
-      else if (G.pan) { if (zoom.z > 1.02) { var k = W3.vue.px / 100; zoom.x = G.zx - (e.clientX - G.x) / k; zoom.y = G.zy + (e.clientY - G.y) / k; borneZoom(); W3.cadre(vueDe()); } }
+      else if (G.pan) { if (Math.hypot(e.clientX - G.x, e.clientY - G.y) > 8) G.trace = null; if (zoom.z > 1.02 && !G.trace) { var k = W3.vue.px / 100; zoom.x = G.zx - (e.clientX - G.x) / k; zoom.y = G.zy + (e.clientY - G.y) / k; borneZoom(); W3.cadre(vueDe()); } }
       else if (G.lieu) bougeLieu(e);
     });
     function fin(e) {
@@ -1619,7 +1645,8 @@
       else if (g.pinceau) { G = null; if (!annule) { snap(); S.free.cur.strokes.push(g.pinceau); changed(); } }
       else if (g.attente) { G = null; if (!S.free) citation(function (id) { return id === g.attente; }); }
       else if (g.tape) { G = null; if (!g.rate && !annule) placeAt(S.armed, W3.prend(e.clientX, e.clientY)); }
-      else if (g.lieu) finLieu(e, annule); else G = null;
+      else if (g.lieu) finLieu(e, annule);
+      else { G = null; if (g.trace && !annule) citation(function (id) { return id === g.trace; }); }
     }
     st.addEventListener('pointerup', fin); st.addEventListener('pointercancel', fin);
     st.addEventListener('wheel', function (e) { if (S.phase !== 'play' || S.relief || !W3) return; e.preventDefault(); var w = W3.prend(e.clientX, e.clientY); zoom.z = clamp(zoom.z * Math.exp(-e.deltaY * .0015), 1, 3.2); recale(w, e.clientX, e.clientY); }, { passive: false });
@@ -1668,18 +1695,13 @@
     box.addEventListener('click', function (e) { var j = e.target.closest('.jet'); if (!j || j._d || S.phase !== 'play') return; if (S.relief) bascule(false); ouvre(j.getAttribute('data-id')); sfx('pick'); renderPanel(); renderHint(); draw(); tutCheck(); });
   }
   function bindCartes() {
-    var box = $('#cartes'), tm; bindTourne(box);
+    var box = $('#cartes'); bindTourne(box);
     glisse(box, function (id) {
       if (placeById(id)) { S.armed = S.armed === id ? null : id; S.mode = 'move'; S.activePath = null; }
       else { var on = S.mode === 'draw' && S.activePath === id; S.mode = on ? 'move' : 'draw'; S.activePath = on ? null : id; S.armed = null; }
     });
-    box.addEventListener('scroll', function () {
-      clearTimeout(tm); tm = setTimeout(function () {
-        if (tourne || S.screen !== 'game' || S.phase !== 'play' || S.free) return; var m = box.scrollLeft + box.clientWidth / 2, b = 0, d = 1e9;
-        [].forEach.call(box.children, function (c, i) { var q = Math.abs(c.offsetLeft + c.offsetWidth / 2 - m); if (q < d) { d = q; b = i; } });
-        if (b !== S.cur) { S.cur = b; S.armed = null; maj(); renderHint(); draw(); tutCheck(); }
-      }, 70);
-    }, { passive: true });
+    /* au clavier, la carte qui reçoit le focus devient la carte lue */
+    box.addEventListener('focusin', function (e) { var c = e.target.closest('.carte'), i = c ? [].indexOf.call(box.children, c) : -1; if (i >= 0 && i !== S.cur && !tourne && S.phase === 'play' && !S.free) versCarte(i, false); });
     glisse($('#atelier'), function (id) {
       if (id.indexOf('type:') === 0) { S.armed = S.armed === id ? null : id; S.mode = 'move'; S.activePath = null; S.brush = null; S.brushKey = ''; }
     });
@@ -1743,13 +1765,16 @@
   function genLabel(L) { return t('dailyTitle') + ' · ' + dayLabel(L.gen.seed); }
   function genMake(seed, diff, daily) { var L = Gen.make(seed, diff); L.gen.daily = !!daily; if (daily) L.id = 'gd-' + seed; return L; }
   function seedPrev(seed) { var d = new Date(Math.floor(seed / 10000), Math.floor(seed / 100) % 100 - 1, seed % 100); d.setDate(d.getDate() - 1); return Gen.dailySeed(d); }
-  function genRecord(L, sc, stars) {
+  function genRecord(L, sc, stars, map) {
     var ex = save.explore, g = L.gen;
     if (g.daily) {
       var pd = ex.daily[g.seed];
       ex.daily[g.seed] = { score: Math.max(sc.score, pd ? pd.score : 0), stars: Math.max(stars, pd ? pd.stars : 0) };
       if (stars >= 1 && ex.lastDaily !== g.seed) { ex.streak = ex.lastDaily === seedPrev(g.seed) ? (ex.streak || 0) + 1 : 1; ex.lastDaily = g.seed; }
       var keys = Object.keys(ex.daily).sort(); while (keys.length > 60) delete ex.daily[keys.shift()];
+      var J = save.jours = save.jours || {}, old = J[g.seed];
+      if (!old || old.sig !== signature(L) || map.score >= old.map.score) { J[g.seed] = { map: map, sig: signature(L) }; delete joursVus[g.seed]; }
+      Object.keys(J).forEach(function (k) { if (!ex.daily[k]) delete J[k]; });
     }
   }
   function shareDaily(L, R) {
@@ -1760,6 +1785,48 @@
   function openDaily() {
     var seed = Gen.dailySeed(), L = genMake(seed, Gen.dailyDiff(seed), true);
     openBriefing(-2, L);
+  }
+  /* ───────────── contrées du jour déjà relevées ───────────── */
+  /* La contrée se recalcule depuis sa date ; la signature vérifie que c'est bien celle qui a été jouée. */
+  function signature(L) { return graine(L.places.map(function (p) { return p.id + p.truth; }).join(';')); }
+  var joursL = {}, joursVus = {}, veille = null;
+  function contreeDu(seed) { return joursL[seed] || (joursL[seed] = genMake(+seed, Gen.dailyDiff(+seed), true)); }
+  function finaleDu(seed) { var j = (save.jours || {})[seed]; if (!j) return null; var L = contreeDu(seed); return j.sig === signature(L) ? finalFor(L, j.map) : null; }
+  function listeJours() {
+    var el = $('#jours'), ex = save.explore, auj = Gen.dailySeed(), seeds = Object.keys(ex.daily).map(Number).sort(function (a, b) { return b - a; }); clear(el); if (veille) veille.disconnect();
+    el.appendChild(barre(t('dailyPast'), function () { go('atlas'); }));
+    var body = h('div', { class: 'corps' }), fait = !!ex.daily[auj]; el.appendChild(body);
+    body.appendChild(h('p', { class: 'lead', text: t(fait ? 'dailyDone' : 'dailyTodo') + (ex.streak > 1 && (ex.lastDaily === auj || ex.lastDaily === seedPrev(auj)) ? ' ' + t('streak', { n: ex.streak }) + '.' : '') }));
+    body.appendChild(h('button', { class: 'btn primary', id: 'btn-jour', text: save.inprogress['gd-' + auj] ? t('resume') : t(fait ? 'dailyRedo' : 'setOut'), onclick: function () { audio(); sfx('pick'); openDaily(); } }));
+    /* les vignettes se dessinent une à une, quand leur ligne arrive à l'écran */
+    var file = [], occupe = false;
+    function suivante() {
+      var b = file.shift(); if (!b) { occupe = false; return; } occupe = true; var s = b.getAttribute('data-jour');
+      if (S.screen !== 'jours' || !b.isConnected) { suivante(); return; }
+      try { if (joursVus[s] === undefined) { var f = finaleDu(s); joursVus[s] = f ? makeThumb(f) : null; } } catch (e) { joursVus[s] = null; }
+      var v = b.querySelector('.thumb'); if (joursVus[s]) v.appendChild(h('img', { src: joursVus[s], alt: '' })); else sansCarte(b); setTimeout(suivante, 16);
+    }
+    function sansCarte(b) { b.disabled = true; b.querySelector('.sub').textContent = t('dailyNoMap'); b.querySelector('.thumb').appendChild(h('img', { src: Art.src('monde.nuage'), alt: '' })); }
+    veille = window.IntersectionObserver ? new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { veille.unobserve(x.target); file.push(x.target); } }); if (!occupe) suivante(); }, { root: body, rootMargin: '120px' }) : null;
+    seeds.forEach(function (s) {
+      var d = ex.daily[s], a = (save.jours || {})[s], b = h('button', { class: 'fc-open', 'data-jour': s, onclick: function () { audio(); sfx('pick'); openJour(s); } }, [
+        h('span', { class: 'thumb' }), h('span', { class: 'meta' }, [h('span', { class: 'nm', text: s === auj ? t('today') : dayLabel(s) }), h('span', { class: 'jr' }, [etoiles(d.stars), ' ' + Math.round(d.score) + '\u00a0%']), h('span', { class: 'sub', text: a ? t('viewMine') : '' })])]);
+      body.appendChild(h('div', { class: 'freecard papier' }, [b])); if (!a) sansCarte(b); else if (veille) veille.observe(b); else file.push(b);
+    });
+    if (!veille) suivante();
+  }
+  function openJour(seed) {
+    var fin = finaleDu(seed); if (!fin) return; var L = fin.level, m = save.jours[seed].map; S.brief = { idx: -2, L: L, vue: true };
+    ecranLettre(loc(L.title), [
+      h('div', { class: 'scoreline' }, [starsText(m.stars), h('span', { text: ' ' + t('mapScore', { s: Math.round(m.score) }) })]),
+      h('p', { class: 'help', text: genLabel(L) }),
+      h('p', { class: 'ind' }, [h('b', { text: 'Orlan. ' }), I.q(loc(L.note))]),
+      h('div', { class: 'btnrow' }, [
+        h('button', { class: 'btn', id: 'btn-jours', text: t('dailyPast'), onclick: function () { sfx('pick'); go('jours'); } }),
+        h('button', { class: 'btn primary', id: 'btn-export-fin', text: t('exportMap'), onclick: function () { exportMap({ final: fin, title: loc(L.title), stars: m.stars, score: m.score, file: 'contree-du-jour-' + seed }); } })
+      ])
+    ], function () { go('jours'); });
+    VIT = Object.assign(fin, { fini: true }); montreEcran('briefing'); sfx('rustle'); vaVue(0);
   }
   var freeThumbs = {};
   function freeThumb(m) { var key = m.id + ':' + m.t; if (!freeThumbs[key]) freeThumbs[key] = makeThumb(finalFree(m)); return freeThumbs[key]; }
@@ -1871,7 +1938,8 @@
     function onBack() {
       if ($('#modal').classList.contains('on')) { closeModal(); return null; }
       if (S.screen === 'game') { if (S.free) leaveFree(); else { persistProgress(); go('atlas'); } return null; }
-      if (S.screen === 'briefing' || S.screen === 'free') { go('atlas'); return null; }
+      if (S.screen === 'briefing' && S.brief && S.brief.vue && S.brief.L) { go('jours'); return null; }
+      if (S.screen === 'briefing' || S.screen === 'free' || S.screen === 'jours') { go('atlas'); return null; }
       if (S.screen === 'atlas') { buildTitle(); go('title'); return null; }
       if (APPLI) return 'hub';   /* appli : retour depuis l'écran titre = fermer, comme toute appli Android */
       modal([
@@ -1888,7 +1956,7 @@
       lang: function () { return ksLang(); },
       title: function () { return S.screen === 'title' && !$('#modal').classList.contains('on'); }
     });
-    window.__cart = { startTuto: startTuto, tutCheck: tutCheck, openKing: openKing, W3: W3, coupe: coupe, tisser: tisser, versCarte: versCarte, cartes: function () { return CARTES; }, openFinished: openFinished, choisit: choisit, startFree: startFree, newFree: newFree, openDaily: openDaily, corriger: corriger, mus: mus, playOnce: playOnce, sfx: sfx, S: S, save: function () { return save; }, zoom: zoom, startLevel: startLevel, openBriefing: openBriefing, go: go, doSubmit: doSubmit, placeAt: placeAt, snap: snap, draw: draw, changed: changed, askWitness: askWitness, useScout: useScout, renderAll: renderAll, setLang: function (l) { save.settings.lang = l; refreshUI(); } };
+    window.__cart = { startTuto: startTuto, tutCheck: tutCheck, openKing: openKing, W3: W3, coupe: coupe, tisser: tisser, versCarte: versCarte, cartes: function () { return CARTES; }, openFinished: openFinished, choisit: choisit, startFree: startFree, newFree: newFree, openDaily: openDaily, openJour: openJour, soupcons: soupcons, corriger: corriger, mus: mus, playOnce: playOnce, sfx: sfx, S: S, save: function () { return save; }, zoom: zoom, startLevel: startLevel, openBriefing: openBriefing, go: go, doSubmit: doSubmit, placeAt: placeAt, snap: snap, draw: draw, changed: changed, askWitness: askWitness, useScout: useScout, renderAll: renderAll, setLang: function (l) { save.settings.lang = l; refreshUI(); } };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

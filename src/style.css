@@ -105,7 +105,8 @@ h1, h2, h3 { font-family: "Grenze Gotisch", Grenze, serif; font-weight: 600; lin
 .carte .trait b { font-style: normal; font-weight: 600; color: var(--red); }
 .carte .dit { flex: 1; font-size: calc(22px * var(--fs)); line-height: 1.42; margin: 6px 0; padding: 3px 0; overflow-y: auto; scrollbar-width: none; }
 .carte .dit.l { font-size: calc(20px * var(--fs)); line-height: 1.42; } .carte .dit.tl { font-size: calc(17.5px * var(--fs)); line-height: 1.4; }
-.dit.l .jet, .dit.tl .jet { min-height: 30px; } .dit.tl .jet img { width: 26px; height: 25px; }
+.dit.l .jet, .dit.tl .jet { min-height: 30px; } .dit.tl .jet img { width: 26px; height: 25px; } .carte .dit.tl .reste { gap: 4px 6px; margin-top: 4px; } .dit.tl .reste .jet { min-height: 27px; margin: 0; padding-top: 1px; padding-bottom: 1px; }
+.carte.serre .trait { -webkit-line-clamp: 1; } .carte.serre .dit { line-height: 1.24; margin: 1px 0; padding: 1px 0; } .carte.serre .jet { min-height: 26px; margin: -2px 0; } .carte.serre .reste .jet { margin: 0; }
 .carte footer { display: flex; gap: 8px; flex: none; }
 .carte footer button { flex: 1; min-height: 46px; font-weight: 600; border-top: 1.5px solid var(--ink); line-height: 1.05; font-size: .95em; }
 .carte footer button:disabled { color: var(--soft); cursor: default; }
@@ -114,6 +115,7 @@ h1, h2, h3 { font-family: "Grenze Gotisch", Grenze, serif; font-weight: 600; lin
 .jet { display: inline-flex; align-items: center; gap: 2px; font-weight: 600; padding: 3px 8px 3px 2px; margin: -3px 0; min-height: 36px; max-width: 100%; line-height: 1; vertical-align: middle; color: #1b1a38; touch-action: none; cursor: grab; background: var(--sun); border-radius: 4px 14px 14px 4px; text-align: left; }
 .jet img { width: 32px; height: 30px; object-fit: contain; pointer-events: none; flex: none; }
 .jet.mis { background: #dfe8d2; }
+.jet.vise { animation: vise .6s ease-in-out 2; } @keyframes vise { 50% { box-shadow: 0 0 0 5px var(--sun); } }
 .jet.arme { outline: 3px solid var(--red); outline-offset: 1px; }
 .colle { white-space: nowrap; } .colle .jet { white-space: normal; }
 .reste { display: flex; flex-wrap: wrap; gap: 8px 6px; margin-top: 8px; float: left; width: 100%; }
@@ -127,7 +129,7 @@ h1, h2, h3 { font-family: "Grenze Gotisch", Grenze, serif; font-weight: 600; lin
 #tem button > * { opacity: .8; }
 #tem button.on > * { opacity: 1; }
 #tem > button { flex: 0 0 56px; }   /* le roi reste toujours à portée, hors de la file qui défile */
-#tem .n { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#tem .n { display: block; line-height: 1.25; margin-bottom: -2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #tem .p { display: block; width: 50px; height: 50px; margin: 0 auto 3px; object-fit: contain; object-position: 50% 100%; border-bottom: 3px solid transparent; }
 #tem .p.em { font-size: 34px; line-height: 46px; }
 #tem button.on .p { border-color: var(--sun); transform: scale(1.12); transform-origin: 50% 100%; }
@@ -159,10 +161,11 @@ h1, h2, h3 { font-family: "Grenze Gotisch", Grenze, serif; font-weight: 600; lin
 .sous { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0; height: calc(48px + (var(--fs) - 1) * 48px); align-items: center; line-height: 1.15; }
 .sous button { flex: none; min-height: 44px; padding: 0 12px; font-weight: 600; border: 2px solid var(--deep); display: inline-flex; align-items: center; gap: 6px; }
 .sous button svg { width: 20px; height: 20px; } .sous button[aria-pressed=true] { background: var(--paper); color: var(--ink); } .sous button:disabled { opacity: .45; }
-#free { background: var(--sea); }
-#free .corps { flex: 1; overflow-y: auto; padding: 0 12px 24px; width: 100%; max-width: 620px; margin: 0 auto; color: var(--paper); display: grid; gap: 12px; align-content: start; }
-#free .help { color: var(--paper); }
+#free, #jours { background: var(--sea); }
+:is(#free, #jours) .corps { flex: 1; overflow-y: auto; padding: 0 12px 24px; width: 100%; max-width: 620px; margin: 0 auto; color: var(--paper); display: grid; gap: 12px; align-content: start; }
+:is(#free, #jours) .help { color: var(--paper); }
 .freecard { display: flex; align-items: center; } .fc-open { flex: 1; display: flex; align-items: center; gap: 12px; text-align: left; } .fc-open .thumb { width: 92px; height: 92px; flex: none; }
+.fc-open .meta { display: grid; gap: 2px; } .fc-open:disabled { cursor: default; } .fc-open .thumb img { display: block; width: 100%; height: 100%; object-fit: contain; } .fc-open .jr { display: flex; align-items: center; gap: 6px; } .fc-open .sub { color: var(--soft); }
 .fc-open .nm { font-family: "Grenze Gotisch"; font-weight: 600; font-size: calc(22px * var(--fs)); line-height: 1.05; } .fc-actions { display: grid; } .fc-actions svg { width: 24px; height: 24px; } .fc-actions .ic { height: 44px; }
 
 /* verdict */

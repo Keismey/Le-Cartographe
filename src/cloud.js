@@ -7,7 +7,7 @@
 
   function docsOf(save) {
     var out = {}, core = {}, k;
-    for (k in save) if (k !== 'progress' && k !== 'inprogress' && k !== 'free') core[k] = save[k];
+    for (k in save) if (k !== 'progress' && k !== 'inprogress' && k !== 'free' && k !== 'jours') core[k] = save[k];
     core.freeSeq = save.free && save.free.seq || 0; core.freeDel = save.free && save.free.del || [];
     out.core = { j: JSON.stringify(core), t: save.t || 0 };
     Object.keys(save.progress || {}).forEach(function (id) { out['p_' + id] = { j: JSON.stringify(save.progress[id]), t: save.progress[id].t || 0 }; });

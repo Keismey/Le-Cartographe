@@ -8,7 +8,7 @@
   var ui = {
       title: 'Der Kartograf', titleA: 'Der', titleB: 'Kartograf',
       tagline: 'Zeichne die Welt, Zeugenaussage für Zeugenaussage.',
-      version: 'v2.0.2',
+      version: 'v2.0.3',
       play: 'Spielen', continue_: 'Weiter', atlas: 'Großer Atlas', 
       scout: 'Kundschafter (noch {n})',
       single: 'Einzige Quelle',
@@ -18,6 +18,7 @@
       error: 'Hoppla, das Speichern ist fehlgeschlagen.',
 
       back: 'Zurück', leaveT: 'Spiel verlassen?', leaveX: 'Dein Fortschritt ist gespeichert. Die anderen Spiele von Keismey Studio findest du im Hub.', toHub: 'Zum Hub', close: 'Schließen', notYet: 'Noch nicht', handIn: 'Abgeben', erase: 'Löschen',
+      dailyPast: 'Meine Tagesgebiete', dailyDone: 'Das heutige Gebiet hast du schon vermessen.', dailyTodo: 'Das heutige Gebiet wartet auf dich.', dailyRedo: 'Heutiges neu spielen', dailyNoMap: 'Karte nicht aufbewahrt', today: 'Heute',
       dailyTitle: 'Gebiet des Tages', diff0: 'Leicht', diff1: 'Mittel', diff2: 'Schwer',
       streak: 'Serie: {n} Tage in Folge',
       shareDaily: 'Mein Ergebnis teilen', shareText: 'Der Kartograf · Gebiet des Tages, {d}\n{s} {p} %', copied: 'Kopiert.',
@@ -49,7 +50,7 @@
       vOk: 'richtig', vNear: 'knapp', vKo: 'daneben', vMissing: 'fehlt', gap: 'Abweichung: {d} T',
       unmasked: 'Entlarvt', unnoticed: 'Unbemerkt geblieben',
       falseSuspect: 'Unbegründeter Verdacht: {name} hat die Wahrheit gesagt.', noScoutBadge: 'Ohne Kundschafter',
-      thirdStarNeed: 'Für den 3. Stern tippe auch bei den fehlerhaften Zeugen auf „Zweifeln“, bevor du die Karte abgibst.',
+      thirdStarNeed: 'Für den 3. Stern tippe auch bei einem Satz jedes fehlerhaften Zeugen auf „Zweifeln“, bevor du die Karte abgibst.',
       newBest: 'Neuer Bestwert!', legendTruth: 'In Rot: der wahre Ort', 
       exportFail: 'Das Bild kann hier nicht exportiert werden.',
 

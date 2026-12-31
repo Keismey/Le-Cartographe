@@ -8,7 +8,7 @@
   var ui = {
       title: 'O Cartógrafo', titleA: 'O', titleB: 'Cartógrafo',
       tagline: 'Desenhe o mundo, um depoimento de cada vez.',
-      version: 'v2.0.2',
+      version: 'v2.0.3',
       play: 'Jogar', continue_: 'Continuar', atlas: 'Grande Atlas', 
       scout: 'Batedor (restam {n})',
       single: 'Fonte única',
@@ -18,6 +18,7 @@
       error: 'Ops, não foi possível salvar.',
 
       back: 'Voltar', leaveT: 'Sair do jogo?', leaveX: 'Seu progresso está salvo. Você encontra os outros jogos da Keismey Studio no hub.', toHub: 'Ir para o hub', close: 'Fechar', notYet: 'Ainda não', handIn: 'Entregar', erase: 'Apagar',
+      dailyPast: 'Minhas regiões do dia', dailyDone: 'Você já mapeou a região de hoje.', dailyTodo: 'A região de hoje espera por você.', dailyRedo: 'Refazer a de hoje', dailyNoMap: 'Mapa não guardado', today: 'Hoje',
       dailyTitle: 'Região do dia', diff0: 'Fácil', diff1: 'Médio', diff2: 'Difícil',
       streak: 'Sequência: {n} dias seguidos',
       shareDaily: 'Compartilhar meu resultado', shareText: 'O Cartógrafo · Região do dia, {d}\n{s} {p} %', copied: 'Copiado.',
@@ -49,7 +50,7 @@
       vOk: 'certo', vNear: 'perto', vKo: 'errado', vMissing: 'ausente', gap: 'desvio: {d} d',
       unmasked: 'Desmascarado', unnoticed: 'Passou despercebido',
       falseSuspect: 'Suspeita injusta: {name} dizia a verdade.', noScoutBadge: 'Sem batedor',
-      thirdStarNeed: 'Para a 3ª estrela, toque também em “Duvidar” nas testemunhas culpadas antes de entregar o mapa.',
+      thirdStarNeed: 'Para a 3ª estrela, toque também em “Duvidar” em uma frase de cada testemunha culpada antes de entregar o mapa.',
       newBest: 'Novo recorde!', legendTruth: 'Em vermelho: o lugar verdadeiro', 
       exportFail: 'Não é possível exportar a imagem aqui.',
 
