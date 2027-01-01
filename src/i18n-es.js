@@ -8,7 +8,7 @@
   var ui = {
       title: 'El Cartógrafo', titleA: 'El', titleB: 'Cartógrafo',
       tagline: 'Dibuja el mundo, un testimonio cada vez.',
-      version: 'v2.0.5',
+      version: 'v2.0.6',
       play: 'Jugar', continue_: 'Continuar', atlas: 'Gran Atlas', 
       scout: 'Explorador (quedan {n})',
       single: 'Fuente única',
