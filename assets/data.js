@@ -13,7 +13,129 @@ function portraits(n, cols, rows) {
 
 var REF = "Reference: the attached image is an already approved sheet. Match its drawing style exactly (ink line weight, color palette, level of detail, object scale) and produce a NEW sheet with the subjects below.";
 
+var PAL2 = "Exception to the reference: keep the same ink line, hand and level of detail, but shift the watercolor palette toward a dry eastern steppe: warm ochre, sand, terracotta red, felt cream, with small turquoise accents. No green half-timbered European houses, no crosses.";
+
 var ASSETS = [
+
+  /* ───────── NOUVEAU (2 janv. 2027) : acte 2, les terres de Karsa ───────── */
+  { id: 'K1', group: 7, title: "Tampons acte 2 : steppe", file: 'k-steppe.png', fmt: '3:2', sheet: [6, 3, 2, 'MAP'], ref: 'S1',
+    use: "Contrées 9 et 10. Dans l’ordre : camp de yourtes, poste frontière, caravansérail, tour de guet, puits, pierres levées. Ils remplacent les maisons à colombages qu’on voit aujourd’hui à Karsa.", extra: PAL2,
+    checks: ["Six objets bien séparés, aucun coupé", "Lisibles en tout petit", "Fond blanc pur, aucun texte"],
+    subjects: [
+      "a small nomad camp of three round felt yurts with red woven bands, a tethered horse post between them",
+      "a small square border fort of sun-dried brick with a wooden gate and a red pennant",
+      "a caravanserai: a low square mudbrick inn with a large pointed-arch gate and an inner courtyard",
+      "a slender round watchtower of ochre brick with a small turquoise dome and a wooden balcony",
+      "a stone-rimmed desert well with a wooden pulley, a bucket and two small palm-like shrubs",
+      "a ring of weathered carved standing stones, steppe stelae, leaning slightly, with tufts of dry grass"
+    ] },
+  { id: 'K2', group: 7, title: "Tampons acte 2 : désert et salines", file: 'k-desert.png', fmt: '3:2', sheet: [6, 3, 2, 'MAP'], ref: 'S1',
+    use: "Contrées 9 à 12. Dans l’ordre : col, ruines, croisée, lac salé, salines, mine de sel.", extra: PAL2,
+    checks: ["Six objets bien séparés, aucun coupé", "Lisibles en tout petit", "Fond blanc pur, aucun texte"],
+    subjects: [
+      "a mountain pass between two ochre peaks, with a stone cairn in the middle covered in colorful prayer ribbons",
+      "the ruins of a mudbrick city: a broken pointed arch, a cracked dome and fallen columns half buried in sand",
+      "a desert crossroads: a tall carved wooden post with blank boards, standing on two crossing sandy tracks",
+      "a small oval salt lake with pale turquoise water and a wide white crusted shore",
+      "salt pans: four shallow square basins of white and pink water separated by low mud walls, with small white salt heaps",
+      "the entrance of a salt mine: a timber-framed opening in a white rock face, a small cart loaded with salt blocks"
+    ] },
+  { id: 'K3', group: 7, title: "Tampons acte 2 : marais et fleuve", file: 'k-fleuve.png', fmt: '3:2', sheet: [6, 3, 2, 'MAP'], ref: 'S1',
+    use: "Contrées 11 et 13. Dans l’ordre : village sur pilotis, passerelle de cordes, roselière, cité-pont, port fluvial, marché couvert.", extra: PAL2,
+    checks: ["Six objets bien séparés, aucun coupé", "Lisibles en tout petit", "Fond blanc pur, aucun texte"],
+    subjects: [
+      "a small village of reed huts standing on wooden stilts above shallow water, linked by planks",
+      "a rope and plank footbridge hanging between two wooden posts over a narrow stream",
+      "a patch of marsh: tall reeds and cattails around two small pools, with a grey heron",
+      "a city built on a long stone bridge: ochre houses with turquoise domes stacked above five arches over a river",
+      "a river port: a wooden jetty with two flat-bottomed boats and stacked bales",
+      "a covered bazaar: a long brick hall with three small domes and striped awnings on the side"
+    ] },
+  { id: 'K4', group: 7, title: "Tampons acte 2 : vignes, mer intérieure, refuge", file: 'k-refuge.png', fmt: '3:2', sheet: [6, 3, 2, 'MAP'], ref: 'S1',
+    use: "Contrées 14 à 16. Dans l’ordre : vignes en terrasses, pressoir, domaine, port de pêche, sanctuaire, refuge d’Orlan.", extra: PAL2,
+    checks: ["Six objets bien séparés, aucun coupé", "Lisibles en tout petit", "Fond blanc pur, aucun texte"],
+    subjects: [
+      "a terraced vineyard on a small hill: four curved rows of vines held by low dry-stone walls",
+      "an old wine press: a large wooden screw press under a tiled shelter, with two clay jars",
+      "a walled country estate of ochre stone with an arcaded gallery and two cypress trees",
+      "a lake fishing village: three low houses, fishing nets drying on poles and a small beached boat",
+      "a small domed shrine on a rocky islet, with a lantern burning in its open arch",
+      "a hidden mountain refuge: a small wooden cabin built against a cliff, smoke from the chimney, rolled maps and a lantern on the porch"
+    ] },
+  { id: 'K5', group: 7, title: "Décors acte 2 : arbres et reliefs", file: 'k-decors.png', fmt: '3:2', sheet: [6, 3, 2, 'MAP'], ref: 'S1',
+    use: "Petits décors semés autour des lieux et sur l’atlas de Karsa. Dans l’ordre : saxaoul, herbes, dunes, mesa, colline pelée, montagnes.", extra: PAL2,
+    checks: ["Six objets bien séparés, aucun coupé", "Lisibles en tout petit", "Fond blanc pur, aucun texte"],
+    subjects: [
+      "a twisted leafless saxaul desert tree with a thin pale crown",
+      "a tuft of tall golden steppe grass bending in the wind",
+      "two crescent-shaped sand dunes with fine ripples",
+      "a flat-topped red rock mesa with layered cliffs",
+      "a low rounded bare hill covered in dry ochre grass",
+      "a small range of three ochre mountains with snow on the tips"
+    ] },
+  { id: 'KP1', group: 7, title: "La Khatoun de Karsa : 4 expressions", file: 'k-khatoun.png', fmt: '1:1', portrait: [4, 2, 2], ref: 'N1',
+    use: "Altani, la reine de Karsa. Elle remplace le roi dans tout l’acte 2 et réagit à tes cartes : calme, contente, ravie, sévère (dans cet ordre).",
+    checks: ["La même femme sur les 4 images", "Les 4 humeurs se lisent en petit", "Même cadrage, aucun texte"],
+    subjects: [
+      "Altani, Khatun (queen) of the steppe people of Karsa: a dignified woman of about 50, tanned skin, high cheekbones, long black braids streaked with grey and hung with silver coins, a tall red felt headdress trimmed with cream fur and turquoise beads, a deep red embroidered coat with a fur collar. Calm, attentive, unreadable expression.",
+      "The same woman, same outfit: pleased, a slight closed-mouth smile and a small approving nod.",
+      "The same woman, same outfit: delighted and impressed, eyebrows raised, a warm open smile.",
+      "The same woman, same outfit: severe and displeased, frowning, chin raised, lips pressed together."
+    ] },
+  { id: 'KP2', group: 7, title: "Portraits acte 2 : steppe", file: 'k-portraits-1.png', fmt: '1:1', portrait: [4, 2, 2], ref: 'PO1',
+    use: "Les quatre témoins encore en emoji. Dans l’ordre : Saïna la nomade, Ostrik le douanier, Kesh le chamelier, Oumak le devin.",
+    checks: ["Quatre personnes bien différentes", "Même taille de tête que la planche de référence", "Aucun texte"],
+    subjects: [
+      "Saina, a young nomad horsewoman of about 25: windburnt cheeks, dark hair in one long braid, a fur-trimmed felt hat, a blue riding coat. Frank, lively look.",
+      "Ostrik, a fussy customs officer of about 45: thin waxed moustache, narrow eyes, a stiff dark green uniform coat with brass buttons, a flat cap, a bunch of keys at the collar.",
+      "Kesh, a camel driver of about 55: round sun-baked face, short grey beard, a loose sand-colored turban, a striped shawl. Easygoing grin.",
+      "Oumak, an old seer: very wrinkled face, pale eyes, long thin white beard, a headdress with feathers and small bones, an indigo cloak with star-like embroidery. Cryptic half-smile."
+    ] },
+  { id: 'KP3', group: 7, title: "Portraits acte 2 : la suite", file: 'k-portraits-2.png', fmt: '1:1', portrait: [4, 2, 2], ref: 'PO1',
+    use: "Nouveaux témoins des contrées 11 à 16. Dans l’ordre : Nadia l’interprète, un saunier, une batelière, un vigneron.",
+    checks: ["Quatre personnes bien différentes", "Même taille de tête que la planche de référence", "Aucun texte"],
+    subjects: [
+      "Nadia, an interpreter of about 30: curly dark hair tied with a turquoise scarf, round earrings, a small notebook tucked in her collar, a clever, amused look.",
+      "A salt worker of about 40: face powdered with white salt dust, cracked lips, a white cloth wrapped around his head, squinting against the sun.",
+      "A river boatwoman of about 60: strong weathered face, short grey hair, a wide straw hat hanging on her back, a patched oilcloth cape, a pipe in her hand.",
+      "A winegrower of about 50: red cheeks, big curly beard, a vine leaf stuck in his hat, a purple-stained linen shirt, a generous smile."
+    ] },
+  { id: 'V9', group: 8, title: "Vignette : Le Col du Nord", file: 'vignette-9.png', fmt: '3:2', style: true,
+    use: "Image de la contrée 9, dans l’atlas.",
+    checks: ["Format 3:2, comme les vignettes 1 à 8", "Aucun texte"],
+    prompt: "Landscape 3:2 illustration: a high mountain pass at dawn, a small brick border fort with a red pennant, a road climbing between ochre peaks, a stone cairn covered in ribbons, and beyond it an immense golden steppe." },
+  { id: 'V10', group: 8, title: "Vignette : Les Steppes de Karsa", file: 'vignette-10.png', fmt: '3:2', style: true,
+    use: "Image de la contrée 10, dans l’atlas.",
+    checks: ["Format 3:2, comme les vignettes 1 à 8", "Aucun texte"],
+    prompt: "Landscape 3:2 illustration: an endless steppe of golden grass under a wide sky, a camp of felt yurts, grazing horses, a caravan of camels on a track, a ring of standing stones on the horizon." },
+  { id: 'V11', group: 8, title: "Vignette : Le Marais des Deux Langues", file: 'vignette-11.png', fmt: '3:2', style: true,
+    use: "Image de la contrée 11, dans l’atlas.",
+    checks: ["Format 3:2, comme les vignettes 1 à 8", "Aucun texte"],
+    prompt: "Landscape 3:2 illustration: a misty marsh at sunrise, reed huts on stilts on both banks of a slow stream, a rope bridge between them, herons among the reeds." },
+  { id: 'V12', group: 8, title: "Vignette : Les Salines", file: 'vignette-12.png', fmt: '3:2', style: true,
+    use: "Image de la contrée 12, dans l’atlas.",
+    checks: ["Format 3:2, comme les vignettes 1 à 8", "Aucun texte"],
+    prompt: "Landscape 3:2 illustration: a blinding white salt desert, square pink and turquoise salt pans, tiny workers raking white heaps, heat haze over distant red mesas." },
+  { id: 'V13', group: 8, title: "Vignette : La Cité-Pont", file: 'vignette-13.png', fmt: '3:2', style: true,
+    use: "Image de la contrée 13, dans l’atlas.",
+    checks: ["Format 3:2, comme les vignettes 1 à 8", "Aucun texte"],
+    prompt: "Landscape 3:2 illustration: a whole city built on a long many-arched stone bridge over a wide river, turquoise domes, boats passing under the arches, evening light." },
+  { id: 'V14', group: 8, title: "Vignette : Les Vignes de Montclair", file: 'vignette-14.png', fmt: '3:2', style: true,
+    use: "Image de la contrée 14, dans l’atlas.",
+    checks: ["Format 3:2, comme les vignettes 1 à 8", "Aucun texte"],
+    prompt: "Landscape 3:2 illustration: terraced vineyards on steep golden hills, dry-stone walls, an ochre estate with cypress trees, baskets of purple grapes in the foreground." },
+  { id: 'V15', group: 8, title: "Vignette : La Mer Intérieure", file: 'vignette-15.png', fmt: '3:2', style: true,
+    use: "Image de la contrée 15, dans l’atlas.",
+    checks: ["Format 3:2, comme les vignettes 1 à 8", "Aucun texte"],
+    prompt: "Landscape 3:2 illustration: an immense calm inland sea ringed by dry hills, fishing villages along the shore, flat boats, a small domed shrine on an islet with a lit lantern." },
+  { id: 'V16', group: 8, title: "Vignette : Le Refuge d’Orlan", file: 'vignette-16.png', fmt: '3:2', style: true,
+    use: "Image de la contrée 16, dans l’atlas.",
+    checks: ["Format 3:2, comme les vignettes 1 à 8", "Aucun texte"],
+    prompt: "Landscape 3:2 illustration: a hidden wooden cabin built against a mountain cliff at dusk, a lantern on the porch, maps pinned to the wall seen through the open door, footprints in the first snow leading away." },
+  { id: 'ACC', group: 8, title: "Image d’accueil (facultatif)", file: 'accueil.png', fmt: '9:16', style: true,
+    use: "Seulement si l’accueil actuel ne te plaît toujours pas : cette image le remplacerait, et j’y ferais flotter nuages, oiseaux et bateaux.",
+    checks: ["Le tiers haut et le quart bas restent calmes (titre et boutons)", "Ni nuage ni oiseau : je les ajoute, animés", "Aucun texte"],
+    prompt: "Portrait 9:16 illustration for a game title screen, bright daylight. A huge unrolled antique map floats like an island on a calm teal sea (#21807a) with fine engraved wave lines. The landscape rises out of the paper like a pop-up book: green hills, a winding river, a castle, a windmill and a lighthouse on the near side, and toward the far edge the land turns into golden steppe with tiny yurts and ochre mountains. Keep the top third of the image almost empty, only calm teal sea, and keep the bottom quarter simple and uncluttered. Do not paint any clouds, birds or ships." },
 
   /* ───────── NOUVEAU (18 oct.) : habillage, récompenses, personnages de l'histoire ───────── */
   /* ───────── NOUVEAU (19 oct.) : icônes d'interface restées dessinées en traits simples ───────── */
@@ -365,6 +487,8 @@ var ASSETS = [
 ];
 
 var GROUPS = {
+  7: { name: 'Acte 2 : à faire en premier', note: 'Cinq planches de tampons et trois de portraits. Avec elles, les terres de Karsa auront leur propre style.' },
+  8: { name: 'Ensuite', note: 'Une image par contrée, et une image d’accueil facultative. Rien n’est bloqué sans elles.' },
   6: { name: 'Nouveau : icônes d’interface', note: 'Le tour du jeu du 19 oct. : tout le reste est maintenant dessiné. Il ne reste que ces deux planches de boutons, qui sont encore de simples traits faits par code.' },
   5: { name: 'Nouveau : habillage et personnages', note: 'Ce qui me manque pour passer la partie 1–2 de « correcte » à « excellente » : le roi qui réagit, Orlan, les sceaux de verdict et les ornements d’interface.' },
   1: { name: 'Pour la prochaine version', note: 'Reçu et intégré.' },
@@ -379,6 +503,7 @@ function compose(a) {
   if (a.sheet) parts.push(sheet(a.sheet[0], a.sheet[1], a.sheet[2], a.sheet[3] === 'UI' ? VIEW_UI : VIEW_MAP));
   if (a.portrait) parts.push(portraits(a.portrait[0], a.portrait[1], a.portrait[2]));
   if (a.ref) parts.push(REF);
+  if (a.extra) parts.push(a.extra);
   if (a.subjects) parts.push('Subjects, in reading order (left to right, then top to bottom):\n' + a.subjects.map(function (s, i) { return (i + 1) + '. ' + s; }).join('\n'));
   if (a.prompt) parts.push(a.prompt);
   parts.push('Reminder: absolutely no text, letters or numbers anywhere in the image.');

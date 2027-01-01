@@ -6,6 +6,7 @@
      va / cadre    déplace la caméra vers une vue { x, y, px, pitch, az, cx, cy, k } : px = pixels pour 100 unités, k = 0 à plat, 1 dressé
      prend / lieu  écran → carte et carte → écran
      encre / encree  calque à dessiner par-dessus le papier (canvas 2D)
+     accueil(clé, liste)  ce qui flotte autour de la carte sur l'écran d'accueil
    Sans WebGL2, une version à plat garde les mêmes fonctions : le jeu reste jouable. */
 (function (root) {
   'use strict';
@@ -153,11 +154,14 @@
     function pose(f, u, x, y, size, o) { const P = Object.assign({ src: u, x, y, size, k: null, lift: 0, scale: 1, base: 0, large: false, plat: 0, sol: false, retard: 0, cache: false, dessus: false, rang: rangs++ }, o); moteur.pose(f, P); f.pops.push(P); sale = true; return P; }
     function ote(f, P) { moteur.ote(f, P); f.pops = f.pops.filter(q => q !== P); sale = true; }
     const nuees = [[10, 62, 22, 19], [86, 88, 20, 15], [66, 26, 17, 21], [97, 60, 20, 19]].map((c, i) => pose(val, src.nuage, c[0], c[1], c[2], { large: true, base: c[3], k: 1, scale: 0, x0: c[0], i }));
+    /* autour de la carte, sur l'écran d'accueil : bateaux, yourtes, oiseaux… ; champs en plus : vx (dérive), dx (ampleur), ty (tangage) */
+    let scene = [], sceneCle = '';
+    function accueil(cle, liste) { if (cle === sceneCle) return; sceneCle = cle; scene.forEach(P => ote(val, P)); scene = liste.map((q, i) => pose(val, q.src, q.x, q.y, q.size, Object.assign({ k: 1, scale: 0, sol: true, x0: q.x, y0: q.y, b0: q.base || 0, i, dx: 0, ty: 0, vx: .1 }, q))); }
     function taille() { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || (w === W && h === H)) return; W = w; H = h; moteur.taille(); sale = true; }
     const but = (f, v) => ({ x: (v.x == null ? f.W / 2 : v.x) - f.W / 2, z: f.H / 2 - (v.y == null ? f.H / 2 : v.y), px: Math.max(20, v.px), pitch: v.pitch == null ? 90 : v.pitch, az: v.az || 0, ox: v.cx - W / 2, oy: v.cy - H / 2 });
     const finit = () => { if (!tw) return; const t = tw; tw = null; t.f.k = t.k1; t.res(); };
     const monde = {
-      val, roys, vue, relief: !!R3, derive: 0, image: null, pose, ote,
+      val, roys, vue, accueil, relief: !!R3, derive: 0, image: null, pose, ote,
       decor(a) { const f = src.feuilles.find(q => q.act === a) || src.feuilles[0]; if (f.act !== acte) { acte = f.act; moteur.decor(f); sale = true; } },
       sale() { sale = true; }, ciel(on) { ciel = on ? 1 : 0; sale = true; },
       va(f, v, ms) {
@@ -180,7 +184,7 @@
       if (cielV !== ciel) { cielV = calme.matches ? ciel : (ciel > cielV ? Math.min(ciel, cielV + dt / 900) : Math.max(ciel, cielV - dt / 500)); vif = true; }
       let az = 0; if (!calme.matches && R3 && (monde.derive || actif !== val)) { houle += dt / 1000; vif = true; az = monde.derive * Math.sin(houle * .22); }
       if (!vif) return; vue.az += az; balance = az;
-      if (actif === val) nuees.forEach(P => { P.scale = cielV; P.x = P.x0 + Math.sin(houle * .16 + P.i * 2) * 5; }); else actif.pops.forEach(P => { if (P.nuage) P.x = P.x0 + Math.sin(houle * .3 + P.i * 1.7) * 1.8; });
+      if (actif === val) nuees.forEach(P => { P.scale = cielV; P.x = P.x0 + Math.sin(houle * .16 + P.i * 2) * 5; }), scene.forEach(P => { P.scale = cielV; P.x = P.x0 + Math.sin(houle * P.vx + P.i * 2.3) * P.dx; P.base = P.b0 + Math.sin(houle * 1.1 + P.i * 1.9) * P.ty; }); else actif.pops.forEach(P => { if (P.nuage) P.x = P.x0 + Math.sin(houle * .3 + P.i * 1.7) * 1.8; });
       moteur.peint(); if (monde.image) monde.image(); vue.az -= az; balance = 0;
     }
     let avant = 0; (function boucle(t) { const dt = Math.min(200, (t || 0) - avant); avant = t || 0; if (!document.hidden) image(dt); requestAnimationFrame(boucle); })(0);

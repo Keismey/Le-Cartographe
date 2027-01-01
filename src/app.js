@@ -294,8 +294,13 @@
   }
 
   /* ───────────── notes de mise à jour (la plus récente en premier) ───────────── */
-  var VERSION = '2.1';
+  var VERSION = '2.2';
   var PATCH_NOTES = [
+    {
+      v: '2.2', d: ['2 janvier 2027', '2 January 2027'],
+      fr: ['Accueil : « Ouvrir l’Atlas » devient le bouton principal, suivi de la contrée du jour avec sa date.', '« Continuer la carte en cours » n’apparaît que si tu as déjà commencé une carte.', 'Autour de la carte d’accueil : navires, serpent de mer et oiseaux pour le royaume, yourtes et montagnes pour Karsa.'],
+      en: ['Home screen: “Open the Atlas” is now the main button, followed by the daily region with its date.', '“Continue the current map” only appears once you have started a map.', 'Around the home map: ships, a sea serpent and birds for the kingdom, yurts and mountains for Karsa.']
+    },
     {
       v: '2.1', d: ['2 janvier 2027', '2 January 2027'],
       fr: ['Chaque acte a maintenant sa propre carte dans l’atlas : le royaume d’un côté, les terres de Karsa de l’autre. On passe de l’une à l’autre avec les flèches du haut ou en glissant.', 'Acte II : la Khatoun de Karsa remplace le roi.', 'Une page d’histoire ouvre chaque acte ; le bouton « Histoire » de l’atlas permet de la relire.', 'Le choix « Publier la carte ou garder le secret » disparaît : l’aventure continue.'],
@@ -379,7 +384,7 @@
   function montreEcran(name) { if (name !== 'game') oteMarques(); S.screen = name; ECRANS.forEach(function (n) { $('#' + n).classList.toggle('on', n === name); }); }
   function go(name, ms) {
     if (name !== 'game') { VIT = null; clearInterval(tutTimer); tutTimer = null; }
-    if (name === 'title') vitrineTitre();
+    if (name === 'title') { buildTitle(); vitrineTitre(); }
     montreEcran(name);
     if (name === 'atlas') renderAtlas();
     if (name === 'free') buildFreeList();
@@ -412,7 +417,7 @@
   function ambiance() {
     var s = S.screen, b = S.brief && (S.brief.L || LEVELS[S.brief.idx]), L = s === 'game' ? S.level : (s === 'briefing' ? b : (s === 'title' && VIT ? VIT.level : null));
     var a = s === 'atlas' ? atl.act : (s === 'histoire' ? S.histoire.act : (L && L.act || 1)); if (!HISTOIRES[a]) a = 1;
-    if (W3) W3.decor(a); document.documentElement.setAttribute('data-acte', a);
+    if (W3) W3.decor(a); if (s === 'title') setTimeout(function () { autour(a); }, 0); document.documentElement.setAttribute('data-acte', a);
     var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', FONDS[a]);
   }
   function vaVue(ms) {
@@ -493,6 +498,23 @@
     terrain: [{ k: 'mountain', c: [20, 82], r: [24, 14], rot: -12 }, { k: 'mountain', c: [84, 60], r: [12, 20], rot: 8 }, { k: 'forest', c: [24, 30], r: [18, 13], rot: 14 }, { k: 'forest', c: [66, 88], r: [14, 8] }, { k: 'field', c: [58, 22], r: [15, 8], rot: -14 }, { k: 'field', c: [44, 62], r: [11, 7], rot: 20 }, { k: 'water', c: [88, 12], r: [16, 12], rot: 20 }, { k: 'hill', c: [64, 48], r: [12, 7], rot: 10 }],
     places: [['a', 'chateau', 47, 50], ['b', 'moulin', 30, 58], ['c', 'village', 70, 32], ['d', 'phare', 78, 14], ['e', 'chapelle', 60, 70], ['f', 'ferme', 44, 28]].map(function (p) { return { id: p[0], type: p[1], name: { fr: '', en: '' }, truth: [p[2], p[3]] }; }),
     paths: [{ id: 'r', type: 'river', name: { fr: '', en: '' }, truth: [[16, 74], [28, 66], [38, 54], [40, 42], [54, 38], [62, 26], [80, 18]] }, { id: 's', type: 'road', name: { fr: '', en: '' }, truth: [[47, 48], [58, 58], [60, 69]] }] };
+  /* Ce qui entoure la carte sur l'accueil : la mer et ses navires pour le royaume, les yourtes et les pierres pour Karsa.
+     [image, x, y, taille, options] ; x et y : place dans la bande libre de l'écran, entre le titre et le bord de la carte (0 à 1). */
+  var AUTOUR = {
+    1: [['monde.bateau', .15, .78, 24, { dx: 5, vx: .13, ty: .6 }], ['monde.serpent', .5, .84, 29, { dx: 2.5, vx: .2, ty: .4 }], ['monde.bateau', .6, .3, 14, { dx: 4, vx: .1, ty: .4 }], ['monde.oiseaux', .8, .2, 16, { dx: 7, vx: .25, ty: 1.2 }], ['stamps.ile', .97, .5, 13, {}]],
+    2: [['monde.yourte', .13, .74, 21, {}], ['monde.yourte', .34, .5, 15, {}], ['monde.yourte', .58, .8, 19, {}], ['stamps.montagne', .5, .22, 15, {}], ['monde.oiseaux', .82, .22, 16, { dx: 7, vx: .25, ty: 1.2 }], ['stamps.pierres', .97, .5, 12, {}]]
+  };
+  function autour(a) {
+    var H = $('#title header'); if (!W3 || S.screen !== 'title' || !H) return; W3.cadre(vueDe());
+    var w = window.innerWidth, big = GRAND.matches, t1 = rect($('#title h1')), g = W3.lieu(0, 100), d = W3.lieu(100, 100), rose = W3.prend(big ? t1.right + (w - t1.right) * .3 : w / 2, big ? 40 : t1.bottom - t1.height * .4);
+    var x0 = big ? t1.right + 20 : 0, y0 = big ? 24 : rect(H).bottom + 6, L = [];
+    if (rose) L.push({ src: Art.src('monde.portulan'), x: rose.x, y: rose.y, size: 120, k: 0, large: true });
+    AUTOUR[a].forEach(function (q) {
+      var x = x0 + (w - x0) * q[1], bord = g.y + (d.y - g.y) * clamp((x - g.x) / (d.x - g.x || 1), 0, 1), p = W3.prend(x, y0 + Math.max(20, bord - y0) * q[2] + 14);
+      if (p && bord - y0 > 60) L.push(Object.assign({ src: Art.src(q[0]), x: p.x, y: p.y, size: q[3] * clamp((bord - y0) / 150, .55, 1) }, q[4]));
+    });
+    W3.accueil([a, w, window.innerHeight, save.settings.textSize, I.lang].join(), L);
+  }
   function vitrineTitre() {
     var L = null, p = null;
     LEVELS.forEach(function (x) { var q = save.progress[x.id]; if (q && q.map && q.stars >= 2 && (!p || (q.map.t || 0) > (p.map.t || 0))) { p = q; L = x; } });
@@ -502,26 +524,32 @@
   }
   function buildTitle() {
     var el = $('#title'); clear(el);
-    var has = Object.keys(save.progress).length > 0 || Object.keys(save.inprogress).length > 0;
     el.appendChild(h('header', {}, [
       h('h1', { 'aria-label': t('title') }, [h('span', { text: t('titleA') }), ' ' + t('titleB')]),
       h('p', { text: t('tagline') })
     ]));
+    var d = new Date(), fait = save.explore.daily[Gen.dailySeed()], ouvert = exploreUnlocked(), c = carteEnCours();
+    var jour = h('button', { class: 'btn', id: 'btn-jour0', disabled: ouvert ? null : true, onclick: function () { audio(); sfx('pick'); if (fait) go('jours'); else openDaily(); } }, [
+      h('span', { text: t('dailyTitle') + ' (' + d.toLocaleDateString(I.locale(), { day: '2-digit', month: '2-digit', year: 'numeric' }) + ')' }), fait ? etoiles(fait.stars) : (ouvert ? null : h('small', { text: t('dailyLater') }))]);
+    var suite = c && h('button', { class: 'btn', id: 'btn-suite', onclick: function () { audio(); sfx('pick'); if (c.idx < 0) openDaily(); else openBriefing(c.idx); } }, [h('span', { text: t('resumeMap') }), h('small', { text: c.nom })]);
     el.appendChild(h('nav', {}, [
-      h('button', { class: 'btn primary big', id: 'btn-play', text: has ? t('continue_') : t('play'), onclick: function () { audio(); sfx('pick'); jouer(has); } }),
-      h('button', { class: 'btn', id: 'btn-atlas0', text: t('atlasShort'), onclick: function () { audio(); sfx('pick'); go('atlas'); } }),
+      h('button', { class: 'btn primary big', id: 'btn-play', text: t('openAtlas'), onclick: function () { audio(); sfx('pick'); ouvreAtlas(); } }),
+      jour, suite,
       h('button', { class: 'btn', id: 'btn-settings', text: t('settings'), onclick: openSettings }),
       h('div', { class: 'ver', text: t('version') + ' · Keismey Studio' })
     ]));
     el.appendChild(h('button', { class: 'langchip', id: 'btn-langchip', 'aria-label': t('lang') + ' : ' + langName(I.lang), onclick: function () { openLang(null); } }, [h('b', { text: I.lang.toUpperCase() })]));
   }
-  /* « Continuer » : droit au relevé en cours le plus récent ou à la prochaine contrée ; sinon l'atlas */
-  function jouer(has) {
-    if (!has) { var part = function () { if (!save.tutDone && window.Levels.tuto) startTuto(); else openBriefing(0); }; if (histoireLue(1)) part(); else openHistoire(1, part); return; }
-    var best = -1, i;
-    LEVELS.forEach(function (L, k) { var ip = save.inprogress[L.id]; if (ip && unlocked(k) && (best < 0 || (ip.t || 0) > (save.inprogress[LEVELS[best].id].t || 0))) best = k; });
-    for (i = 0; best < 0 && i < LEVELS.length; i++) if (unlocked(i) && !(save.progress[LEVELS[i].id] && save.progress[LEVELS[i].id].stars >= 1)) best = i;
-    if (best < 0) go('atlas'); else openBriefing(best);
+  /* première visite : l'histoire de l'acte I d'abord, puis l'atlas */
+  function ouvreAtlas() { if (!histoireLue(1) && !Object.keys(save.progress).length) openHistoire(1, function () { go('atlas'); }); else go('atlas'); }
+  /* une carte est « en cours » dès qu'on y a fait quelque chose : lieu posé, tracé, doute, question ou éclaireur */
+  function entamee(ip) {
+    if (!ip) return false; var plein = function (o) { return Object.keys(o || {}).some(function (k) { return o[k]; }); };
+    return plein(ip.placed) || Object.keys(ip.drawn || {}).some(function (k) { return ip.drawn[k] && ip.drawn[k].length > 1; }) || plein(ip.asked) || ip.scoutsUsed > 0 || plein(ip.suspects) || plein(ip.pins);
+  }
+  function carteEnCours() {
+    var best = null, auj = 'gd-' + Gen.dailySeed(); function voir(id, idx, nom) { var ip = save.inprogress[id]; if (entamee(ip) && (!best || (ip.t || 0) > best.t)) best = { idx: idx, nom: nom, t: ip.t || 0 }; }
+    LEVELS.forEach(function (L, k) { if (unlocked(k)) voir(L.id, k, loc(L.title)); }); voir(auj, -1, t('dailyTitle')); return best;
   }
 
   /* ───────────── atlas ───────────── */
@@ -561,7 +589,9 @@
   /* celui ou celle qui commande la carte : le roi dans l'acte 1, la Khatoun de Karsa dans l'acte 2. Un texte d'interface
      peut avoir sa version par acte : « kingWord2 » remplace « kingWord » dans l'acte 2. */
   function tc(k, L, v) { var q = k + acteDe(L); return t(I.dict.fr[q] != null ? q : k, v); }
-  function chef(L, mine) { var c = (HISTOIRES[acteDe(L)] || HISTOIRES[1]).chef; return Art.src('portraits.' + (c[mine] || c.calme)); }
+  function chef(L, mine) { var c = (HISTOIRES[acteDe(L)] || HISTOIRES[1]).chef; return Art.src('portraits.' + (c[mine] || c.calme)) || Art.src('portraits.' + c.calme); }
+  function emojiChef(L) { return (HISTOIRES[acteDe(L)] || HISTOIRES[1]).emoji; }
+  function imgChef(L, mine) { var s = chef(L, mine), n = tc('kingWord', L); return s ? h('img', { src: s, alt: n }) : h('span', { class: 'em', role: 'img', 'aria-label': n, text: emojiChef(L) }); }
   /* place de chaque contrée sur la feuille de son acte */
   function contreesActe(a) { return window.Royaume.feuille(a).contrees.map(function (c) { var i = -1; LEVELS.forEach(function (L, k) { if (L.id === c.id) i = k; }); return Object.assign({ i: i, ok: i >= 0 && unlocked(i) }, c); }); }
   function lieuAtlas(id) { return window.Royaume.feuille(atl.act).contrees.filter(function (c) { return c.id === id; })[0] || { x: 50, y: 50 }; }
@@ -620,7 +650,7 @@
   }
   function choisit(id, muet) {
     var i = -1, f = $('#a-fiche'); LEVELS.forEach(function (x, k) { if (x.id === id) i = k; }); atl.id = id; clear(f);
-    var L = LEVELS[i], p = L && save.progress[L.id], ok = L && unlocked(i), ip = L && !!save.inprogress[L.id];
+    var L = LEVELS[i], p = L && save.progress[L.id], ok = L && unlocked(i), ip = L && entamee(save.inprogress[L.id]);
     [].forEach.call($('#a-lab').children, function (b) { b.classList.toggle('ici', +b.getAttribute('data-id') === id); });
     var a = atl.act, got = 0, tot = 0; LEVELS.forEach(function (x) { if ((x.act || 1) === a) { tot += 3; var q = save.progress[x.id]; if (q) got += q.stars || 0; } });
     if (!ok) f.appendChild(h('img', { src: Art.src('monde.nuage'), alt: '', class: 'n' })), f.appendChild(h('div', {}, [h('small', { text: t('region', { n: id }) }), h('h3', { text: t(L ? 'unknownLand' : 'soonLand') }), h('p', { text: L ? t('unknownText', { n: LEVELS[i - 1].id }) : t('soonText') })]));
@@ -677,7 +707,7 @@
     el.appendChild(barre(t('actN', { n: ROMAN[a] }), function () { musicStopOnce(); if (relire) go('atlas'); else { buildTitle(); go('title'); } }));
     el.appendChild(h('article', { class: 'papier' }, [h('div', { class: 'corps' }, [
       h('img', { class: 'vue', src: Art.src('scenes.' + H.scene), alt: '' }), h('h2', { text: loc(H.titre) }), h('p', { class: 'intro', text: loc(H.intro) })
-    ].concat(H.parts.map(function (q) { return h('div', { class: 'men' }, [portraitKey(q.portrait), h('p', {}, [h('b', { text: loc(q.t) + ' ' }), loc(q.x)])]); }))),
+    ].concat(H.parts.map(function (q) { return h('div', { class: 'men' }, [portraitKey(q.portrait) || h('span', { class: 'em', 'aria-hidden': 'true', text: q.emoji }), h('p', {}, [h('b', { text: loc(q.t) + ' ' }), loc(q.x)])]); }))),
       h('button', { class: 'btn primary', id: 'h-go', text: t(relire ? 'close' : 'setOut'), onclick: part })]));
     montreEcran('histoire'); ambiance(); if (W3) W3.derive = 0; sfx('rustle'); playOnce(H.musique, { excl: true, vol: .7 });
   }
@@ -695,7 +725,7 @@
       Math.round(m.score) !== Math.round(p.score) ? h('p', { class: 'help', text: t('best', { s: Math.round(p.score) }) }) : null,
       save.notes[L.id] ? h('p', { class: 'ind' }, [h('b', { text: t('orlanNote', { n: L.id }) + ' ' }), I.q(loc(L.note))]) : null,
       h('div', { class: 'btnrow' }, [
-        h('button', { class: 'btn', id: 'btn-replay', text: save.inprogress[L.id] ? t('resume') : t('replay'), onclick: function () { sfx('pick'); openBriefing(idx); } }),
+        h('button', { class: 'btn', id: 'btn-replay', text: entamee(save.inprogress[L.id]) ? t('resume') : t('replay'), onclick: function () { sfx('pick'); openBriefing(idx); } }),
         h('button', { class: 'btn primary', id: 'btn-export-fin', text: t('exportMap'), onclick: function () { exportMap({ final: fin, title: loc(L.title), stars: m.stars, score: m.score, file: 'contree-' + L.id }); } })
       ])
     ]);
@@ -706,14 +736,15 @@
   function lettreRoi(L) {
     var txt = loc(L.king), kids = txt.split(/\n+/).filter(Boolean).map(function (x) { return h('p', { text: x }); });
     return [
-      h('div', { class: 'roi' }, [h('img', { src: chef(L), alt: tc('kingWord', L) }), h('small', { text: L.gen ? genLabel(L) : t('region', { n: L.id }) })]),
+      h('div', { class: 'roi' }, [imgChef(L), h('small', { text: L.gen ? genLabel(L) : t('region', { n: L.id }) })]),
       h('div', { class: 'dire' }, kids),
       h('p', { class: 'ind' }, [h('b', { text: tc('kingHint', L) + ' : ' }), loc(L.hint)])
     ];
   }
   function openBriefing(idx, G) {
     var L = G || LEVELS[idx]; S.brief = { idx: idx, L: G || null };
-    if (save.inprogress[L.id]) { startLevel(idx, true, G); return; }
+    if (entamee(save.inprogress[L.id])) { startLevel(idx, true, G); return; }
+    if (!G && !idx && !save.tutDone && !Object.keys(save.progress).length && window.Levels.tuto) { if (histoireLue(1)) startTuto(); else openHistoire(1, startTuto); return; }
     if (!G && !histoireLue(acteDe(L))) { openHistoire(acteDe(L), function () { openBriefing(idx); }); return; }
     ecranLettre(loc(L.title), lettreRoi(L).concat([h('button', { class: 'btn primary', id: 'btn-start', text: t('unfold'), onclick: function () { sfx('rustle'); startLevel(idx, false, G); } }),
       G && G.gen && G.gen.daily && Object.keys(save.explore.daily).length ? h('button', { class: 'btn', id: 'btn-jours', text: t('dailyPast'), onclick: function () { sfx('pick'); go('jours'); } }) : null]));
@@ -954,7 +985,7 @@
       cartesCle = cle; CARTES = listeCartes(); var box = $('#cartes'), sl = box.scrollLeft, tem = $('#tem'), file = h('div', { class: 'file' }), fl = tem.querySelector('.file'); fl = fl ? fl.scrollLeft : 0; clear(box); clear(tem);
       CARTES.forEach(function (c, i) { box.appendChild(h('article', { class: 'carte papier' + (c.e && S.suspects[c.e.key] ? ' doute' : '') + (c.e && c.e.st.night ? ' nuit' : ''), 'data-i': i }, carteDe(c))); });
       ajuste(); box.scrollLeft = sl; if (!tourne) caleCarte();
-      var gens = [{ id: '@roi', n: tc('kingWord', L), src: chef(L) }].concat(L.witnesses.map(function (w) { return { id: w.id, n: loc(w.name), c: w.id === 'roi' ? t('kingMap') : null, src: Art.src('portraits.' + visage(w)), em: w.emoji }; }));
+      var gens = [{ id: '@roi', n: tc('kingWord', L), src: chef(L), em: emojiChef(L) }].concat(L.witnesses.map(function (w) { return { id: w.id, n: loc(w.name), c: w.id === 'roi' ? t('kingMap') : null, src: Art.src('portraits.' + visage(w)), em: w.emoji }; }));
       if (L.scouts.length && L.tokens.scout) gens.push({ id: 'scout', n: t('scoutCardTitle'), src: Art.src('ui.jeton_eclaireur') });
       var soup = soupcons(); gens.forEach(function (p) {
         (p.id === '@roi' ? tem : file).appendChild(h('button', { 'data-w': p.id, title: p.n, onclick: function () { sfx('pick'); var k = -1; CARTES.forEach(function (c, i) { if (c.qui === p.id && (k < 0 || (S.cur >= k && S.cur < i && CARTES[S.cur].qui === p.id && k <= S.cur))) k = i; }); versCarte(k); } }, [
@@ -1209,7 +1240,7 @@
     var mine = R.stars >= 3 ? 'ravi' : (liarCase ? 'severe' : (R.stars === 2 ? 'content' : (R.stars === 1 ? 'calme' : (sc.score < 25 ? 'furieux' : 'severe'))));
     sc.items.forEach(function (it) { if (it.verdict === 'ok') okCount++; });
     var st = h('div', { class: 'stars', role: 'img', 'aria-label': t('stars', { n: R.stars }) }); starImgs(R.stars, '', anim).forEach(function (x) { st.appendChild(x); });
-    p.appendChild(h('div', { class: 'haut' }, [h('img', { src: chef(L, mine), alt: tc('kingWord', L) }), h('div', {}, [st, h('h3', { text: t('okOf', { ok: okCount, n: sc.total }) }), h('p', { id: 'scoreline', text: t('mapScore', { s: Math.round(sc.score) }) + (R.isBest ? ' · ' + t('newBest') : '') })])]));
+    p.appendChild(h('div', { class: 'haut' }, [imgChef(L, mine), h('div', {}, [st, h('h3', { text: t('okOf', { ok: okCount, n: sc.total }) }), h('p', { id: 'scoreline', text: t('mapScore', { s: Math.round(sc.score) }) + (R.isBest ? ' · ' + t('newBest') : '') })])]));
     if (anim) for (i = 0; i < R.stars; i++) (function (k) { setTimeout(function () { if (S.result === R) { sfx('star'); buzz(14); } }, 600 + k * 420); })(i);
     p.appendChild(h('blockquote', { text: tc(liarCase ? 'kingSayLiar' : 'kingSay' + R.stars, L) }));
     if (liarCase) p.appendChild(h('p', { class: 'help', text: t('thirdStarNeed') }));
@@ -1833,7 +1864,7 @@
     el.appendChild(barre(t('dailyPast'), function () { go('atlas'); }));
     var body = h('div', { class: 'corps' }), fait = !!ex.daily[auj]; el.appendChild(body);
     body.appendChild(h('p', { class: 'lead', text: t(fait ? 'dailyDone' : 'dailyTodo') + (ex.streak > 1 && (ex.lastDaily === auj || ex.lastDaily === seedPrev(auj)) ? ' ' + t('streak', { n: ex.streak }) + '.' : '') }));
-    body.appendChild(h('button', { class: 'btn primary', id: 'btn-jour', text: save.inprogress['gd-' + auj] ? t('resume') : t(fait ? 'dailyRedo' : 'setOut'), onclick: function () { audio(); sfx('pick'); openDaily(); } }));
+    body.appendChild(h('button', { class: 'btn primary', id: 'btn-jour', text: entamee(save.inprogress['gd-' + auj]) ? t('resume') : t(fait ? 'dailyRedo' : 'setOut'), onclick: function () { audio(); sfx('pick'); openDaily(); } }));
     /* les vignettes se dessinent une à une, quand leur ligne arrive à l'écran */
     var file = [], occupe = false;
     function suivante() {
@@ -1959,7 +1990,7 @@
     go('title');
     /* les noms et les lettres du cadre attendent les polices */
     try { Promise.all(['600 20px "Grenze Gotisch"', '700 20px "Grenze Gotisch"', 'italic 20px Grenze', '600 20px Grenze'].map(function (f) { return document.fonts.load(f); })).then(function () { feuilles = {}; papierCle = ''; ajuste(); draw(); }, function () {}); } catch (e) {}
-    window.addEventListener('resize', function () { setTimeout(recadre, 60); });
+    window.addEventListener('resize', function () { setTimeout(function () { recadre(); ambiance(); }, 60); });
     var pnDelay = studioSplash() ? 3300 : 900;
     (function () {                                  /* contrées du jour des jours passés : abandonnées */
       var keep = { };

@@ -8,7 +8,8 @@
   var ui = {
       title: 'Der Kartograf', titleA: 'Der', titleB: 'Kartograf',
       tagline: 'Zeichne die Welt, Zeugenaussage für Zeugenaussage.',
-      version: 'v2.1',
+      version: 'v2.2',
+      openAtlas: 'Atlas öffnen', resumeMap: 'Aktuelle Karte fortsetzen', dailyLater: 'nach dem ersten Gebiet',
       /* acte 2 : la Khatoun commande */
       story: 'Geschichte',
       toAct: 'Weiter zu Akt {n}',

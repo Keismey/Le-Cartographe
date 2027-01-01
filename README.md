@@ -36,7 +36,7 @@ GitHub Pages sert la racine de la branche `main` (`.nojekyll` présent). `build.
 - `src/monde.js` : la scène (three.js, `src/lib/`) : une feuille posée sur la mer, à plat pendant le relevé, dressée en relief ailleurs. Sans WebGL, rendu 2D à plat (`window.SANS_3D = true` le force pour tester).
 - `src/feuille.js` : peint le papier d'une contrée à l'aquarelle (WebGL2, sinon `terrain.js`). Pendant le relevé, `zonesSures()` (`app.js`) ne laisse que les zones qui ne donnent aucun lieu ; le pays entier apparaît sur la carte finie.
 - `src/royaume.js` : les feuilles de l'atlas, une par acte (place des contrées, décor, mer ou dunes autour). Après un changement, `python3 assets/relief/peindre.py` repeint `royaume.webp`, `karsa.webp` et le reste (numpy, Pillow, scipy).
-- `src/histoire.js` : la page d'histoire de chaque acte et celui qui commande la carte (roi, Khatoun). Un texte d'interface peut avoir sa version par acte : `kingWord2` remplace `kingWord` dans l'acte 2. `assets/khatoun.py` dessine les portraits de la Khatoun.
+- `src/histoire.js` : la page d'histoire de chaque acte et celui qui commande la carte (roi, Khatoun). Un texte d'interface peut avoir sa version par acte : `kingWord2` remplace `kingWord` dans l'acte 2. Tant que les portraits d’un chef manquent dans `assets.js`, son emoji s’affiche.
 - `src/terrain.js`, `src/art.js` : zones de terrain au crayon, tampons vectoriels, rose des vents
 - `src/assets.js` : images du jeu en WebP base64 (généré par `assets/process.py`). Pour la page du site, `build.js` les écrit en fichiers dans `img/` et y ajoute `assets/relief/` ; les polices (`assets/polices/`) vont dans `fonts/`, three.js dans `js/`, et le service worker garde ces fichiers pour le hors-ligne. `artifact.html` garde tout embarqué.
 - `src/app.js` : interface et interactions ; `src/style.css` : styles. `tisser()` retrouve les lieux et les tracés dans les phrases (à revérifier pour une nouvelle contrée : un nom qu'il ne reconnaît pas s'affiche sous la phrase) ; `coupe()` coupe les tracés au bord de la carte.
@@ -47,7 +47,7 @@ GitHub Pages sert la racine de la branche `main` (`.nojekyll` présent). `build.
   - `raw/` : planches d'origine générées ; `out/` : images découpées, dont les icônes PWA et le logo studio repris par `build.js`
   - `process.py` : découpe les planches et régénère `src/assets.js` (Python, numpy, Pillow, scipy ; chemins absolus à adapter dans le fichier)
   - `data.js`, `build-assets.js` (génère `assets-page.html` et `assets-prompts.md`), `music-prompts.md` : prompts utilisés pour les images et les musiques
-  - `relief/` : images de la carte en relief et leur script ; `polices/` : Grenze et Grenze Gotisch (licence OFL)
+  - `relief/` : images de la carte en relief et leurs scripts (`peindre.py`, `accueil.js` pour ce qui entoure la carte d'accueil) ; `polices/` : Grenze et Grenze Gotisch (licence OFL)
 - `music/` à la racine : les musiques, en un seul exemplaire. `build.js` les lit là (empreinte `?v=` pour le cache) et les copie dans `dist/music/` ; pour changer une musique, remplacer le fichier dans `music/` puis relancer le build.
 - `icon-*.png`, `cover.webp`, `og.jpg` à la racine : fichiers publiés (`og.jpg` : image de partage 1200×630 ; `cover.webp` : image de couverture)
 
