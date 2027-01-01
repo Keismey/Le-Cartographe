@@ -458,11 +458,11 @@
     var cle = [L.id, fini ? 1 : 0, version || '', I.lang].join('|'); if (cle === papierCle || !W3) return; papierCle = cle;
     var f = feuilles[cle]; if (!f) { var ks = Object.keys(feuilles); if (ks.length > 2) delete feuilles[ks[0]]; f = papierDe(L, fini, traits, (window.devicePixelRatio || 1) > 1.5 ? 1725 : 1380); if (!L.free) feuilles[cle] = f; }
     W3.val.feuille(f.canvas); decors.forEach(function (P) { W3.ote(W3.val, P); });
-    decors = f.decor.map(function (d) { return W3.pose(W3.val, Art.src('stamps.' + d.type), d.x, d.y, d.taille, { plat: d.plat, retard: d.retard, e: d.e, sol: SOL[d.type] }); });
+    decors = f.decor.map(function (d) { return W3.pose(W3.val, Art.src(Art.semis(d.type, acteDe(L))), d.x, d.y, d.taille, { plat: d.plat, retard: d.retard, e: d.e, sol: SOL[d.type] }); });
   }
 
   /* dessins posés sur leur propre bout de terrain ou d'eau : pas d'ombre, elle les décollerait du papier */
-  var SOL = {}; 'carriere colline crique croisee epave falaise fin_route gue ile lac marais mare plage_noire pont pont_casse port prairie rochers source val_perdu'.split(' ').forEach(function (k) { SOL[k] = true; });
+  var SOL = {}; 'carriere cite_pont colline crique croisee dunes epave falaise fin_route gue ile lac marais mare peche pilotis plage_noire pont pont_casse port prairie rochers salines source val_perdu vignes'.split(' ').forEach(function (k) { SOL[k] = true; });
 
   /* ce que la feuille montre en ce moment */
   function scene() { return VIT || (S.level ? { level: S.level, placed: S.placed, drawn: S.drawn, strokes: S.free ? S.free.cur.strokes : null, fini: false } : null); }
@@ -479,7 +479,7 @@
     for (id in poses) if (!V.placed[id]) { W3.ote(W3.val, poses[id]); delete poses[id]; }
     L.places.forEach(function (pl) {
       var p = V.placed[pl.id]; if (!p) return; var P = poses[pl.id];
-      if (!P) P = poses[pl.id] = W3.pose(W3.val, Art.src('stamps.' + pl.type) || Art.src('stamps.village'), p.x, p.y, T, { sol: SOL[pl.type] });
+      if (!P) P = poses[pl.id] = W3.pose(W3.val, Art.src(Art.tampon(pl.type, acteDe(L))), p.x, p.y, T, { sol: SOL[Art.base(pl.type)] });
       P.x = p.x; P.y = p.y; P.size = T;
     });
     var chemins = Object.keys(V.drawn).map(function (k) { return V.drawn[k]; }).filter(function (q) { return q && q.length > 1; });
@@ -511,7 +511,7 @@
     if (rose) L.push({ src: Art.src('monde.portulan'), x: rose.x, y: rose.y, size: 120, k: 0, large: true });
     AUTOUR[a].forEach(function (q) {
       var x = x0 + (w - x0) * q[1], bord = g.y + (d.y - g.y) * clamp((x - g.x) / (d.x - g.x || 1), 0, 1), p = W3.prend(x, y0 + Math.max(20, bord - y0) * q[2] + 14);
-      if (p && bord - y0 > 60) L.push(Object.assign({ src: Art.src(q[0]), x: p.x, y: p.y, size: q[3] * clamp((bord - y0) / 150, .55, 1) }, q[4]));
+      if (p && bord - y0 > 60) L.push(Object.assign({ src: Art.src(q[0].indexOf('stamps.') ? q[0] : Art.tampon(q[0].slice(7), a)), x: p.x, y: p.y, size: q[3] * clamp((bord - y0) / 150, .55, 1) }, q[4]));
     });
     W3.accueil([a, w, window.innerHeight, save.settings.textSize, I.lang].join(), L);
   }
@@ -600,8 +600,8 @@
     var a = atl.act, F = window.Royaume.feuille(a), C = contreesActe(a), cle = C.map(function (c) { return c.ok ? 1 : 0; }).join(''); if (!W3 || cle === atlCles[a]) return; atlCles[a] = cle;
     var f = W3.roys[a]; f.pops.slice().forEach(function (P) { W3.ote(f, P); });
     function voisine(x, y) { var b = null, d = 1e9; C.forEach(function (c) { var q = Math.hypot(c.x - x, c.y - y); if (q < d) { d = q; b = c; } }); return b; }
-    C.forEach(function (c) { if (c.ok) W3.pose(f, Art.src('stamps.' + c.mark), c.x, c.y, 17, { sol: SOL[c.mark] }); });
-    F.decor.forEach(function (d) { if (voisine(d[1], d[2]).ok) W3.pose(f, Art.src('stamps.' + d[0]), d[1], d[2], d[3], { sol: SOL[d[0]] }); });
+    C.forEach(function (c) { if (c.ok) W3.pose(f, Art.src(Art.tampon(c.mark, a)), c.x, c.y, 17, { sol: SOL[c.mark] }); });
+    F.decor.forEach(function (d) { if (voisine(d[1], d[2]).ok) W3.pose(f, Art.src(Art.tampon(d[0], a)), d[1], d[2], d[3], { sol: SOL[d[0]] }); });
     var n = 0;
     for (var y = 6; y < F.H + 4; y += 13) for (var x = (n % 2 ? 6 : 20); x < 104; x += 27) {
       var v = voisine(x, y - 3); n++; if (v.ok) continue;
@@ -655,7 +655,7 @@
     var a = atl.act, got = 0, tot = 0; LEVELS.forEach(function (x) { if ((x.act || 1) === a) { tot += 3; var q = save.progress[x.id]; if (q) got += q.stars || 0; } });
     if (!ok) f.appendChild(h('img', { src: Art.src('monde.nuage'), alt: '', class: 'n' })), f.appendChild(h('div', {}, [h('small', { text: t('region', { n: id }) }), h('h3', { text: t(L ? 'unknownLand' : 'soonLand') }), h('p', { text: L ? t('unknownText', { n: LEVELS[i - 1].id }) : t('soonText') })]));
     else {
-      var img = (p && p.map && thumbFor(L, p)) || Art.src('scenes.' + L.scene);
+      var img = (p && p.map && thumbFor(L, p)) || Art.src('scenes.contree' + L.id) || Art.src('scenes.' + L.scene);
       f.appendChild(h('img', { src: img, alt: '' }));
       f.appendChild(h('div', {}, [h('small', { text: t('region', { n: id }) }), h('h3', { text: loc(L.title) }), h('p', {}, [p ? etoiles(p.stars) : null, (p ? ' ' + t('best', { s: Math.round(p.score) }) : (ip ? t('underway') : t('toPlay')))]), p ? h('small', { text: t('starsOf', { a: got, b: tot }) }) : null]));
       var fini = p && p.stars >= 1;
@@ -920,7 +920,7 @@
   }
   function jeton(id, txt) {
     var p = placeById(id), o = p || pathById(id);
-    return h('button', { class: 'jet', 'data-id': id, title: nom(o) }, [h('img', { alt: '', src: p ? Art.src('stamps.' + p.type) : Art.src('ui.plume'), draggable: 'false' }), txt || nom(o)]);
+    return h('button', { class: 'jet', 'data-id': id, title: nom(o) }, [h('img', { alt: '', src: p ? Art.src(Art.tampon(p.type, acteDe(S.level))) : Art.src('ui.plume'), draggable: 'false' }), txt || nom(o)]);
   }
   function phrase(txt, st, cite) {
     var q = cite ? I.q('\u0001').split('\u0001') : ['', ''], w = tisser(txt.replace(/ ([!?;:»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'), st), d = h('div', { class: 'dit' }), b = w.bouts;
@@ -1298,14 +1298,14 @@
     var L = fin.level, f = papierDe(L, true, fin.strokes, N), c = document.createElement('canvas'); c.width = c.height = N;
     var x = c.getContext('2d'), s = N / Feuille.T, M = Feuille.M, T = tailleTampon(L), X = function (v) { return (v + M) * s; }, Y = function (v) { return (100 + M - v) * s; };
     x.fillStyle = '#21807a'; x.fillRect(0, 0, N, N); x.drawImage(f.canvas, 0, 0);
-    var im = function (type, px, py, size) { var i = Art.img('stamps.' + type); if (!i || !i._ok) return; var r = i.naturalWidth / i.naturalHeight, w = (r > 1 ? size : size * r) * s, ht = w / r; x.drawImage(i, X(px) - w / 2, Y(py) - ht / 2, w, ht); };
+    var a = acteDe(L), im = function (cle, px, py, size) { var i = Art.img(cle); if (!i || !i._ok) return; var r = i.naturalWidth / i.naturalHeight, w = (r > 1 ? size : size * r) * s, ht = w / r; x.drawImage(i, X(px) - w / 2, Y(py) - ht / 2, w, ht); };
     var e = document.createElement('canvas'); e.width = e.height = N; var chemins = Object.keys(fin.drawn).map(function (k) { return fin.drawn[k]; }).filter(function (q) { return q && q.length > 1; });
     f.decor.sort(function (a, b) { return b.y - a.y; }).forEach(function (d) {
       if (Object.keys(fin.placed).some(function (k) { var q = fin.placed[k]; return q && Math.hypot(q.x - d.x, q.y - d.y) < d.e / 2 + T * .42; }) || chemins.some(function (q) { return Core.polyClosest(d, q).d < d.e / 2 + 1.4; })) return;
-      im(d.type, d.x, d.y, d.taille * (d.plat + .15));
+      im(Art.semis(d.type, a), d.x, d.y, d.taille * (d.plat + .15));
     });
     encre(e.getContext('2d'), s, M, { level: L, placed: fin.placed, drawn: fin.drawn, fini: true, muet: !noms }, false, 'traits'); x.drawImage(e, 0, 0);
-    L.places.slice().sort(function (a, b) { return ((fin.placed[b.id] || {}).y || 0) - ((fin.placed[a.id] || {}).y || 0); }).forEach(function (pl) { var p = fin.placed[pl.id]; if (p) im(pl.type, p.x, p.y, T); });
+    L.places.slice().sort(function (a, b) { return ((fin.placed[b.id] || {}).y || 0) - ((fin.placed[a.id] || {}).y || 0); }).forEach(function (pl) { var p = fin.placed[pl.id]; if (p) im(Art.tampon(pl.type, a), p.x, p.y, T); });
     if (noms) { encre(e.getContext('2d'), s, M, { level: L, placed: fin.placed, drawn: fin.drawn, fini: true }, false, 'noms'); x.drawImage(e, 0, 0); }
     return c;
   }
@@ -1783,11 +1783,11 @@
     var K = { stamps: {}, paths: {}, terrain: { plain: 1 } };      /* la plaine est offerte dès le départ */
     LEVELS.forEach(function (L) {
       var p = save.progress[L.id]; if (!p || p.stars < 1) return;
-      L.places.forEach(function (pl) { K.stamps[pl.type] = 1; });
+      L.places.forEach(function (pl) { K.stamps[Art.propre(pl.type, acteDe(L))] = 1; });
       L.paths.forEach(function (pa) { K.paths[pa.type] = 1; });
       (L.terrain || []).forEach(function (z) { K.terrain[z.k] = 1; });
       var u = L.unlock || {};
-      (u.stamps || []).forEach(function (k) { K.stamps[k] = 1; }); (u.paths || []).forEach(function (k) { K.paths[k] = 1; }); (u.terrain || []).forEach(function (k) { K.terrain[k] = 1; });
+      (u.stamps || []).forEach(function (k) { K.stamps[Art.propre(k, acteDe(L))] = 1; }); (u.paths || []).forEach(function (k) { K.paths[k] = 1; }); (u.terrain || []).forEach(function (k) { K.terrain[k] = 1; });
     });
     return K;
   }
@@ -1940,7 +1940,7 @@
     p.appendChild(h('div', { class: 'onglets', role: 'tablist' }, [['stamps', t('freeStamps')], ['paths', t('freePaths')], ['pencils', t('freePencils')]].map(function (o) {
       return h('button', { role: 'tab', 'data-tab': o[0], 'aria-selected': tab === o[0] ? 'true' : 'false', text: o[1], onclick: function () { S.freeTab = o[0]; S.mode = 'move'; S.armed = null; S.activePath = null; S.brush = null; S.brushKey = ''; sfx('pick'); renderPanel(); renderHint(); draw(); } });
     })));
-    if (tab === 'stamps') Object.keys(K.stamps).forEach(function (type) { var id = 'type:' + type; r.appendChild(h('button', { class: 'jet gros' + (S.armed === id ? ' arme' : ''), 'data-id': id }, [h('img', { src: Art.src('stamps.' + type), alt: '', draggable: 'false' }), h('span', { text: I.sub('stampNames', type) })])); });
+    if (tab === 'stamps') Object.keys(K.stamps).forEach(function (type) { var id = 'type:' + type; r.appendChild(h('button', { class: 'jet gros' + (S.armed === id ? ' arme' : ''), 'data-id': id }, [h('img', { src: Art.src(Art.tampon(type)), alt: '', draggable: 'false' }), h('span', { text: I.sub('stampNames', Art.base(type)) })])); });
     else if (tab === 'paths') {
       Object.keys(K.paths).forEach(function (pt) { r.appendChild(h('button', { class: 'outil' + (S.mode === 'draw' && S.freePath === pt ? ' on' : ''), 'data-fpath': pt, onclick: function () { toggleFreeDraw(pt); } }, [ico('plume'), h('span', { text: I.sub('pathNames', pt) })])); });
       sous = h('div', { class: 'sous' }, m.paths.map(function (pa) {

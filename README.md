@@ -2,7 +2,7 @@
 
 Jeu navigateur mobile d'enquête et de cartographie (Keismey Studio) : des témoins décrivent un pays, certains se trompent ; tu recoupes leurs phrases, poses les lieux, traces les rivières, puis remets ta carte au roi.
 
-**État : v2.1** (carte en relief) — 10 contrées (acte 2 en cours), contrée du jour, mode libre, en français, anglais, espagnol, allemand et portugais (Brésil). Installable en application (PWA), jouable hors ligne après la première visite.
+**État : v2.2** (carte en relief) — 10 contrées (acte 2 en cours), contrée du jour, mode libre, en français, anglais, espagnol, allemand et portugais (Brésil). Installable en application (PWA), jouable hors ligne après la première visite.
 
 Jouer : https://keismey.github.io/Le-Cartographe/
 
@@ -45,7 +45,8 @@ GitHub Pages sert la racine de la branche `main` (`.nojekyll` présent). `build.
 - `src/ks-studio.js`, `src/ks-back.js` : outils communs aux jeux Keismey Studio (soutien, écran studio) et gestion du bouton retour du téléphone
 - `assets/` : sources graphiques et prompts, non chargés par le jeu (mais servis par Pages comme tout le dépôt)
   - `raw/` : planches d'origine générées ; `out/` : images découpées, dont les icônes PWA et le logo studio repris par `build.js`
-  - `process.py` : découpe les planches et régénère `src/assets.js` (Python, numpy, Pillow, scipy ; chemins absolus à adapter dans le fichier)
+  - `process.py` : découpe les planches du royaume et régénère `src/assets.js` (Python, numpy, Pillow, scipy) ; `decoupe.py` : fonctions de découpe communes
+  - `actes.py` : images propres à un acte. Poser les planches dans `raw/` (`k-steppe.png`…, noms de `data.js`), lancer `python3 assets/actes.py --voir controle.png`, puis le build. Les images vont dans `actes/` (`stamps2-village.webp`, `portraits-saina.webp`, `scenes-contree9.webp`) et `build.js` les ajoute au jeu. `Art.tampon(type, acte)` prend l'image de l'acte si elle existe, sinon celle du royaume ; dans le mode libre, `village@2` est le village de Karsa. Un emoji disparaît dès que le portrait existe.
   - `data.js`, `build-assets.js` (génère `assets-page.html` et `assets-prompts.md`), `music-prompts.md` : prompts utilisés pour les images et les musiques
   - `relief/` : images de la carte en relief et leurs scripts (`peindre.py`, `accueil.js` pour ce qui entoure la carte d'accueil) ; `polices/` : Grenze et Grenze Gotisch (licence OFL)
 - `music/` à la racine : les musiques, en un seul exemplaire. `build.js` les lit là (empreinte `?v=` pour le cache) et les copie dans `dist/music/` ; pour changer une musique, remplacer le fichier dans `music/` puis relancer le build.

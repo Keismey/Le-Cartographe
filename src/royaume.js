@@ -20,8 +20,8 @@
       ] },
     { act: 2, image: 'karsa', mer: 'sable', W: 100, H: 180,
       contrees: [
-        { id: 9, x: 52, y: 22, mark: 'col' }, { id: 10, x: 30, y: 52, mark: 'pierres' }, { id: 11, x: 72, y: 60, mark: 'mare' }, { id: 12, x: 74, y: 94, mark: 'rochers' },
-        { id: 13, x: 30, y: 88, mark: 'pont' }, { id: 14, x: 26, y: 122, mark: 'ferme' }, { id: 15, x: 68, y: 130, mark: 'port' }, { id: 16, x: 42, y: 158, mark: 'cabane_bucheron' }
+        { id: 9, x: 52, y: 22, mark: 'col' }, { id: 10, x: 30, y: 52, mark: 'pierres' }, { id: 11, x: 72, y: 60, mark: 'pilotis' }, { id: 12, x: 74, y: 94, mark: 'salines' },
+        { id: 13, x: 30, y: 88, mark: 'cite_pont' }, { id: 14, x: 26, y: 122, mark: 'vignes' }, { id: 15, x: 68, y: 130, mark: 'peche' }, { id: 16, x: 42, y: 158, mark: 'refuge' }
       ],
       decor: [
         ['montagne', 14, 14, 13], ['montagne', 28, 20, 12], ['montagne', 34, 9, 10], ['montagne', 72, 14, 13], ['montagne', 88, 20, 13], ['montagne', 82, 8, 10], ['tour', 64, 30, 9], ['fort', 50, 10, 9],

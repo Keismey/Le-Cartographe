@@ -12,6 +12,9 @@ var put = function (dir, name, buf) { var p = dir + '/' + name; outFiles[p] = bu
 var images = fs.readdirSync(path.join(__dirname, 'assets', 'relief')).filter(function (f) { return /\.webp$/.test(f); }).map(function (f) {
   var m = /^(?:(ui)-)?(.+)\.webp$/.exec(f); return { g: m[1] || 'monde', n: m[2], buf: fs.readFileSync(path.join(__dirname, 'assets', 'relief', f)) };
 });
+/* images propres à un acte (assets/actes, découpées par assets/actes.py) : « stamps2-village.webp » → stamps2.village */
+var ACTES = path.join(__dirname, 'assets', 'actes');
+if (fs.existsSync(ACTES)) fs.readdirSync(ACTES).forEach(function (f) { var m = /^(stamps\d|portraits|scenes)-(.+)\.webp$/.exec(f); if (m) images.push({ g: m[1], n: m[2], buf: fs.readFileSync(path.join(ACTES, f)) }); });
 /* images de l'ancienne interface, gardées dans assets.js mais plus publiées */
 var tri = function (A) {
   ['parchment', 'title', 'table'].forEach(function (k) { delete A[k]; });
