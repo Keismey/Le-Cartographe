@@ -8,7 +8,7 @@
   var ui = {
       title: 'El Cartógrafo', titleA: 'El', titleB: 'Cartógrafo',
       tagline: 'Dibuja el mundo, un testimonio cada vez.',
-      version: 'v2.0.4',
+      version: 'v2.0.5',
       play: 'Jugar', continue_: 'Continuar', atlas: 'Gran Atlas', 
       scout: 'Explorador (quedan {n})',
       single: 'Fuente única',
@@ -24,7 +24,7 @@
       shareDaily: 'Compartir mi resultado', shareText: 'El Cartógrafo · Comarca del día, {d}\n{s} {p} %', copied: 'Copiado.',
       region: 'Comarca {n}', stars: '{n} estrella(s)', best: 'Mejor: {s} %', locked: 'Bloqueada', 
 
-      kingHint: 'El rey precisa', kingWord: 'El rey', 
+      kingMap: 'Mapa real', kingHint: 'El rey precisa', kingWord: 'El rey', 
       orlanNotes: 'Notas de Orlan', orlanNote: 'Nota de Orlan n.º {n}', noNotes: 'Aún no has encontrado ninguna nota.',
 
       move: 'Mover', draw: 'Trazar', undo: 'Deshacer', 

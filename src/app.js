@@ -294,8 +294,13 @@
   }
 
   /* ───────────── notes de mise à jour (la plus récente en premier) ───────────── */
-  var VERSION = '2.0.4';
+  var VERSION = '2.0.5';
   var PATCH_NOTES = [
+    {
+      v: '2.0.5', d: ['2 janvier 2027', '2 January 2027'],
+      fr: ['Le Royaume Oublié : la carte du roi a son propre bouton et sa propre image, séparés des indications du roi.'],
+      en: ['The Forgotten Kingdom: the king’s map has its own button and picture, apart from the king’s directions.']
+    },
     {
       v: '2.0.4', d: ['31 décembre 2026', '31 December 2026'],
       fr: ['Le corrigé en pointillé rouge de « Voir les écarts » ne reste plus dessiné sur la carte suivante.', 'Ombres redessinées : elles épousent le pied de chaque maison, arbre ou montagne. Les mares, ponts et clairières, déjà posés sur leur terrain, n’en ont plus.'],
@@ -523,8 +528,10 @@
   };
   function uiIcon(name) { var e = h('span', { class: 'tr', 'aria-hidden': 'true' }); e.innerHTML = '<svg viewBox="0 0 24 24">' + FB[name] + '</svg>'; return e; }
   function framed(src, cls) { return h('img', { class: 'portrait ' + (cls || ''), src: src, alt: '', draggable: 'false' }); }
+  /* le témoin « roi » est sa carte officielle, pas le roi lui-même (dont le bouton s'appelle « @roi ») */
+  function visage(w) { return w.id === 'roi' ? 'carte_roi' : w.id; }
   function portrait(w, cls) {
-    var s = Art.src('portraits.' + w.id);
+    var s = Art.src('portraits.' + visage(w));
     return s ? framed(s, cls) : h('span', { class: 'em', text: w.emoji });
   }
   function portraitKey(key, cls) { var s = Art.src('portraits.' + key); return s ? framed(s, cls) : null; }
@@ -877,7 +884,7 @@
 
   var CARTES = [], cartesCle = '';
   function listeCartes() {
-    var L = S.level, out = [{ qui: 'roi', roi: 1 }];
+    var L = S.level, out = [{ qui: '@roi', roi: 1 }];
     L.witnesses.forEach(function (w) { entries().forEach(function (e) { if (e.kind !== 'scout' && e.w.id === w.id) out.push({ qui: w.id, e: e }); }); });
     entries().forEach(function (e) { if (e.kind === 'scout') out.push({ qui: 'scout', e: e }); });
     if (tokensLeft().scout > 0) out.push({ qui: 'scout', envoi: 1 });
@@ -923,11 +930,11 @@
       cartesCle = cle; CARTES = listeCartes(); var box = $('#cartes'), sl = box.scrollLeft, tem = $('#tem'), file = h('div', { class: 'file' }), fl = tem.querySelector('.file'); fl = fl ? fl.scrollLeft : 0; clear(box); clear(tem);
       CARTES.forEach(function (c, i) { box.appendChild(h('article', { class: 'carte papier' + (c.e && S.suspects[c.e.key] ? ' doute' : '') + (c.e && c.e.st.night ? ' nuit' : ''), 'data-i': i }, carteDe(c))); });
       ajuste(); box.scrollLeft = sl; if (!tourne) caleCarte();
-      var gens = [{ id: 'roi', n: t('kingWord'), src: Art.src('portraits.roi') }].concat(L.witnesses.map(function (w) { return { id: w.id, n: loc(w.name), src: Art.src('portraits.' + w.id), em: w.emoji }; }));
+      var gens = [{ id: '@roi', n: t('kingWord'), src: Art.src('portraits.roi') }].concat(L.witnesses.map(function (w) { return { id: w.id, n: loc(w.name), c: w.id === 'roi' ? t('kingMap') : null, src: Art.src('portraits.' + visage(w)), em: w.emoji }; }));
       if (L.scouts.length && L.tokens.scout) gens.push({ id: 'scout', n: t('scoutCardTitle'), src: Art.src('ui.jeton_eclaireur') });
       var soup = soupcons(); gens.forEach(function (p) {
-        (p.id === 'roi' ? tem : file).appendChild(h('button', { 'data-w': p.id, title: p.n, onclick: function () { sfx('pick'); var k = -1; CARTES.forEach(function (c, i) { if (c.qui === p.id && (k < 0 || (S.cur >= k && S.cur < i && CARTES[S.cur].qui === p.id && k <= S.cur))) k = i; }); versCarte(k); } }, [
-          p.src ? h('img', { class: 'p', alt: '', src: p.src, draggable: 'false' }) : h('span', { class: 'p em', text: p.em || '' }), soup[p.id] ? h('img', { class: 'f', alt: t('suspected'), src: Art.src('ui.fanion') }) : null, h('span', { class: 'n', text: court(p.n) }), h('span', { class: 'pts' })]));
+        (p.id === '@roi' ? tem : file).appendChild(h('button', { 'data-w': p.id, title: p.n, onclick: function () { sfx('pick'); var k = -1; CARTES.forEach(function (c, i) { if (c.qui === p.id && (k < 0 || (S.cur >= k && S.cur < i && CARTES[S.cur].qui === p.id && k <= S.cur))) k = i; }); versCarte(k); } }, [
+          p.src ? h('img', { class: 'p', alt: '', src: p.src, draggable: 'false' }) : h('span', { class: 'p em', text: p.em || '' }), soup[p.id] ? h('img', { class: 'f', alt: t('suspected'), src: Art.src('ui.fanion') }) : null, h('span', { class: 'n', text: p.c || court(p.n) }), h('span', { class: 'pts' })]));
       });
       tem.appendChild(file); file.scrollLeft = fl;
     }
@@ -1036,7 +1043,7 @@
     { target: '#c-suiv', done: function () { return S.cur === tutCarte('cross') || trace('riviere'); } },
     { target: '.carte[data-i="2"] .jet[data-id="riviere"]', done: function () { return S.mode === 'draw' || trace('riviere'); } },
     { target: '#stage', done: function () { return trace('riviere'); } },
-    { target: '#tem button[data-w="roi"]', done: function () { return CARTES[S.cur] && CARTES[S.cur].roi; } },
+    { target: '#tem button[data-w="@roi"]', done: function () { return CARTES[S.cur] && CARTES[S.cur].roi; } },
     { target: '#btn-submit', done: function () { return false; } }
   ];
   var TUT_N = TUT_STEPS.length, tutTimer = null;
