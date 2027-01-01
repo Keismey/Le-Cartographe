@@ -65,60 +65,89 @@ def frame(img, S, M, W, H):
             d.rectangle([P(-2.1, i * 5 + 5), P(-.9, i * 5)], fill=INK); d.rectangle([P(W + .9, i * 5 + 5), P(W + 2.1, i * 5)], fill=INK)
     return np.asarray(im).astype(np.float32)
 
-def kingdom():
-    S = 9; M = 7; W, Hh = 100, 220; w = int((W + 2 * M) * S); h = int((Hh + 2 * M) * S)
-    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); X = xx / S - M; Y = Hh + M - yy / S
-    R = json.loads(subprocess.check_output(['node', '-e', 'console.log(JSON.stringify(require(process.argv[1]).contrees))', ICI + '/../../src/royaume.js']))
-    img = paper(h, w, 5)
-    inside = ((X > -.9) & (X < W + .9) & (Y > -.9) & (Y < Hh + .9))
-    big = fbm(h, w, 130, 61); mid = fbm(h, w, 40, 71); gran = noise(h, w, 1.4, 81)
-    # terre : bande sinueuse, mer à l'est puis au sud-ouest
-    east = 90 + 7 * np.sin(Y / 17) + big * 3 + mid * 2.2 - 34 * np.exp(-((Y - 146) / 17) ** 2)
-    west = 4 + 6 * np.sin(Y / 23 + 1) + big * 2.4 + mid * 1.6 + 9 * np.exp(-((Y - 52) / 13) ** 2)
-    f = np.minimum(east - X, X - west); f = np.minimum(f, Y - 4 - mid * 1.2)
-    for ix, iy, ir in ((86, 146, 9), (73, 138, 5), (92, 131, 4.5), (78, 157, 5.5), (95, 158, 4)):
-        f = np.maximum(f, ir - np.hypot(X - ix, (Y - iy) * 1.15) + mid * 1.1)
-    land = f > 0
-    out = nd.distance_transform_edt(~land) / S; inn = nd.distance_transform_edt(land) / S
-    sea = ~land & inside
-    img = wash(img, sea * (.62 + .3 * np.exp(-out / 1.5) + .06 * big + .03 * gran), (104, 184, 182))
-    for k in range(1, 6):
-        img = ink(img, sea * line((out - k * .85 - .03 * k * k) * S, 1.5) * (.55 - .09 * k), (24, 82, 104))
-    # contrées : cellules à bord bruité ; couleur la plus forte le long des frontières (coloris à l'ancienne)
+S = 9; M = 7
+def feuilles():
+    return json.loads(subprocess.check_output(['node', '-e', 'console.log(JSON.stringify(require(process.argv[1]).feuilles))', ICI + '/../../src/royaume.js']))
+
+def grille(f):
+    W, H = f['W'], f['H']; w, h = int((W + 2 * M) * S), int((H + 2 * M) * S)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); X = xx / S - M; Y = H + M - yy / S
+    return W, H, w, h, X, Y, (X > -.9) & (X < W + .9) & (Y > -.9) & (Y < H + .9)
+
+def eau(img, sea, out, inside, teinte, trait, big, gran):
+    img = wash(img, sea * (.62 + .3 * np.exp(-out / 1.5) + .06 * big + .03 * gran), teinte)
+    for k in range(1, 6): img = ink(img, sea * line((out - k * .85 - .03 * k * k) * S, 1.5) * (.55 - .09 * k), trait)
+    return img
+
+def cellules(img, R, PAL, land, inside, inn, X, Y, big, mid, gran, force=.62, bord=(120, 40, 48)):
+    """contrées : cellules à bord bruité ; couleur la plus forte le long des frontières (coloris à l'ancienne)"""
     D = np.stack([np.hypot(X + mid * 1.6 - r['x'], (Y + big * 1.5 - r['y'])) for r in R]); cell = D.argmin(0)
-    PAL = [(240, 196, 92), (150, 200, 130), (238, 150, 146), (170, 160, 214), (130, 196, 186), (244, 176, 112), (150, 190, 226), (226, 160, 190), (206, 204, 130), (240, 176, 140)]
-    img = wash(img, land * inside * (.10 + .03 * big), (236, 220, 170))
     for i, r in enumerate(R):
         m = (cell == i) & land & inside
         d = nd.distance_transform_edt(m) / S
-        img = wash(img, m * (.34 + .62 * np.exp(-d / 2.0) + .05 * mid + .03 * gran), PAL[i % len(PAL)])
-        edge = m & (d < .28) & (inn > .6)
-        img = ink(img, edge * ((np.sin(X * 3.1) * np.sin(Y * 3.1)) > -.35) * .75, (120, 40, 48))
-    img = ink(img, inside * line(np.where(land, inn, -out) * S, 3.0) * .95, INK)
-    # hachures côté ombre du rivage
-    img = ink(img, land * inside * (inn < 1.0) * (np.sin((X + Y) * 9) > .55) * .3, INK)
-    # rivières
-    im = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(im); P = lambda x, y: ((x + M) * S, (Hh + M - y) * S)
+        img = wash(img, m * (.34 + force * np.exp(-d / 2.0) + .05 * mid + .03 * gran), PAL[i % len(PAL)])
+        img = ink(img, (m & (d < .28) & (inn > .6)) * ((np.sin(X * 3.1) * np.sin(Y * 3.1)) > -.35) * .75, bord)
+    return img
+
+def plume(img, H):
+    """de quoi tracer des courbes : renvoie (curve, fin)"""
+    from scipy.interpolate import CubicSpline
+    im = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(im); P = lambda x, y: ((x + M) * S, (H + M - y) * S)
     def curve(p, wd, col, dash=None):
-        q = np.array(p, float); t = np.linspace(0, len(q) - 1, 160)
-        from scipy.interpolate import CubicSpline
-        c = CubicSpline(range(len(q)), q)(t); pts = [P(*a) for a in c]
-        if dash:
-            L = 0; on = True
-            for a, b in zip(pts, pts[1:]):
-                s = np.hypot(b[0] - a[0], b[1] - a[1]);
-                if (L % dash) < dash * .55: d.line([a, b], fill=col, width=wd)
-                L += s
-        else:
-            for a, b in zip(pts, pts[1:]): d.line([a, b], fill=col, width=wd); d.ellipse([b[0] - wd / 2, b[1] - wd / 2, b[0] + wd / 2, b[1] + wd / 2], fill=col)
-    for rv in ([[12, 34], [28, 27], [42, 16], [50, 2]], [[52, 66], [58, 50], [58, 38], [74, 24], [92, 20]]):
-        curve(rv, 13, INK); curve(rv, 9, (120, 190, 200))
+        q = np.array(p, float); t = np.linspace(0, len(q) - 1, 160); pts = [P(*a) for a in CubicSpline(range(len(q)), q)(t)]; L = 0
+        for a, b in zip(pts, pts[1:]):
+            if not dash or (L % dash) < dash * .55: d.line([a, b], fill=col, width=wd)
+            if not dash: d.ellipse([b[0] - wd / 2, b[1] - wd / 2, b[0] + wd / 2, b[1] + wd / 2], fill=col)
+            L += np.hypot(b[0] - a[0], b[1] - a[1])
+    return curve, lambda: np.asarray(im).astype(np.float32)
+
+def chemin(curve, R):
     for a, b in zip(R, R[1:]):
         mx, my = (a['x'] + b['x']) / 2 + (b['y'] - a['y']) * .16, (a['y'] + b['y']) / 2 - (b['x'] - a['x']) * .16
         curve([[a['x'], a['y'] - 3], [mx, my], [b['x'], b['y'] - 3]], 6, (200, 50, 32), 27)
-    img = np.asarray(im).astype(np.float32)
-    img = frame(img, S, M, W, Hh)
-    save(img, 'royaume.webp', deckle(h, w, 78), 86)
+
+def royaume(f):
+    """acte 1 : une bande de terre verte entre deux mers"""
+    W, H, w, h, X, Y, inside = grille(f); R = f['contrees']; img = paper(h, w, 5)
+    big = fbm(h, w, 130, 61); mid = fbm(h, w, 40, 71); gran = noise(h, w, 1.4, 81)
+    east = 90 + 7 * np.sin(Y / 17) + big * 3 + mid * 2.2 - 34 * np.exp(-((Y - 142) / 17) ** 2)
+    west = 4 + 6 * np.sin(Y / 23 + 1) + big * 2.4 + mid * 1.6 + 9 * np.exp(-((Y - 52) / 13) ** 2)
+    g = np.minimum(east - X, X - west); g = np.minimum(g, Y - 4 - mid * 1.2)
+    for ix, iy, ir in ((86, 142, 9), (73, 134, 5), (92, 127, 4.5), (78, 153, 5.5), (95, 154, 4)):
+        g = np.maximum(g, ir - np.hypot(X - ix, (Y - iy) * 1.15) + mid * 1.1)
+    land = g > 0; out = nd.distance_transform_edt(~land) / S; inn = nd.distance_transform_edt(land) / S
+    img = eau(img, ~land & inside, out, inside, (104, 184, 182), (24, 82, 104), big, gran)
+    img = wash(img, land * inside * (.10 + .03 * big), (236, 220, 170))
+    PAL = [(240, 196, 92), (150, 200, 130), (238, 150, 146), (170, 160, 214), (130, 196, 186), (244, 176, 112), (150, 190, 226), (226, 160, 190)]
+    img = cellules(img, R, PAL, land, inside, inn, X, Y, big, mid, gran)
+    img = ink(img, inside * line(np.where(land, inn, -out) * S, 3.0) * .95, INK)
+    img = ink(img, land * inside * (inn < 1.0) * (np.sin((X + Y) * 9) > .55) * .3, INK)   # hachures côté ombre du rivage
+    curve, fin = plume(img, H)
+    for rv in ([[12, 34], [28, 27], [42, 16], [50, 2]], [[52, 66], [58, 50], [58, 38], [74, 24], [92, 20]]):
+        curve(rv, 13, INK); curve(rv, 9, (120, 190, 200))
+    chemin(curve, R); save(frame(fin(), S, M, W, H), 'royaume.webp', deckle(h, w, 78), 86)
+
+def karsa(f):
+    """acte 2 : des terres sans rivage, steppe puis désert, autour d'une mer intérieure"""
+    W, H, w, h, X, Y, inside = grille(f); R = f['contrees']; img = paper(h, w, 15) * np.array([1, .985, .95], np.float32)
+    big = fbm(h, w, 130, 161); mid = fbm(h, w, 40, 171); gran = noise(h, w, 1.4, 181)
+    lac = 17 - np.hypot((X - 76) * .8, (Y - 133) * 1.25) + big * 2 + mid * 1.6
+    lac = np.maximum(lac, 5 - np.hypot(X - 20, (Y - 37) * 1.6) + mid); land = lac < 0
+    out = nd.distance_transform_edt(~land) / S; inn = nd.distance_transform_edt(land) / S
+    img = eau(img, ~land & inside, nd.distance_transform_edt(~land) / S, inside, (112, 186, 190), (30, 84, 100), big, gran)
+    img = wash(img, land * inside * (.26 + .05 * big), (232, 190, 120))
+    PAL = [(206, 150, 120), (232, 196, 96), (150, 176, 120), (246, 226, 196), (222, 128, 84), (186, 120, 140), (226, 168, 84), (170, 150, 120)]
+    img = cellules(img, R, PAL, land, inside, inn, X, Y, big, mid, gran, .5, (110, 44, 30))
+    # dunes : arcs de points au nord de la steppe, et salines blanches
+    sable = np.clip((Y - 66) / 16, 0, 1) * np.clip((150 - Y) / 12, 0, 1) * land * inside * (inn > 1.5)
+    onde = np.sin(Y * 1.15 + 1.5 * np.sin(X * .22 + big) + mid * .9); points = np.sin(X * 6.3 + Y * 2) > .1
+    img = ink(img, sable * (onde > .955) * points * .5, (140, 74, 40))
+    sel = np.clip(1.5 - np.hypot((X - 76) / 15, (Y - 92) / 9) + mid * .12, 0, 1) * land; img = img * (1 - .75 * sel[..., None]) + np.array([252, 248, 240]) * .75 * sel[..., None]
+    craq = np.abs(noise(h, w, 22, 197)); img = ink(img, sel * (craq < .05) * .45, (150, 120, 100))
+    img = ink(img, inside * line(np.where(land, inn, -out) * S, 3.0) * .95, INK)
+    curve, fin = plume(img, H)
+    for rv in ([[55, 120], [47, 109], [34, 90], [16, 84], [-.6, 78]],): curve(rv, 15, INK); curve(rv, 11, (120, 190, 200))
+    chemin(curve, R); save(frame(fin(), S, M, W, H), 'karsa.webp', deckle(h, w, 88), 86)
 
 def cloud():
     w, h = 520, 270; yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); f = np.full((h, w), -1e3, np.float32)
@@ -133,16 +162,16 @@ def cloud():
     img = ink(img, line(f - 4, 4.2), INK)
     save(img, 'nuage.webp', np.clip(f, 0, 1))
 
-def sea():
-    n = 512; im = Image.new('RGB', (n, n), (33, 128, 120));
-    im = im.resize((n * 2, n * 2)); d = ImageDraw.Draw(im); r = np.random.RandomState(2)
+def sea(nom='mer', fond=(33, 128, 120), sombre=(20, 100, 96), clair=(66, 156, 144), graine=2, haut=7):
+    n = 512; im = Image.new('RGB', (n * 2, n * 2), fond); d = ImageDraw.Draw(im); r = np.random.RandomState(graine)
     for j in range(16):
         for i in range(5):
             x0 = (i + (j % 2) * .5) * n * 2 / 5 + r.randint(-14, 14); y0 = j * 64 + 32 + r.randint(-6, 6); L = r.randint(70, 130)
-            pts = [(x0 + t, y0 + 7 * np.sin(t / 11)) for t in range(0, L, 2)]
+            pts = [(x0 + t, y0 + (7 * np.sin(t / 11) if haut == 7 else -haut * np.sin(t / L * np.pi))) for t in range(0, L, 2)]
             for ox in (0, -n * 2):
-                d.line([(p[0] + ox, p[1]) for p in pts], fill=(20, 100, 96) if (i + j) % 3 else (66, 156, 144), width=4, joint='curve')
-    im.resize((n, n), Image.LANCZOS).save(OUT + 'mer.webp', quality=90)
+                d.line([(p[0] + ox, p[1]) for p in pts], fill=sombre if (i + j) % 3 else clair, width=4, joint='curve')
+    im.resize((n, n), Image.LANCZOS).save(OUT + nom + '.webp', quality=90)
 
 if __name__ == '__main__':
-    kingdom(); cloud(); sea()
+    A, B = feuilles(); royaume(A); karsa(B); cloud(); sea()
+    sea('sable', (138, 78, 48), (114, 60, 36), (166, 102, 66), 4, 13)   # les dunes qui entourent la carte de l'acte 2

@@ -58,7 +58,7 @@
   function mergeRemote(r) {
     var ch = false, id;
     if (r.core && (r.core.t || 0) > (save.t || 0)) {
-      ['settings', 'notes', 'tutDone', 'started', 'ending', 'endingT'].forEach(function (k) { if (r.core[k] !== undefined) save[k] = r.core[k]; });
+      ['settings', 'notes', 'tutDone', 'started', 'histoires'].forEach(function (k) { if (r.core[k] !== undefined) save[k] = r.core[k]; });
       ch = true;
     }
     if (r.free) { save.free = save.free || { maps: [], seq: 0 }; save.free.seq = Math.max(save.free.seq || 0, r.free.seq || 0); save.free.del = (save.free.del || []).concat((r.free.del || []).filter(function (x) { return (save.free.del || []).indexOf(x) < 0; })); }
@@ -157,7 +157,7 @@
     if (mus.once && mus.once.excl) return null;                       /* morceau de fin : seul sur scène */
     var s = S.screen;
     if (s === 'title') return mpick(['titre']);
-    if (s === 'atlas' || s === 'briefing' || s === 'jours') return mpick(['atlas', 'titre']);
+    if (s === 'atlas' || s === 'briefing' || s === 'jours' || s === 'histoire') return mpick(['atlas', 'titre']);
     if (s === 'free') return mpick(['libre', 'atlas', 'titre']);
     if (s === 'game' && S.level) return S.free ? mpick(['libre']) : (S.level.tuto ? mpick(['atlas', 'titre']) : mpick(['c' + (S.level.gen ? 1 + S.level.gen.seed % 8 : S.level.id)]));
     return null;
@@ -294,8 +294,13 @@
   }
 
   /* ───────────── notes de mise à jour (la plus récente en premier) ───────────── */
-  var VERSION = '2.0.6';
+  var VERSION = '2.1';
   var PATCH_NOTES = [
+    {
+      v: '2.1', d: ['2 janvier 2027', '2 January 2027'],
+      fr: ['Chaque acte a maintenant sa propre carte dans l’atlas : le royaume d’un côté, les terres de Karsa de l’autre. On passe de l’une à l’autre avec les flèches du haut ou en glissant.', 'Acte II : la Khatoun de Karsa remplace le roi.', 'Une page d’histoire ouvre chaque acte ; le bouton « Histoire » de l’atlas permet de la relire.', 'Le choix « Publier la carte ou garder le secret » disparaît : l’aventure continue.'],
+      en: ['Each act now has its own map in the atlas: the kingdom on one side, the lands of Karsa on the other. Switch with the arrows at the top or by swiping.', 'Act II: the Khatun of Karsa replaces the king.', 'A story page opens each act; the “Story” button in the atlas lets you read it again.', 'The “Publish the map or keep the secret” choice is gone: the adventure goes on.']
+    },
     {
       v: '2.0.6', d: ['2 janvier 2027', '2 January 2027'],
       fr: ['Éclaireur : le bouton pour l’envoyer, avec le nombre de jetons restants, est maintenant sous chaque fait qu’il rapporte.'],
@@ -370,7 +375,7 @@
   }
 
   /* ───────────── navigation ───────────── */
-  var ECRANS = ['title', 'atlas', 'briefing', 'free', 'jours', 'game'];
+  var ECRANS = ['title', 'atlas', 'briefing', 'free', 'jours', 'histoire', 'game'];
   function montreEcran(name) { if (name !== 'game') oteMarques(); S.screen = name; ECRANS.forEach(function (n) { $('#' + n).classList.toggle('on', n === name); }); }
   function go(name, ms) {
     if (name !== 'game') { VIT = null; clearInterval(tutTimer); tutTimer = null; }
@@ -385,7 +390,7 @@
   /* ───────────── la carte : quelle vue pour quel écran ───────────── */
   var W3 = null, VIT = null;                 /* VIT : carte montrée hors du relevé (titre, lettre, carte finie, verdict) */
   var GRAND = window.matchMedia('(min-width:860px),(orientation:landscape) and (max-height:560px)');
-  var zoom = { z: 1, x: 50, y: 50 }, atl = { y: 47, id: null };
+  var zoom = { z: 1, x: 50, y: 50 }, atl = { y: 47, id: null, act: 1 };
   function rect(el) { return el.getBoundingClientRect(); }
   function vueDe() {
     var r, m, w = window.innerWidth, ht = window.innerHeight;
@@ -403,12 +408,19 @@
     if (plat) { var f = Math.max(140, bas - top - 6); return { px: Math.min(cx * 2, f) / 1.15, pitch: 90, az: 0, cx: cx, cy: top + f / 2, x: 50, y: 50, k: 0 }; }
     return big ? { px: Math.min((g.width - col - 20) * .8, g.height * .9), pitch: 40, az: -.3, cx: cx, cy: g.height * .56, x: 50, y: 50, k: 1 } : { px: Math.min(g.width * .76, (bas - top) * 1.25), pitch: 42, az: -.3, cx: cx, cy: top + (bas - top) * .56, x: 50, y: 50, k: 1 };
   }
+  /* chaque acte a son décor autour de la carte : la mer du royaume, les dunes de Karsa */
+  function ambiance() {
+    var s = S.screen, b = S.brief && (S.brief.L || LEVELS[S.brief.idx]), L = s === 'game' ? S.level : (s === 'briefing' ? b : (s === 'title' && VIT ? VIT.level : null));
+    var a = s === 'atlas' ? atl.act : (s === 'histoire' ? S.histoire.act : (L && L.act || 1)); if (!HISTOIRES[a]) a = 1;
+    if (W3) W3.decor(a); document.documentElement.setAttribute('data-acte', a);
+    var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', FONDS[a]);
+  }
   function vaVue(ms) {
-    if (!W3) return Promise.resolve();
+    ambiance(); if (!W3) return Promise.resolve();
     var v = vueDe(); if (!v) return Promise.resolve();
     W3.derive = S.screen === 'title' ? .09 : (S.screen === 'briefing' ? .05 : (S.screen === 'game' && S.phase === 'result' && S.resultView === 'final' ? .06 : 0));
     W3.ciel(S.screen === 'title');
-    synchro(); return W3.va(S.screen === 'atlas' ? W3.roy : W3.val, v, ms);
+    synchro(); return W3.va(S.screen === 'atlas' ? W3.roys[atl.act] : W3.val, v, ms);
   }
   /* phrase trop longue pour sa carte : un cran plus petit, puis deux, puis lignes serrées ; au-delà, elle défile */
   function ajuste() {
@@ -505,7 +517,7 @@
   }
   /* « Continuer » : droit au relevé en cours le plus récent ou à la prochaine contrée ; sinon l'atlas */
   function jouer(has) {
-    if (!has) { if (!save.tutDone && window.Levels.tuto) startTuto(); else openBriefing(0); return; }
+    if (!has) { var part = function () { if (!save.tutDone && window.Levels.tuto) startTuto(); else openBriefing(0); }; if (histoireLue(1)) part(); else openHistoire(1, part); return; }
     var best = -1, i;
     LEVELS.forEach(function (L, k) { var ip = save.inprogress[L.id]; if (ip && unlocked(k) && (best < 0 || (ip.t || 0) > (save.inprogress[LEVELS[best].id].t || 0))) best = k; });
     for (i = 0; best < 0 && i < LEVELS.length; i++) if (unlocked(i) && !(save.progress[LEVELS[i].id] && save.progress[LEVELS[i].id].stars >= 1)) best = i;
@@ -543,85 +555,109 @@
   function vIcon(verdict, cls) { return ico(verdict === 'ok' ? 'verdict_ok' : (verdict === 'near' ? 'verdict_presque' : 'verdict_rate'), cls); }
   function starsText(n) { var s = h('span', { class: 'starsrow', 'aria-label': t('stars', { n: n }) }); starImgs(n).forEach(function (x) { s.appendChild(x); }); return s; }
   var ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
-  var ACTS = [null, { fr: 'Le Royaume', en: 'The Kingdom' }, { fr: 'Les Lieues du Nord', en: 'The Northern Leagues' }, { fr: 'Les Brouillons d’Orlan', en: 'Orlan’s Drafts' }, { fr: 'La Boussole folle', en: 'The Wayward Compass' }];
-  /* place de chaque contrée sur la carte du royaume ; une contrée absente de royaume.js se range plus au nord, sous les nuages */
-  function lieuAtlas(i) { var L = LEVELS[i], r = window.Royaume.contrees.filter(function (c) { return c.id === L.id; })[0]; return r || { id: L.id, x: i % 2 ? 66 : 30, y: Math.min(214, 200 + (i - 10) * 4), mark: 'tour' }; }
-  var atlCle = '';
+  var HISTOIRES = window.Histoires, FONDS = { 1: '#21807a', 2: '#8a4e30' };
+  function acteDe(L) { return L && L.act || 1; }
+  function nomActe(a) { return HISTOIRES[a] ? loc(HISTOIRES[a].titre) : ''; }
+  /* celui ou celle qui commande la carte : le roi dans l'acte 1, la Khatoun de Karsa dans l'acte 2. Un texte d'interface
+     peut avoir sa version par acte : « kingWord2 » remplace « kingWord » dans l'acte 2. */
+  function tc(k, L, v) { var q = k + acteDe(L); return t(I.dict.fr[q] != null ? q : k, v); }
+  function chef(L, mine) { var c = (HISTOIRES[acteDe(L)] || HISTOIRES[1]).chef; return Art.src('portraits.' + (c[mine] || c.calme)); }
+  /* place de chaque contrée sur la feuille de son acte */
+  function contreesActe(a) { return window.Royaume.feuille(a).contrees.map(function (c) { var i = -1; LEVELS.forEach(function (L, k) { if (L.id === c.id) i = k; }); return Object.assign({ i: i, ok: i >= 0 && unlocked(i) }, c); }); }
+  function lieuAtlas(id) { return window.Royaume.feuille(atl.act).contrees.filter(function (c) { return c.id === id; })[0] || { x: 50, y: 50 }; }
+  var atlCles = {};
   function peupleAtlas() {
-    var cle = LEVELS.map(function (L, i) { return unlocked(i) ? 1 : 0; }).join(''); if (cle === atlCle || !W3) return; atlCle = cle;
-    W3.roy.pops.slice().forEach(function (P) { W3.ote(W3.roy, P); });
-    var C = LEVELS.map(function (L, i) { return Object.assign({ ok: unlocked(i) }, lieuAtlas(i)); });
+    var a = atl.act, F = window.Royaume.feuille(a), C = contreesActe(a), cle = C.map(function (c) { return c.ok ? 1 : 0; }).join(''); if (!W3 || cle === atlCles[a]) return; atlCles[a] = cle;
+    var f = W3.roys[a]; f.pops.slice().forEach(function (P) { W3.ote(f, P); });
     function voisine(x, y) { var b = null, d = 1e9; C.forEach(function (c) { var q = Math.hypot(c.x - x, c.y - y); if (q < d) { d = q; b = c; } }); return b; }
-    C.forEach(function (c) { if (c.ok) W3.pose(W3.roy, Art.src('stamps.' + c.mark), c.x, c.y, 17, { sol: SOL[c.mark] }); });
-    window.Royaume.decor.forEach(function (a) { if (voisine(a[1], a[2]).ok) W3.pose(W3.roy, Art.src('stamps.' + a[0]), a[1], a[2], a[3], { sol: SOL[a[0]] }); });
+    C.forEach(function (c) { if (c.ok) W3.pose(f, Art.src('stamps.' + c.mark), c.x, c.y, 17, { sol: SOL[c.mark] }); });
+    F.decor.forEach(function (d) { if (voisine(d[1], d[2]).ok) W3.pose(f, Art.src('stamps.' + d[0]), d[1], d[2], d[3], { sol: SOL[d[0]] }); });
     var n = 0;
-    for (var y = 6; y < 224; y += 13) for (var x = (n % 2 ? 6 : 20); x < 104; x += 27) {
+    for (var y = 6; y < F.H + 4; y += 13) for (var x = (n % 2 ? 6 : 20); x < 104; x += 27) {
       var v = voisine(x, y - 3); n++; if (v.ok) continue;
-      W3.pose(W3.roy, Art.src('monde.nuage'), x + (n * 7 % 5), y, 36 + (n * 13 % 10), { large: true, base: 1.5 + (n % 3) * 1.4, nuage: 1, x0: x + (n * 7 % 5), i: n });
+      W3.pose(f, Art.src('monde.nuage'), x + (n * 7 % 5), y, 36 + (n * 13 % 10), { large: true, base: 1.5 + (n % 3) * 1.4, nuage: 1, x0: x + (n * 7 % 5), i: n });
     }
   }
   function etoiles(n) { return h('span', { class: 'et', role: 'img', 'aria-label': t('stars', { n: n }) }, starImgs(n)); }
-  function borneAtlas(y) { return clamp(y, 44, Math.max(80, lieuAtlas(LEVELS.length - 1).y - 22)); }
+  function borneAtlas(y) { var F = window.Royaume.feuille(atl.act); return clamp(y, 44, F.contrees[F.contrees.length - 1].y - 20); }
   function prochaine() { for (var i = 0; i < LEVELS.length; i++) { var p = save.progress[LEVELS[i].id]; if (unlocked(i) && !(p && p.stars >= 1)) return i; } return 0; }
   function renderAtlas() {
     var el = $('#atlas'), neuf = !$('#a-stage');
     if (neuf || el.getAttribute('data-l') !== I.lang) {
       clear(el); el.setAttribute('data-l', I.lang);
-      el.appendChild(barre(t('atlas'), function () { buildTitle(); go('title'); }));
-      var st = h('div', { id: 'a-stage' }, [h('div', { id: 'a-lab' })]); el.appendChild(st);
+      el.appendChild(barre(h('div', { id: 'a-acte' }), function () { buildTitle(); go('title'); }));
+      var st = h('div', { id: 'a-stage' }, [h('div', { id: 'a-lab' }), h('button', { class: 'btn', id: 'a-hist', text: t('story'), onclick: function () { audio(); sfx('rustle'); openHistoire(atl.act, function () { go('atlas'); }, true); } })]); el.appendChild(st);
       el.appendChild(h('section', { id: 'a-fiche', class: 'papier', 'aria-live': 'polite' }));
       el.appendChild(h('nav', { id: 'a-nav' })); gestesAtlas(st);
     }
-    peupleAtlas();
-    var idx = -1; LEVELS.forEach(function (L, i) { if (L.id === atl.id) idx = i; }); if (idx < 0) idx = prochaine();
+    if (atl.id == null) atl.id = LEVELS[prochaine()].id;
+    atl.act = atl.id > 8 ? 2 : 1; window.Royaume.feuilles.forEach(function (F) { F.contrees.forEach(function (c) { if (c.id === atl.id) atl.act = F.act; }); });
+    peupleAtlas(); ambiance();
+    var tete = $('#a-acte'), C = contreesActe(atl.act); clear(tete);
+    [-1, 0, 1].forEach(function (d) {
+      if (!d) { tete.appendChild(h('h2', {}, [h('small', { text: t('actN', { n: ROMAN[atl.act] }) }), h('span', { text: nomActe(atl.act) })])); return; }
+      var la = window.Royaume.feuilles.some(function (F) { return F.act === atl.act + d; });
+      tete.appendChild(h('button', { class: 'ic', id: d < 0 ? 'a-prec' : 'a-suiv', disabled: la ? null : true, 'aria-label': la ? t('actN', { n: ROMAN[atl.act + d] }) + ', ' + nomActe(atl.act + d) : null, onclick: function () { tourneActe(d); } }, [uiIcon(d < 0 ? 'precedent' : 'suivant')]));
+    });
+    $('#a-hist').style.visibility = C[0].ok ? '' : 'hidden';
     var lab = $('#a-lab'); clear(lab);
-    LEVELS.forEach(function (L, i) {
-      var ok = unlocked(i), p = save.progress[L.id];
-      lab.appendChild(h('button', { id: 'region-' + L.id, 'data-i': i, 'aria-label': t('region', { n: L.id }) + ', ' + (ok ? loc(L.title) : t('locked')) }, ok ? [h('span', { text: loc(L.title) }), p ? etoiles(p.stars) : null] : [h('b', { class: 'num', text: String(L.id) })]));
+    C.forEach(function (c) {
+      var L = LEVELS[c.i], ok = c.ok, p = L && save.progress[L.id];
+      if (!L) { lab.appendChild(h('button', { id: 'region-' + c.id, 'data-id': c.id, 'aria-label': t('region', { n: c.id }) + ', ' + t('soonLand') }, [h('b', { class: 'num', text: String(c.id) })])); return; }
+      lab.appendChild(h('button', { id: 'region-' + L.id, 'data-id': L.id, 'aria-label': t('region', { n: L.id }) + ', ' + (ok ? loc(L.title) : t('locked')) }, ok ? [h('span', { text: loc(L.title) }), p ? etoiles(p.stars) : null] : [h('b', { class: 'num', text: String(L.id) })]));
     });
     var nav = $('#a-nav'), dj = exploreUnlocked(), seed = Gen.dailySeed(), dd = save.explore.daily[seed]; clear(nav);
     nav.appendChild(h('button', { class: 'btn', id: 'region-daily', disabled: dj ? null : true, onclick: function () { audio(); sfx('pick'); if (dd) go('jours'); else openDaily(); } }, [h('span', { text: t('dailyTitle') }), dj && dd ? etoiles(dd.stars) : null]));
     nav.appendChild(h('button', { class: 'btn', id: 'region-free', disabled: freeUnlocked() ? null : true, text: t('freeMode'), onclick: function () { audio(); sfx('pick'); go('free'); } }));
     nav.appendChild(h('button', { class: 'btn', id: 'btn-orlan', text: t('orlanNotes'), onclick: openOrlan }));
-    choisit(idx, true);
+    choisit(atl.id, true);
   }
-  function choisit(i, muet) {
-    var L = LEVELS[i], p = save.progress[L.id], ok = unlocked(i), ip = !!save.inprogress[L.id], f = $('#a-fiche'); atl.id = L.id; clear(f);
-    [].forEach.call($('#a-lab').children, function (b, j) { b.classList.toggle('ici', j === i); });
-    var a = L.act || 1, got = 0, tot = 0; LEVELS.forEach(function (x) { if ((x.act || 1) === a) { tot += 3; var q = save.progress[x.id]; if (q) got += q.stars || 0; } });
-    var acte = t('actN', { n: ROMAN[a] || a }) + ' · ' + loc(ACTS[a] || { fr: '', en: '' });
-    if (!ok) { f.appendChild(h('img', { src: Art.src('monde.nuage'), alt: '', class: 'n' })); f.appendChild(h('div', {}, [h('small', { text: acte }), h('h3', { text: t('unknownLand') }), h('p', { text: t('unknownText', { n: LEVELS[i - 1].id }) })])); }
+  /* passer d'une feuille à l'autre : sur la prochaine contrée à relever de cet acte, sinon la première */
+  function tourneActe(d) {
+    var F = window.Royaume.feuilles.filter(function (f) { return f.act === atl.act + d; })[0]; if (!F) return;
+    var q = LEVELS[prochaine()].id; atl.id = F.contrees.some(function (c) { return c.id === q; }) ? q : F.contrees[0].id;
+    audio(); sfx('rustle'); renderAtlas(); vaVue(0);
+  }
+  function choisit(id, muet) {
+    var i = -1, f = $('#a-fiche'); LEVELS.forEach(function (x, k) { if (x.id === id) i = k; }); atl.id = id; clear(f);
+    var L = LEVELS[i], p = L && save.progress[L.id], ok = L && unlocked(i), ip = L && !!save.inprogress[L.id];
+    [].forEach.call($('#a-lab').children, function (b) { b.classList.toggle('ici', +b.getAttribute('data-id') === id); });
+    var a = atl.act, got = 0, tot = 0; LEVELS.forEach(function (x) { if ((x.act || 1) === a) { tot += 3; var q = save.progress[x.id]; if (q) got += q.stars || 0; } });
+    if (!ok) f.appendChild(h('img', { src: Art.src('monde.nuage'), alt: '', class: 'n' })), f.appendChild(h('div', {}, [h('small', { text: t('region', { n: id }) }), h('h3', { text: t(L ? 'unknownLand' : 'soonLand') }), h('p', { text: L ? t('unknownText', { n: LEVELS[i - 1].id }) : t('soonText') })]));
     else {
       var img = (p && p.map && thumbFor(L, p)) || Art.src('scenes.' + L.scene);
       f.appendChild(h('img', { src: img, alt: '' }));
-      f.appendChild(h('div', {}, [h('small', { text: acte }), h('h3', { text: loc(L.title) }), h('p', {}, [p ? etoiles(p.stars) : null, (p ? ' ' + t('best', { s: Math.round(p.score) }) : (ip ? t('underway') : t('toPlay')))]), p ? h('small', { text: t('starsOf', { a: got, b: tot }) }) : null]));
+      f.appendChild(h('div', {}, [h('small', { text: t('region', { n: id }) }), h('h3', { text: loc(L.title) }), h('p', {}, [p ? etoiles(p.stars) : null, (p ? ' ' + t('best', { s: Math.round(p.score) }) : (ip ? t('underway') : t('toPlay')))]), p ? h('small', { text: t('starsOf', { a: got, b: tot }) }) : null]));
       var fini = p && p.stars >= 1;
       f.appendChild(h('div', { class: 'act' }, [
         fini ? h('button', { class: 'btn', id: 'btn-voir', text: t('viewMine'), onclick: function () { audio(); sfx('pick'); openFinished(i); } }) : null,
         h('button', { class: 'btn primary', id: 'a-go', text: ip ? t('resume') : (p ? t('replay') : t('setOut')), onclick: function () { audio(); sfx('pick'); openBriefing(i); } })
       ]));
     }
-    if (muet) { atl.y = borneAtlas(lieuAtlas(i).y + 6); if (W3 && S.screen === 'atlas') W3.cadre(vueDe()); }
-    else { sfx('pick'); atl.y = borneAtlas(lieuAtlas(i).y + 6); if (W3) W3.va(W3.roy, vueDe(), 600); }
+    if (muet) { atl.y = borneAtlas(lieuAtlas(id).y + 6); if (W3 && S.screen === 'atlas') W3.cadre(vueDe()); }
+    else { sfx('pick'); atl.y = borneAtlas(lieuAtlas(id).y + 6); if (W3) W3.va(W3.roys[atl.act], vueDe(), 600); }
   }
   /* les noms des contrées suivent la carte */
   function suitAtlas() {
     if (S.screen !== 'atlas') return; var st = $('#a-stage'); if (!st) return; var o = rect(st);
-    [].forEach.call($('#a-lab').children, function (b, i) { var c = lieuAtlas(i), p = W3.lieu(c.x, c.y - 1.5), l = b.offsetWidth / 2 + 2, x = clamp(p.x - o.left, l, Math.max(l, o.width - l)), y = p.y - o.top; b.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,0)'; b.style.visibility = y < 0 || y > o.height - 20 ? 'hidden' : ''; });
+    [].forEach.call($('#a-lab').children, function (b) { var c = lieuAtlas(+b.getAttribute('data-id')), p = W3.lieu(c.x, c.y - 1.5), l = b.offsetWidth / 2 + 2, x = clamp(p.x - o.left, l, Math.max(l, o.width - l)), y = p.y - o.top; b.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,0)'; b.style.visibility = y < 0 || y > o.height - 20 ? 'hidden' : ''; });
   }
   function gestesAtlas(st) {
     var g = null;
-    st.addEventListener('pointerdown', function (e) { g = { y: e.clientY, y0: atl.y, m: 0, b: e.target.closest('button') }; try { st.setPointerCapture(e.pointerId); } catch (x) {} });
+    st.addEventListener('pointerdown', function (e) { if (e.target.closest('#a-hist')) return; g = { x: e.clientX, y: e.clientY, y0: atl.y, m: 0, b: e.target.closest('button') }; try { st.setPointerCapture(e.pointerId); } catch (x) {} });
     st.addEventListener('pointermove', function (e) { if (!g) return; var d = e.clientY - g.y; g.m = Math.max(g.m, Math.abs(d)); if (g.m > 6) { atl.y = borneAtlas(g.y0 + d / W3.vue.px * 100 / .75); W3.cadre(vueDe()); } });
-    st.addEventListener('pointerup', function () { if (g && g.m <= 6 && g.b) choisit(+g.b.getAttribute('data-i')); g = null; });
+    st.addEventListener('pointerup', function (e) {
+      if (!g) return; var dx = e.clientX - g.x, q = g; g = null;
+      if (Math.abs(dx) > 70 && Math.abs(dx) > 1.6 * Math.abs(e.clientY - q.y)) tourneActe(dx < 0 ? 1 : -1); else if (q.m <= 6 && Math.abs(dx) < 12 && q.b) choisit(+q.b.getAttribute('data-id'));
+    });
     st.addEventListener('pointercancel', function () { g = null; });
     st.addEventListener('wheel', function (e) { atl.y = borneAtlas(atl.y - e.deltaY * .06); W3.cadre(vueDe()); }, { passive: true });
-    st.addEventListener('click', function (e) { var b = e.target.closest('button'); if (e.detail === 0 && b) choisit(+b.getAttribute('data-i')); });
+    st.addEventListener('click', function (e) { var b = e.target.closest('#a-lab button'); if (e.detail === 0 && b) choisit(+b.getAttribute('data-id')); });
   }
   function openOrlan() {
-    var ns = [], endc = endingCard();
+    var ns = [];
     LEVELS.forEach(function (L) { if (save.notes[L.id]) ns.push(h('div', { class: 'note' }, [h('small', { text: t('orlanNote', { n: L.id }) }), I.q(loc(L.note))])); });
-    modal([h('div', { class: 'kingmodal' }, [portraitKey('orlan', 'md'), h('h2', { text: t('orlanNotes') })]), h('div', { class: 'notes' }, ns.length ? ns : [h('p', { class: 'help', text: t('noNotes') })]), endc, h('button', { class: 'btn primary', id: 'btn-close', text: t('close'), onclick: closeModal })]);
+    modal([h('div', { class: 'kingmodal' }, [portraitKey('orlan', 'md'), h('h2', { text: t('orlanNotes') })]), h('div', { class: 'notes' }, ns.length ? ns : [h('p', { class: 'help', text: t('noNotes') })]), h('button', { class: 'btn primary', id: 'btn-close', text: t('close'), onclick: closeModal })]);
   }
   /* bandeau du haut, commun à tous les écrans */
   function barre(titre, retour, id) {
@@ -632,37 +668,18 @@
     ]);
   }
 
-  /* ───────────── fin du jeu : publier la vraie carte, ou garder le secret ───────────── */
-  function lastDone() { var L = LEVELS[LEVELS.length - 1], p = save.progress[L.id]; return !!(p && p.stars >= 1); }
-  function endingScene(kind) { return Art.src('scenes.' + (kind === 'publish' ? 'voyageurs' : 'enveloppe')); }
-  function openEnding(replay) {
-    var done = save.ending;
-    if (done && replay === true) playOnce(done === 'publish' ? 'fin-publier' : 'fin-secret', { excl: true, vol: .75 });
-    var kids = [h('h2', { text: t('endingTitle') })];
-    if (done) {
-      var im = endingScene(done); if (im) kids.push(h('img', { class: 'bigthumb', src: im, alt: '', style: 'width:100%;max-height:260px;object-fit:cover' }));
-      kids.push(h('p', { text: t(done === 'publish' ? 'endingPublishText' : 'endingSecretText') }));
-      kids.push(h('div', { class: 'btnrow' }, [
-        h('button', { class: 'btn', id: 'end-change', text: t('endingDecide'), onclick: function () { save.ending = null; persist(); openEnding(); } }),
-        h('button', { class: 'btn primary', text: t('close'), onclick: closeModal })
-      ]));
-    } else {
-      kids.push(h('p', { text: t('endingText') }));
-      kids.push(h('div', { class: 'btnrow' }, [
-        h('button', { class: 'btn primary', id: 'end-publish', text: t('endingPublish'), onclick: function () { save.ending = 'publish'; save.endingT = Date.now(); persist(); sfx('chime'); playOnce('fin-publier', { excl: true, vol: .75 }); openEnding(); if (S.screen === 'atlas') renderAtlas(); } }),
-        h('button', { class: 'btn', id: 'end-secret', text: t('endingSecret'), onclick: function () { save.ending = 'secret'; save.endingT = Date.now(); persist(); sfx('chime'); playOnce('fin-secret', { excl: true, vol: .75 }); openEnding(); if (S.screen === 'atlas') renderAtlas(); } })
-      ]));
-      kids.push(h('button', { class: 'linkbtn', text: t('endingLater'), onclick: closeModal }));
-    }
-    modal(kids);
-  }
-  function endingCard() {
-    if (!lastDone()) return null;
-    var im = save.ending ? endingScene(save.ending) : (Art.src('scenes.enveloppe') || null);
-    return h('button', { class: 'region', id: 'region-end', onclick: function () { audio(); openEnding(true); } }, [
-      im ? h('img', { class: 'thumb', src: im, alt: '' }) : null,
-      h('div', { class: 'meta' }, [h('div', { class: 'nm', text: t('endingCard') }), h('div', { class: 'sub', text: save.ending ? t(save.ending === 'publish' ? 'endingPublishShort' : 'endingSecretShort') : t('endingDecide') })])
-    ]);
+  /* ───────────── l'histoire, au début de chaque acte : qui t'envoie, pourquoi, et où en est la piste d'Orlan ───────────── */
+  function histoireLue(a) { return !HISTOIRES[a] || !!(save.histoires && save.histoires[a]); }
+  function openHistoire(a, suite, relire) {
+    var H = HISTOIRES[a], el = $('#histoire'); S.histoire = { act: a, suite: suite, relire: relire }; clear(el);
+    var part = function () { save.histoires = save.histoires || {}; save.histoires[a] = true; persist(); musicStopOnce(); sfx('pick'); suite(); };
+    el.style.backgroundImage = 'url("' + Art.src('monde.' + window.Royaume.feuille(a).mer) + '")';
+    el.appendChild(barre(t('actN', { n: ROMAN[a] }), function () { musicStopOnce(); if (relire) go('atlas'); else { buildTitle(); go('title'); } }));
+    el.appendChild(h('article', { class: 'papier' }, [h('div', { class: 'corps' }, [
+      h('img', { class: 'vue', src: Art.src('scenes.' + H.scene), alt: '' }), h('h2', { text: loc(H.titre) }), h('p', { class: 'intro', text: loc(H.intro) })
+    ].concat(H.parts.map(function (q) { return h('div', { class: 'men' }, [portraitKey(q.portrait), h('p', {}, [h('b', { text: loc(q.t) + ' ' }), loc(q.x)])]); }))),
+      h('button', { class: 'btn primary', id: 'h-go', text: t(relire ? 'close' : 'setOut'), onclick: part })]));
+    montreEcran('histoire'); ambiance(); if (W3) W3.derive = 0; sfx('rustle'); playOnce(H.musique, { excl: true, vol: .7 });
   }
 
   /* ───────────── carte d'une contrée terminée : en relief, à partager ou à refaire ───────────── */
@@ -689,14 +706,15 @@
   function lettreRoi(L) {
     var txt = loc(L.king), kids = txt.split(/\n+/).filter(Boolean).map(function (x) { return h('p', { text: x }); });
     return [
-      h('div', { class: 'roi' }, [h('img', { src: Art.src('portraits.roi'), alt: t('kingWord') }), h('small', { text: L.gen ? genLabel(L) : t('region', { n: L.id }) })]),
+      h('div', { class: 'roi' }, [h('img', { src: chef(L), alt: tc('kingWord', L) }), h('small', { text: L.gen ? genLabel(L) : t('region', { n: L.id }) })]),
       h('div', { class: 'dire' }, kids),
-      h('p', { class: 'ind' }, [h('b', { text: t('kingHint') + ' : ' }), loc(L.hint)])
+      h('p', { class: 'ind' }, [h('b', { text: tc('kingHint', L) + ' : ' }), loc(L.hint)])
     ];
   }
   function openBriefing(idx, G) {
     var L = G || LEVELS[idx]; S.brief = { idx: idx, L: G || null };
     if (save.inprogress[L.id]) { startLevel(idx, true, G); return; }
+    if (!G && !histoireLue(acteDe(L))) { openHistoire(acteDe(L), function () { openBriefing(idx); }); return; }
     ecranLettre(loc(L.title), lettreRoi(L).concat([h('button', { class: 'btn primary', id: 'btn-start', text: t('unfold'), onclick: function () { sfx('rustle'); startLevel(idx, false, G); } }),
       G && G.gen && G.gen.daily && Object.keys(save.explore.daily).length ? h('button', { class: 'btn', id: 'btn-jours', text: t('dailyPast'), onclick: function () { sfx('pick'); go('jours'); } }) : null]));
     VIT = { level: L, placed: {}, drawn: {}, fini: false }; montreEcran('briefing'); sfx('rustle'); vaVue(0);
@@ -800,7 +818,7 @@
   }
   function renderTop() {
     if (!S.level) return; var gt = $('#g-title'), L = S.level; clear(gt);
-    gt.textContent = S.free ? freeTitle(S.free.cur) : (S.tournee ? t('kingReads') : loc(L.title));
+    gt.textContent = S.free ? freeTitle(S.free.cur) : (S.tournee ? tc('kingReads', S.level) : loc(L.title));
   }
   function dropStamp(id) {
     delete S.placed[id];
@@ -899,11 +917,11 @@
   function carteRoi() {
     var L = S.level, reste = L.places.filter(function (p) { return !S.placed[p.id]; }).concat(L.paths.filter(function (p) { return !trace(p.id); })), regles = L.night || L.single || L.fog || L.leagues;
     return [
-      h('header', {}, [h('b', { text: t('kingWord') }), h('span', { text: S.inv ? t('toSurvey') : t('kingHint') })]),
+      h('header', {}, [h('b', { text: tc('kingWord', L) }), h('span', { text: S.inv ? t('toSurvey') : tc('kingHint', L) })]),
       S.inv ? (reste.length ? h('div', { class: 'inv' }, reste.map(function (o) { return jeton(o.id); })) : h('div', { class: 'dit', text: t('completeSure') })) : phrase(loc(L.hint), null, false),
       pied([
-        h('button', { id: 'btn-inv', 'aria-pressed': S.inv ? 'true' : 'false', text: S.inv ? t('kingHint') : t('toSurveyN', { n: reste.length }), onclick: function () { S.inv = !S.inv; sfx('pick'); cartesCle = ''; renderPanel(); } }),
-        h('button', { id: 'btn-king', text: t('hisLetter'), onclick: openKing }),
+        h('button', { id: 'btn-inv', 'aria-pressed': S.inv ? 'true' : 'false', text: S.inv ? tc('kingHint', L) : t('toSurveyN', { n: reste.length }), onclick: function () { S.inv = !S.inv; sfx('pick'); cartesCle = ''; renderPanel(); } }),
+        h('button', { id: 'btn-king', text: tc('hisLetter', L), onclick: openKing }),
         regles ? h('button', { id: 'btn-nbhelp', text: t('rulesHere'), onclick: openNbHelp }) : null
       ])
     ];
@@ -936,7 +954,7 @@
       cartesCle = cle; CARTES = listeCartes(); var box = $('#cartes'), sl = box.scrollLeft, tem = $('#tem'), file = h('div', { class: 'file' }), fl = tem.querySelector('.file'); fl = fl ? fl.scrollLeft : 0; clear(box); clear(tem);
       CARTES.forEach(function (c, i) { box.appendChild(h('article', { class: 'carte papier' + (c.e && S.suspects[c.e.key] ? ' doute' : '') + (c.e && c.e.st.night ? ' nuit' : ''), 'data-i': i }, carteDe(c))); });
       ajuste(); box.scrollLeft = sl; if (!tourne) caleCarte();
-      var gens = [{ id: '@roi', n: t('kingWord'), src: Art.src('portraits.roi') }].concat(L.witnesses.map(function (w) { return { id: w.id, n: loc(w.name), c: w.id === 'roi' ? t('kingMap') : null, src: Art.src('portraits.' + visage(w)), em: w.emoji }; }));
+      var gens = [{ id: '@roi', n: tc('kingWord', L), src: chef(L) }].concat(L.witnesses.map(function (w) { return { id: w.id, n: loc(w.name), c: w.id === 'roi' ? t('kingMap') : null, src: Art.src('portraits.' + visage(w)), em: w.emoji }; }));
       if (L.scouts.length && L.tokens.scout) gens.push({ id: 'scout', n: t('scoutCardTitle'), src: Art.src('ui.jeton_eclaireur') });
       var soup = soupcons(); gens.forEach(function (p) {
         (p.id === '@roi' ? tem : file).appendChild(h('button', { 'data-w': p.id, title: p.n, onclick: function () { sfx('pick'); var k = -1; CARTES.forEach(function (c, i) { if (c.qui === p.id && (k < 0 || (S.cur >= k && S.cur < i && CARTES[S.cur].qui === p.id && k <= S.cur))) k = i; }); versCarte(k); } }, [
@@ -1024,12 +1042,12 @@
     var el = $('#mes'); if (!el || !S.level) return; var c = CARTES[S.cur], st = c && c.e && c.e.st, m = '', id = S.main;
     if (S.phase !== 'play') m = '';
     else if (S.free) m = S.relief ? '' : (S.mode === 'draw' ? t('mTrace', { name: I.sub('pathNames', S.freePath) }) : (S.mode === 'brush' && S.brush ? (S.brush.erase ? t('freeEraseHint') : t('freeBrushHint', { name: loc(window.Terrain.KINDS[S.brush.k].name) })) : (S.armed ? t('freeTapToPlace', { name: I.sub('stampNames', S.armed.slice(5)) }) : t({ paths: 'freeHintPath', pencils: 'freeHintBrush' }[S.freeTab] || 'freeHint'))));
-    else if (S.relief) m = t('mRelief');
+    else if (S.relief) m = tc('mRelief', S.level);
     else if (S.mode === 'draw') m = G && G.trait && G.dehors ? t('mCut') : t('mTrace', { name: nom(pathById(S.activePath)) });
     else if (S.armed) m = t('armHint', { name: nom(placeById(S.armed)) });
     else if (id && S.placed[id]) { var o = st && st.k === 'rel' ? (st.a === id || st.b === id ? mesure(st.a, st.b) : '') : ''; m = o || nom(placeById(id)); }
     else if (!Object.keys(S.placed).length) m = t('mFirst');
-    else if (!missingCount()) m = t(CARTES.some(function (c) { return c.s === 'ko'; }) ? 'mComplete' : 'mReady');
+    else if (!missingCount()) m = tc(CARTES.some(function (c) { return c.s === 'ko'; }) ? 'mComplete' : 'mReady', S.level);
     else if (st && st.k === 'rel' && mesure(st.a, st.b)) m = mesure(st.a, st.b);
     else if (st && st.k === 'rel' && (S.placed[st.b] || S.placed[st.a])) m = t('mZone', { name: nom(placeById(S.placed[st.b] ? st.a : st.b)) });
     else if (st && st.path && !trace(st.path)) m = t('mPath', { name: nom(pathById(st.path)) });
@@ -1112,8 +1130,8 @@
     if (S.level && S.level.tuto) { tutFinish(); return; }
     var miss = missingCount();
     modal([
-      h('h2', { text: t('confirm') }),
-      h('p', { text: miss ? t('missing', { n: miss }) : t('completeSure') }),
+      h('h2', { text: tc('confirm', S.level) }),
+      h('p', { text: miss ? tc('missing', S.level, { n: miss }) : t('completeSure') }),
       h('div', { class: 'btnrow' }, [
         h('button', { class: 'btn', id: 'btn-notyet', text: t('notYet'), onclick: closeModal }),
         h('button', { class: 'btn primary', id: 'btn-confirm', text: t('handIn'), onclick: function () { closeModal(); doSubmit(); } })
@@ -1188,21 +1206,21 @@
     var p = $('#result'), haut = p.scrollTop; clear(p); if (S.tournee) { p.classList.remove('on'); return; } p.classList.add('on');
     var L = S.level, R = S.result, sc = R.sc, anim = !R.shown, i; R.shown = true;
     var liarCase = sc.score >= 88 && R.stars < 3, okCount = 0;
-    var kkey = R.stars >= 3 ? 'roi_ravi' : (liarCase ? 'roi_severe' : (R.stars === 2 ? 'roi_content' : (R.stars === 1 ? 'roi' : (sc.score < 25 ? 'roi_furieux' : 'roi_severe'))));
+    var mine = R.stars >= 3 ? 'ravi' : (liarCase ? 'severe' : (R.stars === 2 ? 'content' : (R.stars === 1 ? 'calme' : (sc.score < 25 ? 'furieux' : 'severe'))));
     sc.items.forEach(function (it) { if (it.verdict === 'ok') okCount++; });
     var st = h('div', { class: 'stars', role: 'img', 'aria-label': t('stars', { n: R.stars }) }); starImgs(R.stars, '', anim).forEach(function (x) { st.appendChild(x); });
-    p.appendChild(h('div', { class: 'haut' }, [h('img', { src: Art.src('portraits.' + kkey) || Art.src('portraits.roi'), alt: t('kingWord') }), h('div', {}, [st, h('h3', { text: t('okOf', { ok: okCount, n: sc.total }) }), h('p', { id: 'scoreline', text: t('mapScore', { s: Math.round(sc.score) }) + (R.isBest ? ' · ' + t('newBest') : '') })])]));
+    p.appendChild(h('div', { class: 'haut' }, [h('img', { src: chef(L, mine), alt: tc('kingWord', L) }), h('div', {}, [st, h('h3', { text: t('okOf', { ok: okCount, n: sc.total }) }), h('p', { id: 'scoreline', text: t('mapScore', { s: Math.round(sc.score) }) + (R.isBest ? ' · ' + t('newBest') : '') })])]));
     if (anim) for (i = 0; i < R.stars; i++) (function (k) { setTimeout(function () { if (S.result === R) { sfx('star'); buzz(14); } }, 600 + k * 420); })(i);
-    p.appendChild(h('blockquote', { text: t(liarCase ? 'kingSayLiar' : 'kingSay' + R.stars) }));
+    p.appendChild(h('blockquote', { text: tc(liarCase ? 'kingSayLiar' : 'kingSay' + R.stars, L) }));
     if (liarCase) p.appendChild(h('p', { class: 'help', text: t('thirdStarNeed') }));
-    var suite = !L.gen && LEVELS[S.levelIdx + 1] && R.stars >= 1, fin = !L.gen && !LEVELS[S.levelIdx + 1] && R.stars >= 1, plat = S.resultView === 'diff';
+    var suite = !L.gen && LEVELS[S.levelIdx + 1] && R.stars >= 1, fin = !L.gen && !LEVELS[S.levelIdx + 1] && R.stars >= 1, autre = suite && acteDe(LEVELS[S.levelIdx + 1]) !== acteDe(L), plat = S.resultView === 'diff';
     p.appendChild(h('div', { class: 'act' }, [
-      suite ? h('button', { class: 'btn primary', id: 'btn-next', text: t('next'), onclick: function () { sfx('pick'); openBriefing(S.levelIdx + 1); } })
-        : (fin ? h('button', { class: 'btn primary', id: 'btn-ending', text: save.ending ? t('endingRevisit') : t('endingDecide'), onclick: function () { openEnding(true); } })
-          : (R.stars ? h('button', { class: 'btn primary', id: 'btn-atlas', text: t('atlasShort'), onclick: function () { go('atlas'); } }) : null)),
+      suite ? h('button', { class: 'btn primary', id: 'btn-next', text: autre ? t('toAct', { n: ROMAN[acteDe(L) + 1] }) : t('next'), onclick: function () { sfx('pick'); openBriefing(S.levelIdx + 1); } })
+        : (R.stars ? h('button', { class: 'btn primary', id: 'btn-atlas', text: t('atlasShort'), onclick: function () { go('atlas'); } }) : null),
       h('button', { class: 'btn' + (R.stars ? '' : ' primary'), id: 'btn-fix', text: t('fix'), onclick: corriger }),
       h('button', { class: 'btn', id: 'btn-vue', text: plat ? t('seeRelief') : t('viewDiff'), onclick: function () { S.resultView = plat ? 'final' : 'diff'; vueMarques(); sfx('rustle'); renderResult(); draw(); vaVue(900); } })
     ]));
+    if (fin) p.appendChild(h('p', { class: 'help', id: 'suite-bientot', text: t('soonText') }));
     if (plat) p.appendChild(h('p', { class: 'help leg' }, [h('i'), t('legendTruth')]));
     L.faulty.forEach(function (id) {
       var w = L.witnesses.filter(function (x) { return x.id === id; })[0];
@@ -1235,7 +1253,6 @@
       h('button', { class: 'btn', id: 'btn-retry', text: t('retry'), onclick: function () { sfx('pick'); startLevel(S.levelIdx, false, L.gen ? L : null); } }),
       h('button', { class: 'btn', id: 'btn-export', text: t('export_'), onclick: exportPNG })
     ]));
-    if (fin && anim && !save.ending) setTimeout(function () { if (S.result === R && !save.ending && !$('#modal').classList.contains('on')) openEnding(); }, 3200);
     p.scrollTop = anim ? 0 : haut;
   }
 
@@ -1363,6 +1380,7 @@
     applySettings(); buildTitle(); if (S.screen === 'title') vitrineTitre();
     if (S.screen === 'atlas') renderAtlas(); else if (S.screen === 'free') buildFreeList(); else if (S.screen === 'jours') listeJours();
     else if (S.screen === 'game' && S.level) renderAll();
+    else if (S.screen === 'histoire') openHistoire(S.histoire.act, S.histoire.suite, S.histoire.relire);
     else if (S.screen === 'briefing' && S.brief) { if (S.brief.vue) openFinished(S.brief.idx); else openBriefing(S.brief.idx, S.brief.L); }
     recadre();
   }
@@ -1937,7 +1955,7 @@
     try { if (window.Cloud) window.Cloud.start(function () { return save; }, mergeRemote); } catch (e) {}
     Art.preload();
     applySettings(); buildTitle(); buildGame();
-    try { W3 = window.Monde($('#gl'), { nuage: Art.src('monde.nuage'), mer: Art.src('monde.mer'), royaume: Art.src('monde.royaume'), royaumeW: Royaume.W, royaumeH: Royaume.H }); W3.image = suitAtlas; } catch (e) { console.error(e); }
+    try { W3 = window.Monde($('#gl'), { nuage: Art.src('monde.nuage'), feuilles: Royaume.feuilles.map(function (F) { return { act: F.act, src: Art.src('monde.' + F.image), mer: Art.src('monde.' + F.mer), fond: parseInt(FONDS[F.act].slice(1), 16), W: F.W, H: F.H }; }) }); W3.image = suitAtlas; } catch (e) { console.error(e); }
     go('title');
     /* les noms et les lettres du cadre attendent les polices */
     try { Promise.all(['600 20px "Grenze Gotisch"', '700 20px "Grenze Gotisch"', 'italic 20px Grenze', '600 20px Grenze'].map(function (f) { return document.fonts.load(f); })).then(function () { feuilles = {}; papierCle = ''; ajuste(); draw(); }, function () {}); } catch (e) {}
@@ -1957,7 +1975,8 @@
       if ($('#modal').classList.contains('on')) { closeModal(); return null; }
       if (S.screen === 'game') { if (S.free) leaveFree(); else { persistProgress(); go('atlas'); } return null; }
       if (S.screen === 'briefing' && S.brief && S.brief.vue && S.brief.L) { go('jours'); return null; }
-      if (S.screen === 'briefing' || S.screen === 'free' || S.screen === 'jours') { go('atlas'); return null; }
+      if (S.screen === 'histoire') { musicStopOnce(); if (!S.histoire.relire) { buildTitle(); go('title'); return null; } }
+      if (S.screen === 'histoire' || S.screen === 'briefing' || S.screen === 'free' || S.screen === 'jours') { go('atlas'); return null; }
       if (S.screen === 'atlas') { buildTitle(); go('title'); return null; }
       if (APPLI) return 'hub';   /* appli : retour depuis l'écran titre = fermer, comme toute appli Android */
       modal([
@@ -1974,7 +1993,7 @@
       lang: function () { return ksLang(); },
       title: function () { return S.screen === 'title' && !$('#modal').classList.contains('on'); }
     });
-    window.__cart = { startTuto: startTuto, tutCheck: tutCheck, openKing: openKing, W3: W3, coupe: coupe, tisser: tisser, versCarte: versCarte, cartes: function () { return CARTES; }, openFinished: openFinished, choisit: choisit, startFree: startFree, newFree: newFree, openDaily: openDaily, openJour: openJour, soupcons: soupcons, corriger: corriger, mus: mus, playOnce: playOnce, sfx: sfx, S: S, save: function () { return save; }, zoom: zoom, startLevel: startLevel, openBriefing: openBriefing, go: go, doSubmit: doSubmit, placeAt: placeAt, snap: snap, draw: draw, changed: changed, askWitness: askWitness, useScout: useScout, renderAll: renderAll, setLang: function (l) { save.settings.lang = l; refreshUI(); } };
+    window.__cart = { openHistoire: openHistoire, tourneActe: tourneActe, renderResult: renderResult, startTuto: startTuto, tutCheck: tutCheck, openKing: openKing, W3: W3, coupe: coupe, tisser: tisser, versCarte: versCarte, cartes: function () { return CARTES; }, openFinished: openFinished, choisit: choisit, startFree: startFree, newFree: newFree, openDaily: openDaily, openJour: openJour, soupcons: soupcons, corriger: corriger, mus: mus, playOnce: playOnce, sfx: sfx, S: S, save: function () { return save; }, zoom: zoom, startLevel: startLevel, openBriefing: openBriefing, go: go, doSubmit: doSubmit, placeAt: placeAt, snap: snap, draw: draw, changed: changed, askWitness: askWitness, useScout: useScout, renderAll: renderAll, setLang: function (l) { save.settings.lang = l; refreshUI(); } };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

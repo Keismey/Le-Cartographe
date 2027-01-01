@@ -45,7 +45,7 @@ var musicMap = {}, musicJs = (function () {
   return 'window.MUSIC=' + JSON.stringify(o) + ';';
 })();
 var logo = (function () { try { return 'window.STUDIO_LOGO="data:image/webp;base64,' + fs.readFileSync(path.join(__dirname, 'assets', 'out', 'keismey-studio.webp')).toString('base64') + '";'; } catch (e) { return ''; } })();
-var jsParts = function (assets) { return logo + '\n;\n' + assets + '\n;\n' + ['core.js', 'levels.js', 'levels-acte2.js', 'gen.js', 'i18n.js', 'i18n-es.js', 'i18n-de.js', 'i18n-pt.js', 'terrain.js', 'art.js', 'royaume.js', 'feuille.js', 'monde.js', 'cloud.js'].map(S).join('\n;\n') + '\n;\n' + musicJs + '\n;\n' + S('app.js'); };
+var jsParts = function (assets) { return logo + '\n;\n' + assets + '\n;\n' + ['core.js', 'levels.js', 'levels-acte2.js', 'gen.js', 'i18n.js', 'i18n-es.js', 'i18n-de.js', 'i18n-pt.js', 'terrain.js', 'art.js', 'royaume.js', 'histoire.js', 'feuille.js', 'monde.js', 'cloud.js'].map(S).join('\n;\n') + '\n;\n' + musicJs + '\n;\n' + S('app.js'); };
 var assetsFrag = (function () { var g = { window: {} }; new Function('window', S('assets.js'))(g.window); var A = g.window.ASSETS; tri(A); images.forEach(function (i) { (A[i.g] = A[i.g] || {})[i.n] = 'data:image/webp;base64,' + i.buf.toString('base64'); }); return 'window.ASSETS = ' + JSON.stringify(A) + ';\n'; })();
 var js = trois + '\n;\n' + jsParts(assetsFrag), jsPage = jsParts(assetsJs);
 var b64 = function (f) { try { return fs.readFileSync(path.join(__dirname, 'assets', 'out', f)).toString('base64'); } catch (e) { return ''; } };
