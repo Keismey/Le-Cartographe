@@ -45,7 +45,9 @@ h1, h2, h3 { font-family: "Grenze Gotisch", Grenze, serif; font-weight: 600; lin
 #title h1 { font-size: min(18.6vw, 15vh, 150px); line-height: .8; font-weight: 700; letter-spacing: -.01em; margin-top: min(9vh, 76px); text-shadow: 0 3px 0 var(--deep); }
 #title h1 span { display: block; font-size: .56em; line-height: .95; }
 #title header p { text-wrap: balance; font-size: calc(20px * var(--fs)); margin-top: 18px; padding: 0 16px; }
-#title nav { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: min(100% - 40px, 400px); margin-bottom: max(12px, 2vh); }
+#title nav { display: grid; gap: 8px; width: min(100% - 40px, 400px); margin-bottom: max(12px, 2vh); }
+#title nav .btn:not(.big) { flex-direction: column; gap: 3px; } #title nav small { font-size: .78em; font-weight: 400; } #title nav .et { display: inline-flex; }
+.em { line-height: 1; text-align: center; } .roi .em { font-size: 68px; width: 92px; flex: none; } #result .haut > .em { font-size: 80px; } .men > .em { font-size: 44px; } #histoire .men > .em { font-size: 62px; }
 .btn.big { grid-column: 1/-1; min-height: 68px; font-size: calc(30px * var(--fs)); font-family: "Grenze Gotisch"; }
 .ver { grid-column: 1/-1; font-size: 15px; text-shadow: 0 1px 2px var(--deep); }
 .langchip { position: absolute; right: 8px; top: calc(env(safe-area-inset-top, 0px) + 6px); min-width: 48px; min-height: 48px; color: var(--paper); font-size: 18px; }
@@ -234,7 +236,7 @@ input[type=text], textarea { width: 100%; min-height: 50px; font: inherit; color
 @keyframes studioIn { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
 
 @media (max-height: 760px) { #cartes { --carte: calc(206px + (var(--fs) - 1) * 150px); } .carte { border-width: 10px; } .carte .trait { -webkit-line-clamp: 1; } .carte .dit { font-size: calc(20px * var(--fs)); margin: 3px 0; } .carte .dit.l { font-size: calc(18.5px * var(--fs)); } #qui { padding: 2px 8px 6px 10px; } }
-@media (max-height: 680px) { #tutbub { padding: 4px 10px; } #tutbub img { display: none; } .top { min-height: 48px; } #lire { min-height: calc(50px + (var(--fs) - 1) * 48px); } #cartes { --carte: calc(180px + (var(--fs) - 1) * 130px); } .carte footer button { min-height: 44px; } .carte .trait { display: none; } #btn-submit svg { width: 60px; height: 60px; } #btn-submit img { width: 42px; top: 9px; } #tem .p { width: 42px; height: 42px; } #a-fiche { min-height: 0; } .roi img { width: 64px; height: 64px; } .dire { font-size: calc(19px * var(--fs)); } }
+@media (max-height: 680px) { #title nav { gap: 6px; } #title nav .btn:not(.big) { min-height: 46px; } #title .btn.big { min-height: 58px; } #tutbub { padding: 4px 10px; } #tutbub img { display: none; } .top { min-height: 48px; } #lire { min-height: calc(50px + (var(--fs) - 1) * 48px); } #cartes { --carte: calc(180px + (var(--fs) - 1) * 130px); } .carte footer button { min-height: 44px; } .carte .trait { display: none; } #btn-submit svg { width: 60px; height: 60px; } #btn-submit img { width: 42px; top: 9px; } #tem .p { width: 42px; height: 42px; } #a-fiche { min-height: 0; } .roi img { width: 64px; height: 64px; } .dire { font-size: calc(19px * var(--fs)); } }
 /* deux colonnes : la carte à gauche, le reste à droite (ordinateur, tablette, téléphone couché) */
 @media (min-width: 860px), (orientation: landscape) and (max-height: 560px) {
   :root { --col: min(440px, 50vw); }
@@ -248,7 +250,8 @@ input[type=text], textarea { width: 100%; min-height: 50px; font: inherit; color
   #briefing.on { display: grid; grid-template: 56px 1fr/1fr min(460px, 54vw); } #briefing .top { grid-column: 1/-1; } #l-corps { align-self: center; max-height: 90%; }
 }
 @media (orientation: landscape) and (max-height: 560px) {
-  #title { padding-top: 38px; } #title nav { width: min(44vw, 340px); margin-bottom: 8px; } #title h1 { margin-top: 8px; font-size: min(12vw, 22vh); } #title header p { margin-top: 8px; } .btn.big { min-height: 56px; }
+  #title nav { grid-template-columns: 1fr 1fr; gap: 6px; } #title nav .btn:not(.big) { min-height: 46px; font-size: 16px; } #title header p { display: none; } #title .btn.big { min-height: 52px; }
+  #title { padding-top: 38px; } #title nav { width: min(46vw, 400px); margin-bottom: 8px; } #title h1 { margin-top: 8px; font-size: min(12vw, 22vh); } #title header p { margin-top: 8px; } .btn.big { min-height: 56px; }
   .top h2 br { display: none; }
   #game.on { grid-template-rows: 48px auto 1fr; } #bas { padding-bottom: 0; } #cartes { --carte: calc(100vh - 196px); --carte: calc(100dvh - 196px); max-height: 232px; }
   #tem .file { flex-wrap: nowrap; } #tutbub { margin: 0 8px; }

@@ -8,7 +8,8 @@
   var ui = {
       title: 'O Cartógrafo', titleA: 'O', titleB: 'Cartógrafo',
       tagline: 'Desenhe o mundo, um depoimento de cada vez.',
-      version: 'v2.1',
+      version: 'v2.2',
+      openAtlas: 'Abrir o Atlas', resumeMap: 'Continuar o mapa em andamento', dailyLater: 'depois da primeira região',
       /* acte 2 : la Khatoun commande */
       story: 'História',
       toAct: 'Rumo ao ato {n}',

@@ -1,5 +1,6 @@
 /* Le Cartographe — la page d'histoire qui ouvre chaque acte : qui commande la carte, pourquoi, et où en est la piste d'Orlan.
-   chef : portraits de celui qui commande, selon son humeur (src/assets.js). Nouvel acte : ajouter une entrée ici, une feuille
+   chef : portraits de celui qui commande, selon son humeur (src/assets.js) ;
+   tant qu'ils manquent, son emoji. Nouvel acte : ajouter une entrée ici, une feuille
    dans royaume.js, et les textes « …3 » (kingWord3, confirm3…) dans les fichiers de langue. */
 (function (root) {
   'use strict';
@@ -38,7 +39,7 @@
     },
     2: {
       scene: 'voyageurs', musique: 'fin-publier',
-      chef: { calme: 'khatoun', content: 'khatoun', ravi: 'khatoun_ravie', severe: 'khatoun_severe', furieux: 'khatoun_severe' },
+      emoji: '👸', chef: { calme: 'khatoun', content: 'khatoun_contente', ravi: 'khatoun_ravie', severe: 'khatoun_severe', furieux: 'khatoun_severe' },
       titre: { fr: 'Les Lieues du Nord', en: 'The Northern Leagues', es: 'Las Leguas del Norte', de: 'Die Meilen des Nordens', pt: 'As Léguas do Norte' },
       intro: {
         fr: 'Le royaume tient sur une feuille, mais Orlan n’y est pas. Ses notes mènent toutes au nord, jusqu’au col où s’arrête la carte du roi. Derrière commencent les terres de Karsa.',
@@ -48,7 +49,7 @@
         pt: 'O reino cabe numa folha, mas Orlan não está nela. Todos os bilhetes dele levam ao norte, até o desfiladeiro onde termina o mapa do rei. Do outro lado começam as terras de Karsa.'
       },
       parts: [
-        { portrait: 'khatoun',
+        { portrait: 'khatoun', emoji: '👸',
           t: { fr: 'La Khatoun t’engage.', en: 'The Khatun hires you.', es: 'La Jatún te contrata.', de: 'Die Khatun stellt dich ein.', pt: 'A Khatun contrata você.' },
           x: {
             fr: 'Ici, le roi ne commande plus. Altani, cheffe de Karsa, attend toujours la carte qu’Orlan lui avait promise. Tiens sa promesse, et ses routes te seront ouvertes.',

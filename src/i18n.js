@@ -5,7 +5,8 @@
     fr: {
       title: 'Le Cartographe', titleA: 'Le', titleB: 'Cartographe',
       tagline: 'Dessine le monde, un témoignage à la fois.',
-      version: 'v2.1',
+      version: 'v2.2',
+      openAtlas: 'Ouvrir l’Atlas', resumeMap: 'Continuer la carte en cours', dailyLater: 'après la première contrée',
       /* acte 2 : la Khatoun commande */
       story: 'Histoire',
       toAct: 'Vers l’acte {n}',
@@ -164,7 +165,8 @@
     en: {
       title: 'The Cartographer', titleA: 'The', titleB: 'Cartographer',
       tagline: 'Draw the world, one testimony at a time.',
-      version: 'v2.1',
+      version: 'v2.2',
+      openAtlas: 'Open the Atlas', resumeMap: 'Continue the current map', dailyLater: 'after the first region',
       /* acte 2 : la Khatoun commande */
       story: 'Story',
       toAct: 'On to act {n}',
