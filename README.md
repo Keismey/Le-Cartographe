@@ -2,7 +2,7 @@
 
 Jeu navigateur mobile d'enquête et de cartographie (Keismey Studio) : des témoins décrivent un pays, certains se trompent ; tu recoupes leurs phrases, poses les lieux, traces les rivières, puis remets ta carte au roi.
 
-**État : v2.0.6** (carte en relief) — 10 contrées (acte 2 en cours), contrée du jour, mode libre, en français, anglais, espagnol, allemand et portugais (Brésil). Installable en application (PWA), jouable hors ligne après la première visite.
+**État : v2.1** (carte en relief) — 10 contrées (acte 2 en cours), contrée du jour, mode libre, en français, anglais, espagnol, allemand et portugais (Brésil). Installable en application (PWA), jouable hors ligne après la première visite.
 
 Jouer : https://keismey.github.io/Le-Cartographe/
 
@@ -35,7 +35,8 @@ GitHub Pages sert la racine de la branche `main` (`.nojekyll` présent). `build.
   - Lexique : contrée = comarca / Gebiet / região ; Éclaireur = Explorador / Kundschafter / Batedor ; lieue = legua / Meile / légua.
 - `src/monde.js` : la scène (three.js, `src/lib/`) : une feuille posée sur la mer, à plat pendant le relevé, dressée en relief ailleurs. Sans WebGL, rendu 2D à plat (`window.SANS_3D = true` le force pour tester).
 - `src/feuille.js` : peint le papier d'une contrée à l'aquarelle (WebGL2, sinon `terrain.js`). Pendant le relevé, `zonesSures()` (`app.js`) ne laisse que les zones qui ne donnent aucun lieu ; le pays entier apparaît sur la carte finie.
-- `src/royaume.js` : la carte de l'atlas (contours des contrées, repères). Après un changement, `python3 assets/relief/peindre.py` repeint `royaume.webp` (numpy, Pillow, scipy).
+- `src/royaume.js` : les feuilles de l'atlas, une par acte (place des contrées, décor, mer ou dunes autour). Après un changement, `python3 assets/relief/peindre.py` repeint `royaume.webp`, `karsa.webp` et le reste (numpy, Pillow, scipy).
+- `src/histoire.js` : la page d'histoire de chaque acte et celui qui commande la carte (roi, Khatoun). Un texte d'interface peut avoir sa version par acte : `kingWord2` remplace `kingWord` dans l'acte 2. `assets/khatoun.py` dessine les portraits de la Khatoun.
 - `src/terrain.js`, `src/art.js` : zones de terrain au crayon, tampons vectoriels, rose des vents
 - `src/assets.js` : images du jeu en WebP base64 (généré par `assets/process.py`). Pour la page du site, `build.js` les écrit en fichiers dans `img/` et y ajoute `assets/relief/` ; les polices (`assets/polices/`) vont dans `fonts/`, three.js dans `js/`, et le service worker garde ces fichiers pour le hors-ligne. `artifact.html` garde tout embarqué.
 - `src/app.js` : interface et interactions ; `src/style.css` : styles. `tisser()` retrouve les lieux et les tracés dans les phrases (à revérifier pour une nouvelle contrée : un nom qu'il ne reconnaît pas s'affiche sous la phrase) ; `coupe()` coupe les tracés au bord de la carte.

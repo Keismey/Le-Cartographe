@@ -1,4 +1,4 @@
-/* Le Cartographe — acte 2 « Au-delà des marges » (contrées 9 à 16).
+/* Le Cartographe — acte 2 « Les Lieues du Nord » (contrées 9 à 16).
    Règle de l'acte : les étrangers comptent en lieues (3 lieues = 1 journée) ; les données restent en journées (j). */
 (function (root) {
   'use strict';
@@ -12,8 +12,8 @@
       id: 9, act: 2, scene: 'falaise', leagues: true,
       title: T('Le Col du Nord', 'The Northern Pass'),
       scale: 20, tol: { ok: 10, near: 18 }, tokens: { ask: 2, scout: 2 },
-      king: T('Ta carte du royaume est complète. Pourtant ses bords restent blancs. Sur la table d’Orlan, une note : « Au-delà du col, on compte en lieues. Trois pour une journée. »\n\n« Ma carte s’arrête au Col du Nord. Allez voir ce qu’il y a derrière. »',
-        'Your map of the kingdom is complete. Yet its edges are still blank. On Orlan’s table, a note: “Beyond the pass, they count in leagues. Three to a day.”\n\n"My map stops at the Northern Pass. Go and see what lies beyond."'),
+      king: T('« Orlan devait m’apporter la carte de mes frontières. Il n’est resté que le temps d’un thé. Commencez par le Col du Nord, là où s’arrête celle de votre roi. »\n\nDe ce côté du col, on compte en lieues : trois pour une journée.',
+        '"Orlan was to bring me the map of my borders. He stayed no longer than a cup of tea. Start with the Northern Pass, where your king’s map ends."\n\nOn this side of the pass, they count in leagues: three to a day.'),
       hint: T('La Route du Col monte du sud, passe au Poste de la Frontière, franchit le Col et redescend jusqu’à Hadrek.', 'The Pass Road climbs from the south, goes by the Border Post, crosses the Pass and runs down to Hadrek.'),
       terrain: [
         { k: 'mountain', c: [10, 62], r: [16, 10], rot: 10 }, { k: 'mountain', c: [90, 64], r: [14, 9], rot: -12 }, { k: 'mountain', c: [66, 58], r: [9, 6], rot: 20 },

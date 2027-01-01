@@ -1,6 +1,7 @@
 /* Le Cartographe — la carte en papier : à plat pour jouer, en relief au titre, dans l'atlas et au verdict (three.js).
-   Monde(canvas, { nuage, mer, royaume, royaumeW, royaumeH }) renvoie :
-     val, roy      les deux feuilles (contrée 100 × 100, royaume 100 × 220) ; val.feuille(canvas) change le papier de la contrée
+   Monde(canvas, { nuage, feuilles: [{ act, src, mer, fond, W, H }] }) renvoie :
+     val, roys     la feuille de la contrée (100 × 100) et celles de l'atlas, par acte ; val.feuille(canvas) change le papier de la contrée
+     decor(acte)   ce qui entoure la carte : la mer pour l'acte 1, les dunes pour l'acte 2
      pose / ote    une découpe de papier (tampon) ; ses champs x, y, size, lift, scale, cache se modifient à la main puis sale()
      va / cadre    déplace la caméra vers une vue { x, y, px, pitch, az, cx, cy, k } : px = pixels pour 100 unités, k = 0 à plat, 1 dressé
      prend / lieu  écran → carte et carte → écran
@@ -8,32 +9,32 @@
    Sans WebGL2, une version à plat garde les mêmes fonctions : le jeu reste jouable. */
 (function (root) {
   'use strict';
-  const MER = 0x21807a, M = 7.5, RES = 1280;
+  const M = 7.5, RES = 1280;
   const calme = matchMedia('(prefers-reduced-motion: reduce)');
   const doux = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, lerp = (a, b, t) => a + (b - a) * t;
 
   root.Monde = function (canvas, src) {
     const vue = { x: 0, z: 0, pitch: 90, az: 0, ox: 0, oy: 0, px: 100 };
-    let rangs = 0, balance = 0, sale = true, tw = null, W = 1, H = 1, actif = null, ciel = 0, cielV = 0, houle = 0;
+    let rangs = 0, balance = 0, sale = true, tw = null, W = 1, H = 1, actif = null, ciel = 0, cielV = 0, houle = 0, acte = src.feuilles[0].act;
     const anims = [];
     let R3 = null;
     try { if (root.THREE && !root.SANS_3D) R3 = relief(); } catch (e) { console.warn('relief indisponible', e); R3 = null; }
     const moteur = R3 || aplat();
-    const val = moteur.val, roy = moteur.roy; actif = val; roy.k = 1;
+    const val = moteur.val, roys = moteur.roys; actif = val; Object.keys(roys).forEach(a => { roys[a].k = 1; });
 
     /* ───────── moteur en relief ───────── */
     function relief() {
       const T = root.THREE, R = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
       R.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
       canvas.addEventListener('webglcontextrestored', () => { sale = true; });
-      const scene = new T.Scene(); scene.background = new T.Color(MER); scene.fog = new T.Fog(MER, 100, 900);
+      const scene = new T.Scene(); scene.background = new T.Color(src.feuilles[0].fond); scene.fog = new T.Fog(src.feuilles[0].fond, 100, 900);
       const cam = new T.PerspectiveCamera(30, 1, 1, 4000); scene.add(new T.HemisphereLight(0xffffff, 0xcfe0d8, 2));
       const soleil = new T.DirectionalLight(0xfff2dc, 1.55); soleil.castShadow = true; soleil.shadow.mapSize.set(2048, 2048);
       soleil.shadow.bias = -.0006; soleil.shadow.normalBias = .4; soleil.shadow.radius = 4;
       scene.add(soleil, soleil.target); soleil.position.set(-70, 150, -50);
       const TL = new T.TextureLoader(), cache = {};
       const tex = u => { if (cache[u]) return cache[u]; const t = TL.load(u, () => { sale = true; }); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return cache[u] = t; };
-      const mt = tex(src.mer); mt.wrapS = mt.wrapT = T.RepeatWrapping; mt.repeat.set(34, 34);
+      const motif = u => { const m = tex(u); m.wrapS = m.wrapT = T.RepeatWrapping; m.repeat.set(34, 34); return m; }, mt = motif(src.feuilles[0].mer);
       const table = new T.Mesh(new T.PlaneGeometry(3000, 3000), new T.MeshLambertMaterial({ map: mt })); table.rotation.x = -Math.PI / 2; table.receiveShadow = true; scene.add(table);
       const unite = new T.PlaneGeometry(1, 1); unite.translate(0, .5, 0);
 
@@ -114,14 +115,15 @@
         scene.fog.near = d * 1.12; scene.fog.far = d * 1.12 + 300;
       }
       const rc = new T.Raycaster(), v2 = new T.Vector2(), v3 = new T.Vector3();
-      const val = Feuille(100, 100, M, null, true), roy = Feuille(src.royaumeW, src.royaumeH, 7, src.royaume, false);
+      const val = Feuille(100, 100, M, null, true), roys = {}; src.feuilles.forEach(f => { roys[f.act] = Feuille(f.W, f.H, 7, f.src, false); });
       return {
-        val, roy,
+        val, roys,
+        decor(f) { table.material.map = motif(f.mer); table.material.needsUpdate = true; scene.background.set(f.fond); scene.fog.color.set(f.fond); },
         pose(f, P) { const m = P.m = new T.Mesh(unite, new T.MeshBasicMaterial({ map: tex(P.src), transparent: true, alphaTest: .02, depthTest: false, depthWrite: false, side: T.DoubleSide, fog: true })); m.rotation.order = 'YXZ'; m.castShadow = true; m.customDepthMaterial = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map: tex(P.src), alphaTest: .5, side: T.DoubleSide }); f.g.add(m); },
         ote(f, P) { f.g.remove(P.m); P.m.material.dispose(); P.m.customDepthMaterial.dispose(); [P.o1, P.o2].forEach(m => { if (m) { f.g.remove(m); m.material.dispose(); } }); },
         taille() { R.setSize(W, H, false); }, peint() { camera(); dispose(actif); R.render(scene, cam); },
         montre(f) {
-          const c = soleil.shadow.camera, d = Math.hypot(f.W, f.H) / 2 + 22; val.g.visible = f === val; roy.g.visible = f === roy;
+          const c = soleil.shadow.camera, d = Math.hypot(f.W, f.H) / 2 + 22; val.g.visible = f === val; for (const a in roys) roys[a].g.visible = f === roys[a];
           Object.assign(c, { left: -d, right: d, top: d, bottom: -d, near: 10, far: 180 + 2 * d }); c.updateProjectionMatrix();   /* toute la feuille : les ombres ne bougent pas quand la carte défile */
         }, encree() { val.itex.needsUpdate = true; },
         prend(x, y) { camera(); rc.setFromCamera(v2.set(x / W * 2 - 1, 1 - y / H * 2), cam); const o = rc.ray.origin, d = rc.ray.direction, t = (.6 - o.y) / d.y; return t < 0 ? null : { x: o.x + d.x * t + actif.W / 2, y: actif.H / 2 - (o.z + d.z * t) }; },
@@ -131,14 +133,15 @@
 
     /* ───────── moteur à plat, sans WebGL ───────── */
     function aplat() {
-      const x = canvas.getContext('2d'), cache = {}, img = u => { if (cache[u]) return cache[u]; const i = new Image(); i.onload = () => { sale = true; }; i.src = u; return cache[u] = i; }; let d = 1;
+      const x = canvas.getContext('2d'), cache = {}, img = u => { if (cache[u]) return cache[u]; const i = new Image(); i.onload = () => { sale = true; }; i.src = u; return cache[u] = i; }; let d = 1, fond = '#21807a';
       const F = (w, h, m, u, e) => { const f = { W: w, H: h, M: m, pops: [], k: 0, papier: u ? img(u) : null, encre: null, feuille(c) { f.papier = c; sale = true; } }; if (e) { f.encre = document.createElement('canvas'); f.encre.width = f.encre.height = RES; } return f; };
+      const roys = {}; src.feuilles.forEach(f => { roys[f.act] = F(f.W, f.H, 7, f.src, false); });
       const s = () => vue.px / 100, X = a => W / 2 + vue.ox + (a - actif.W / 2 - vue.x) * s(), Y = b => H / 2 + vue.oy + (actif.H / 2 - b - vue.z) * s();
       return {
-        val: F(100, 100, M, null, true), roy: F(src.royaumeW, src.royaumeH, 7, src.royaume, false), pose(f, P) { P.im = img(P.src); }, ote() {}, montre() {}, encree() {},
+        val: F(100, 100, M, null, true), roys, decor(f) { fond = '#' + f.fond.toString(16).padStart(6, '0'); }, pose(f, P) { P.im = img(P.src); }, ote() {}, montre() {}, encree() {},
         taille() { d = Math.min(devicePixelRatio || 1, 2); canvas.width = W * d; canvas.height = H * d; },
         peint() {
-          x.setTransform(d, 0, 0, d, 0, 0); x.fillStyle = '#21807a'; x.fillRect(0, 0, W, H); const f = actif, g = [X(-f.M), Y(f.H + f.M), (f.W + 2 * f.M) * s(), (f.H + 2 * f.M) * s()];
+          x.setTransform(d, 0, 0, d, 0, 0); x.fillStyle = fond; x.fillRect(0, 0, W, H); const f = actif, g = [X(-f.M), Y(f.H + f.M), (f.W + 2 * f.M) * s(), (f.H + 2 * f.M) * s()];
           [f.papier, f.encre].forEach(i => { if (i && (i.width || i.naturalWidth)) try { x.drawImage(i, g[0], g[1], g[2], g[3]); } catch (e) { /* image pas prête */ } });
           f.pops.slice().sort((a, b) => b.y - a.y).forEach(P => { const i = P.im, z = P.cache ? 0 : P.scale; if (!i.naturalWidth || z < .01) return; const r = i.naturalWidth / i.naturalHeight, q = P.size * z * (P.plat || 1), w = (P.large || r > 1 ? q : q * r) * s(), h = w / r; x.drawImage(i, X(P.x) - w / 2, Y(P.y) - h / 2 - (P.base || 0) * .5 * s(), w, h); });
         },
@@ -154,7 +157,8 @@
     const but = (f, v) => ({ x: (v.x == null ? f.W / 2 : v.x) - f.W / 2, z: f.H / 2 - (v.y == null ? f.H / 2 : v.y), px: Math.max(20, v.px), pitch: v.pitch == null ? 90 : v.pitch, az: v.az || 0, ox: v.cx - W / 2, oy: v.cy - H / 2 });
     const finit = () => { if (!tw) return; const t = tw; tw = null; t.f.k = t.k1; t.res(); };
     const monde = {
-      val, roy, vue, relief: !!R3, derive: 0, image: null, pose, ote,
+      val, roys, vue, relief: !!R3, derive: 0, image: null, pose, ote,
+      decor(a) { const f = src.feuilles.find(q => q.act === a) || src.feuilles[0]; if (f.act !== acte) { acte = f.act; moteur.decor(f); sale = true; } },
       sale() { sale = true; }, ciel(on) { ciel = on ? 1 : 0; sale = true; },
       va(f, v, ms) {
         taille(); const saut = actif !== f || !ms || calme.matches; finit(); actif = f; moteur.montre(f); const a = but(f, v), k1 = v.k == null ? f.k : v.k;
@@ -174,9 +178,9 @@
       }
       for (let i = anims.length - 1; i >= 0; i--) { const a = anims[i]; a.t += dt; if (a.t < 0) continue; const t = Math.min(1, a.t / a.ms); a.f(t); vif = true; if (t === 1) { anims.splice(i, 1); a.res(); } }
       if (cielV !== ciel) { cielV = calme.matches ? ciel : (ciel > cielV ? Math.min(ciel, cielV + dt / 900) : Math.max(ciel, cielV - dt / 500)); vif = true; }
-      let az = 0; if (!calme.matches && R3 && (monde.derive || actif === roy)) { houle += dt / 1000; vif = true; az = monde.derive * Math.sin(houle * .22); }
+      let az = 0; if (!calme.matches && R3 && (monde.derive || actif !== val)) { houle += dt / 1000; vif = true; az = monde.derive * Math.sin(houle * .22); }
       if (!vif) return; vue.az += az; balance = az;
-      if (actif === val) nuees.forEach(P => { P.scale = cielV; P.x = P.x0 + Math.sin(houle * .16 + P.i * 2) * 5; }); else roy.pops.forEach(P => { if (P.nuage) P.x = P.x0 + Math.sin(houle * .3 + P.i * 1.7) * 1.8; });
+      if (actif === val) nuees.forEach(P => { P.scale = cielV; P.x = P.x0 + Math.sin(houle * .16 + P.i * 2) * 5; }); else actif.pops.forEach(P => { if (P.nuage) P.x = P.x0 + Math.sin(houle * .3 + P.i * 1.7) * 1.8; });
       moteur.peint(); if (monde.image) monde.image(); vue.az -= az; balance = 0;
     }
     let avant = 0; (function boucle(t) { const dt = Math.min(200, (t || 0) - avant); avant = t || 0; if (!document.hidden) image(dt); requestAnimationFrame(boucle); })(0);

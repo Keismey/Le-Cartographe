@@ -52,6 +52,20 @@ h1, h2, h3 { font-family: "Grenze Gotisch", Grenze, serif; font-weight: 600; lin
 
 /* atlas */
 #atlas .top { background: var(--sea); margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px); }
+:root[data-acte="2"] { --sea: #8a4e30; } :root[data-acte="2"] #modal { background: #3d1f12d9; }
+#a-acte { flex: 1; display: flex; align-items: center; justify-content: center; min-width: 0; }
+#a-acte h2 { flex: 0 1 13em; font-size: calc(24px * var(--fs)); line-height: 1; } #a-acte h2 span { display: block; } #a-acte small { display: block; font: 600 calc(15px * var(--fs))/1 Grenze, Georgia, serif; }
+#a-acte .ic:disabled { opacity: .25; }
+#a-hist { position: absolute; right: 12px; bottom: 12px; z-index: 2; }
+#histoire { background: var(--sea) 0 0/256px; }
+#histoire article { margin: 0 12px 16px; flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; } #histoire .corps { overflow-y: auto; scrollbar-width: none; min-height: 0; padding-bottom: 4px; }
+#histoire .vue { width: 100%; height: clamp(110px, 27vh, 300px); object-fit: cover; object-position: 50% 42%; display: block; margin-bottom: 10px; }
+#histoire article h2 { font-size: calc(32px * var(--fs)); line-height: 1; margin-bottom: 6px; } #histoire .intro { line-height: 1.24; }
+#histoire .men { grid-template-columns: 88px 1fr; align-items: center; margin: 10px 0 0; padding-top: 10px; } #histoire .men img { width: 88px; height: 88px; }
+#histoire #h-go { width: 100%; min-height: 60px; font-size: calc(24px * var(--fs)); margin-top: 10px; flex: none; }
+@media (min-width: 600px) { #histoire article { width: 560px; max-width: calc(100% - 24px); margin: 0 auto 16px; } }
+@media (max-height: 700px) { #histoire .vue { height: 104px; } #histoire .men { grid-template-columns: 64px 1fr; } #histoire .men img { width: 64px; height: 64px; } }
+@media (max-height: 480px) { #histoire .vue { display: none; } }
 #a-stage { flex: 1; position: relative; touch-action: none; cursor: grab; }
 #a-lab { position: absolute; inset: 0; overflow: hidden; }
 #a-lab button { position: absolute; left: 0; top: 0; padding: 4px 8px 6px; min-width: 48px; min-height: 44px; text-align: center; font-weight: 600; font-size: calc(17px * var(--fs)); line-height: 1; color: var(--ink); text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 6px #fff, 0 0 9px #fff; }
