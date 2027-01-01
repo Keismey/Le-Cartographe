@@ -8,7 +8,7 @@
   var ui = {
       title: 'O Cartógrafo', titleA: 'O', titleB: 'Cartógrafo',
       tagline: 'Desenhe o mundo, um depoimento de cada vez.',
-      version: 'v2.0.4',
+      version: 'v2.0.5',
       play: 'Jogar', continue_: 'Continuar', atlas: 'Grande Atlas', 
       scout: 'Batedor (restam {n})',
       single: 'Fonte única',
@@ -24,7 +24,7 @@
       shareDaily: 'Compartilhar meu resultado', shareText: 'O Cartógrafo · Região do dia, {d}\n{s} {p} %', copied: 'Copiado.',
       region: 'Região {n}', stars: '{n} estrela(s)', best: 'Melhor: {s} %', locked: 'Bloqueada', 
 
-      kingHint: 'O rei acrescenta', kingWord: 'O rei', 
+      kingMap: 'Mapa real', kingHint: 'O rei acrescenta', kingWord: 'O rei', 
       orlanNotes: 'Notas de Orlan', orlanNote: 'Nota de Orlan nº {n}', noNotes: 'Nenhuma nota encontrada por enquanto.',
 
       move: 'Mover', draw: 'Traçar', undo: 'Desfazer', 

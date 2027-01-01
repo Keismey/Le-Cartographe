@@ -5,7 +5,7 @@
     fr: {
       title: 'Le Cartographe', titleA: 'Le', titleB: 'Cartographe',
       tagline: 'Dessine le monde, un témoignage à la fois.',
-      version: 'v2.0.4',
+      version: 'v2.0.5',
       play: 'Jouer', continue_: 'Continuer', atlas: 'Grand Atlas', 
       scout: 'Éclaireur (restants : {n})',
       single: 'Source unique',
@@ -21,7 +21,7 @@
       shareDaily: 'Partager mon résultat', shareText: 'Le Cartographe · Contrée du jour, {d}\n{s} {p} %', copied: 'Résultat copié',
       region: 'Contrée {n}', stars: '{n} étoile(s)', best: 'Meilleur : {s} %', locked: 'Verrouillée', 
 
-      kingHint: 'Le roi précise', kingWord: 'Le roi', 
+      kingMap: 'Carte royale', kingHint: 'Le roi précise', kingWord: 'Le roi', 
       orlanNotes: 'Notes d’Orlan', orlanNote: 'Note d’Orlan n°{n}', noNotes: 'Aucune note retrouvée pour l’instant.',
 
       move: 'Déplacer', draw: 'Tracer', undo: 'Annuler', 
@@ -153,7 +153,7 @@
     en: {
       title: 'The Cartographer', titleA: 'The', titleB: 'Cartographer',
       tagline: 'Draw the world, one testimony at a time.',
-      version: 'v2.0.4',
+      version: 'v2.0.5',
       play: 'Play', continue_: 'Continue', atlas: 'Grand Atlas', 
       scout: 'Scout ({n} left)',
       single: 'Single source',
@@ -169,7 +169,7 @@
       shareDaily: 'Share my result', shareText: 'The Cartographer · Daily region, {d}\n{s} {p}%', copied: 'Result copied',
       region: 'Region {n}', stars: '{n} star(s)', best: 'Best: {s}%', locked: 'Locked', 
 
-      kingHint: 'The king adds', kingWord: 'The king', 
+      kingMap: 'Royal map', kingHint: 'The king adds', kingWord: 'The king', 
       orlanNotes: 'Orlan’s notes', orlanNote: 'Orlan’s note no. {n}', noNotes: 'No notes found yet.',
 
       move: 'Move', draw: 'Draw', undo: 'Undo', 

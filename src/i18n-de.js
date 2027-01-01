@@ -8,7 +8,7 @@
   var ui = {
       title: 'Der Kartograf', titleA: 'Der', titleB: 'Kartograf',
       tagline: 'Zeichne die Welt, Zeugenaussage für Zeugenaussage.',
-      version: 'v2.0.4',
+      version: 'v2.0.5',
       play: 'Spielen', continue_: 'Weiter', atlas: 'Großer Atlas', 
       scout: 'Kundschafter (noch {n})',
       single: 'Einzige Quelle',
@@ -24,7 +24,7 @@
       shareDaily: 'Mein Ergebnis teilen', shareText: 'Der Kartograf · Gebiet des Tages, {d}\n{s} {p} %', copied: 'Kopiert.',
       region: 'Gebiet {n}', stars: '{n} Stern(e)', best: 'Bestwert: {s} %', locked: 'Gesperrt', 
 
-      kingHint: 'Der König ergänzt', kingWord: 'Der König', 
+      kingMap: 'Königskarte', kingHint: 'Der König ergänzt', kingWord: 'Der König', 
       orlanNotes: 'Orlans Notizen', orlanNote: 'Orlans Notiz Nr. {n}', noNotes: 'Noch keine Notiz gefunden.',
 
       move: 'Verschieben', draw: 'Zeichnen', undo: 'Rückgängig', 
