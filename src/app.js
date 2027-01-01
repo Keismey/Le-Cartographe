@@ -294,8 +294,13 @@
   }
 
   /* ───────────── notes de mise à jour (la plus récente en premier) ───────────── */
-  var VERSION = '2.0.5';
+  var VERSION = '2.0.6';
   var PATCH_NOTES = [
+    {
+      v: '2.0.6', d: ['2 janvier 2027', '2 January 2027'],
+      fr: ['Éclaireur : le bouton pour l’envoyer, avec le nombre de jetons restants, est maintenant sous chaque fait qu’il rapporte.'],
+      en: ['Scout: the button to send them, with the number of tokens left, now sits under each fact they bring back.']
+    },
     {
       v: '2.0.5', d: ['2 janvier 2027', '2 January 2027'],
       fr: ['Le Royaume Oublié : la carte du roi a son propre bouton et sa propre image, séparés des indications du roi.'],
@@ -887,7 +892,7 @@
     var L = S.level, out = [{ qui: '@roi', roi: 1 }];
     L.witnesses.forEach(function (w) { entries().forEach(function (e) { if (e.kind !== 'scout' && e.w.id === w.id) out.push({ qui: w.id, e: e }); }); });
     entries().forEach(function (e) { if (e.kind === 'scout') out.push({ qui: 'scout', e: e }); });
-    if (tokensLeft().scout > 0) out.push({ qui: 'scout', envoi: 1 });
+    if (!S.scoutsUsed && tokensLeft().scout > 0) out.push({ qui: 'scout', envoi: 1 });   /* ensuite, le bouton est sous chaque fait rapporté */
     return out;
   }
   function pied(kids) { return h('footer', {}, kids); }
@@ -903,11 +908,12 @@
       ])
     ];
   }
+  function piedEclaireur() { var n = tokensLeft().scout; return pied([h('button', { 'data-scout': n, disabled: n ? null : true, text: n ? t('scoutBtn') + ' (' + n + ')' : t('noToken'), onclick: useScout })]); }
   function carteDe(c) {
     if (c.roi) return carteRoi();
-    if (c.envoi) return [h('header', {}, [h('b', { text: t('scoutCardTitle') })]), h('p', { class: 'trait', text: t('scoutTrait') }), h('div', { class: 'dit', text: t('scoutIdle') }), pied([h('button', { id: 'btn-scout', text: t('scoutBtn') + ' (' + tokensLeft().scout + ')', onclick: useScout })])];
+    if (c.envoi) return [h('header', {}, [h('b', { text: t('scoutCardTitle') })]), h('p', { class: 'trait', text: t('scoutTrait') }), h('div', { class: 'dit', text: t('scoutIdle') }), piedEclaireur()];
     var e = c.e, w = e.w, txt = loc(e.kind === 'reply' ? e.reply : e.st.text), tags = [];
-    if (e.kind === 'scout') return [h('header', {}, [h('b', { text: t('scoutCardTitle') }), h('span'), h('i', { class: 'etat' })]), h('p', { class: 'trait', text: t('scoutVerified') }), phrase(txt, e.st, false)];
+    if (e.kind === 'scout') return [h('header', {}, [h('b', { text: t('scoutCardTitle') }), h('span'), h('i', { class: 'etat' })]), h('p', { class: 'trait', text: t('scoutVerified') }), phrase(txt, e.st, false), piedEclaireur()];
     if (e.kind === 'reply') tags.push(t('reply')); if (e.st.night) tags.push(t('night')); if (e.st.day) tags.push(t('day')); if (isSingle(e)) tags.push(t('single'));
     var left = tokensLeft().ask, asked = !!S.asked[w.id], sus = !!S.suspects[e.key];
     return [
@@ -978,7 +984,7 @@
   }
   function useScout() {
     if (tokensLeft().scout < 1) return; S.scoutsUsed++; sfx('reveal'); buzz(15); persistProgress(); renderPanel();
-    var k = 0; CARTES.forEach(function (c, i) { if (c.e && c.e.kind === 'scout') k = i; }); versCarte(k, false); tutCheck();
+    var k = 0; CARTES.forEach(function (c, i) { if (c.e && c.e.kind === 'scout') k = i; }); versCarte(k); tutCheck();
   }
   /* La demande du roi, relisible à tout moment pendant le relevé */
   function openKing() {
