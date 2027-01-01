@@ -142,13 +142,29 @@
     var im = new Image(); im.onload = function () { im._ok = true; if (Art.onload) Art.onload(); }; im.src = s; cache[path] = im;
     return im;
   }
+  /* Tampons par acte. Un lieu garde son type (« village ») ; son image est celle de l'acte si elle existe (stamps2.village),
+     sinon celle du royaume, sinon celle d'un lieu proche. « village@2 » demande l'image de l'acte 2 : c'est ainsi que le mode libre
+     garde les deux styles côte à côte. tampon() rend le chemin d'image, à passer à src() ou img(). */
+  var PROCHE = { pilotis: 'village', salines: 'mare', cite_pont: 'pont', marche: 'auberge', vignes: 'prairie', pressoir: 'ferme', peche: 'port', refuge: 'cabane_bucheron', dunes: 'colline', mesa: 'col' };
+  /* décor semé sur le terrain (montagnes, arbres) : à Karsa, des mesas au lieu de cols et une seule sorte d'arbre */
+  var SEMIS = { 2: { col: 'mesa', foret_sombre: 'bois_clair' } };
+  function base(type) { return String(type).split('@')[0]; }
+  function tampon(type, acte) {
+    var q = String(type).split('@'), t = q[0], a = +q[1] || acte || 1, v = 'stamps' + a + '.' + t;
+    if (a > 1 && asset(v)) return v;
+    return 'stamps.' + (asset('stamps.' + t) ? t : PROCHE[t] || 'village');
+  }
+  function semis(type, acte) { var t = (SEMIS[acte] || {})[type], v = 'stamps' + acte + '.' + t; return t && asset(v) ? v : tampon(type, acte); }
+  /* le type à ranger dans le mode libre : marqué de son acte quand cet acte a sa propre image */
+  function propre(type, acte) { return acte > 1 && asset('stamps' + acte + '.' + type) ? type + '@' + acte : type; }
+
   /* l'interface d'abord, puis les tampons et les portraits */
   function preload() {
     var A = root.ASSETS; if (!A) return;
-    ['ui', 'stamps', 'portraits'].forEach(function (g) { Object.keys(A[g] || {}).forEach(function (k) { img(g + '.' + k); }); });
+    ['ui'].concat(Object.keys(A).filter(function (g) { return /^stamps\d*$/.test(g); }), 'portraits').forEach(function (g) { Object.keys(A[g] || {}).forEach(function (k) { img(g + '.' + k); }); });
   }
 
-  var Art = { asset: asset, src: src, img: img, preload: preload, INK: INK, glyph: glyph, rose: rose, smooth: smooth, rng: rng };
+  var Art = { asset: asset, src: src, img: img, tampon: tampon, semis: semis, propre: propre, base: base, preload: preload, INK: INK, glyph: glyph, rose: rose, smooth: smooth, rng: rng };
   if (typeof module !== 'undefined' && module.exports) module.exports = Art;
   else root.Art = Art;
 })(typeof window !== 'undefined' ? window : globalThis);
