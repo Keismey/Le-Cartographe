@@ -295,8 +295,13 @@
   }
 
   /* ───────────── notes de mise à jour (la plus récente en premier) ───────────── */
-  var VERSION = '2.3.1';
+  var VERSION = '2.4';
   var PATCH_NOTES = [
+    {
+      v: '2.4', d: ['2 janvier 2027', '2 January 2027'],
+      fr: ['Six nouvelles contrées, du Marais des Deux Langues au Refuge d’Orlan : l’acte II est complet.', 'De nouveaux témoins : Nadia l’interprète, Maro la batelière, Selim le saunier, Anselme le vigneron.', 'Au bout de l’acte, une lettre d’Orlan.'],
+      en: ['Six new regions, from the Marsh of Two Tongues to Orlan’s Refuge: act II is complete.', 'New witnesses: Nadia the interpreter, Maro the boatwoman, Selim the salt worker, Anselme the winegrower.', 'At the end of the act, a letter from Orlan.']
+    },
     {
       v: '2.3.1', d: ['2 janvier 2027', '2 January 2027'],
       fr: ['Carte du monde redessinée : plus grande, peuplée de villes, de montagnes, de navires et de créatures, avec de vrais cadenas.', 'Cartes du Royaume et de Karsa repeintes : les lieux se dressent, les noms sont sur des étiquettes.', 'On change d’acte par la carte du monde : les flèches ont disparu.'],

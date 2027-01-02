@@ -8,7 +8,7 @@
   var ui = {
       title: 'El Cartógrafo', titleA: 'El', titleB: 'Cartógrafo',
       tagline: 'Dibuja el mundo, un testimonio cada vez.',
-      version: 'v2.3.1',
+      version: 'v2.4',
       /* carte du monde et achat des actes */
       worldTitle: 'Mapa del mundo', actSoon: 'El acto {n} llegará en una próxima actualización.', finishAct: 'Termina el acto {n} para despejar las nubes.', buyAct2: 'Ocho comarcas más allá del paso, donde se cuenta en leguas. La Jatún sabe qué camino tomó Orlan.', buyAct3: 'Ocho comarcas ya dibujadas por Orlan, con errores por descubrir.', buyAct4: 'Ocho comarcas donde la brújula enloquece. Al final, Orlan.', buyDaily: 'La compra abre también una comarca del día propia de este acto.', buyOne: 'Solo este acto', buyAll: 'Juego completo', buyAllSub: 'Actos II, III y IV', playFirst: 'Jugar la primera comarca', seeMap: 'Volver a ver la primera comarca', buyTest: 'Versión de prueba: la compra es simulada, no se cobra nada.', buyOnce: 'Un solo pago, para siempre.', restore: 'Restaurar mis compras', notNow: 'Más tarde', nothingRestored: 'No hay compras que restaurar.', actOpen: '¡El acto {n} está abierto!', buyFail: 'La compra no se completó. No se ha cobrado nada.', needAct: 'El resto del acto {n} está por desbloquear.', unlockAct: 'Desbloquear el acto {n}', dailyTitle2: 'Comarca del día de Karsa',
       openAtlas: 'Abrir el Atlas', resumeMap: 'Continuar el mapa en curso', dailyLater: 'tras la primera comarca',
