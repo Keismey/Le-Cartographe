@@ -202,6 +202,7 @@ def mappemonde(f):
     for i in range(4):                                     # un chenal entre deux territoires, sauf au col du Nord (actes 1 et 2)
         autres = np.max([T[j] for j in range(4) if j != i and i + j != 1], axis=0); T[i] = np.minimum(T[i], (T[i] - autres) * .7 - .9)
     g = np.max(T, axis=0); land = g > 0; quoi = np.argmax(np.stack(T), 0)
+    ile, n = nd.label(land); land &= np.isin(ile, 1 + np.nonzero(np.bincount(ile.ravel())[1:] > 150 * S * S)[0])     # pas de miettes au large
     out = nd.distance_transform_edt(~land) / S; inn = nd.distance_transform_edt(land) / S
     img = eau(img, ~land & inside, out, inside, (104, 184, 182), (24, 82, 104), big, gran)
     RX, RY = 84, 18.5                                        # la rose des vents, et ses rhumbs qui filent sur toute la mer

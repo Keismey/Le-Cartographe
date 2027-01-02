@@ -295,8 +295,13 @@
   }
 
   /* ───────────── notes de mise à jour (la plus récente en premier) ───────────── */
-  var VERSION = '2.4.2';
+  var VERSION = '2.4.3';
   var PATCH_NOTES = [
+    {
+      v: '2.4.3', d: ['2 janvier 2027', '2 January 2027'],
+      fr: ['Atlas : une contrée s’ouvre même si le doigt glisse un peu, et on peut toucher son dessin aussi bien que son nom.', 'Carte du monde : les lieux ne se chevauchent plus, et rien ne dépasse sous les nuages des actes III et IV.'],
+      en: ['Atlas: a region opens even if your finger slips a little, and you can tap its drawing as well as its name.', 'World map: places no longer overlap, and nothing spills over under the clouds of acts III and IV.']
+    },
     {
       v: '2.4.2', d: ['2 janvier 2027', '2 January 2027'],
       fr: ['Carte du monde : montagnes et forêts restent sur leur terre, le navire reste en mer et retrouve une taille raisonnable.', 'Les noms sont au milieu de leur ruban, d’un bout à l’autre.', 'Les tampons sont là dès l’arrivée sur la carte.'],
@@ -802,10 +807,15 @@
   function gestesAtlas(st) {
     var g = null;
     st.addEventListener('pointerdown', function (e) { if (e.target.closest('#a-hist')) return; g = { x: e.clientX, y: e.clientY, y0: atl.y, m: 0, b: e.target.closest('button') }; try { st.setPointerCapture(e.pointerId); } catch (x) {} });
-    st.addEventListener('pointermove', function (e) { if (!g) return; var d = e.clientY - g.y; g.m = Math.max(g.m, Math.abs(d)); if (g.m > 6) { atl.y = borneAtlas(g.y0 + d / W3.vue.px * 100 / .75); W3.cadre(vueDe()); } });
+    st.addEventListener('pointermove', function (e) { if (!g) return; var d = e.clientY - g.y; g.m = Math.max(g.m, Math.abs(d)); if (g.m > 8) { atl.y = borneAtlas(g.y0 + d / W3.vue.px * 100 / .75); W3.cadre(vueDe()); } });
     st.addEventListener('pointerup', function (e) {
       if (!g) return; var dx = e.clientX - g.x, q = g; g = null;
-      if (q.m <= 6 && Math.abs(dx) < 12 && q.b) choisit(+q.b.getAttribute('data-id'));
+      /* un doigt qui tape glisse toujours un peu : un geste court reste une touche, et la carte reprend sa place */
+      if (Math.max(q.m, Math.abs(dx)) > 18) return;
+      if (q.m > 8) { atl.y = q.y0; W3.cadre(vueDe()); }
+      if (q.b) { choisit(+q.b.getAttribute('data-id')); return; }
+      var p = W3.prend(e.clientX, e.clientY), b = null, d = 24; if (!p) return;      /* toucher le pays vaut toucher son nom */
+      window.Royaume.feuille(atl.act).contrees.forEach(function (c) { var n = Math.hypot(c.x - p.x, c.y + 4 - p.y); if (n < d) { d = n; b = c; } }); if (b) choisit(b.id);
     });
     st.addEventListener('pointercancel', function () { g = null; });
     st.addEventListener('wheel', function (e) { atl.y = borneAtlas(atl.y - e.deltaY * .06); W3.cadre(vueDe()); }, { passive: true });

@@ -34,16 +34,16 @@
   /* la carte du monde, entre l'accueil et l'atlas : un territoire par acte (x, y : son cœur, où s'accroche son nom).
      decor : ce qu'on y voit une fois les nuages partis ; nuees : les nuages qui le cachent avant, [x, y, taille] */
   Royaume.monde = { act: 0, image: 'mappemonde', mer: 'mer', W: 100, H: 166, actes: [
-    { act: 1, x: 37, y: 24, decor: [['chateau', 38, 32, 25], ['foret_sombre', 17, 32, 15], ['monde.pic3', 57, 38, 17], ['moulin', 13, 21, 13], ['village', 61, 26, 15], ['bois_clair', 24, 41, 11], ['phare', 64, 14, 13], ['ferme', 24, 10, 13], ['port', 47, 8, 15]] },
-    { act: 2, x: 31, y: 73, decor: [['montagne', 17, 91, 21], ['montagne', 33, 95, 22], ['col', 24, 84, 17], ['mesa', 47, 88, 16], ['village', 46, 78, 17], ['tour', 9, 79, 11], ['source', 12, 62, 12], ['marche', 30, 55, 17], ['pierres', 46, 62, 13]],
+    { act: 1, x: 37, y: 24, decor: [['chateau', 38, 33, 23], ['foret_sombre', 17, 31, 14], ['monde.pic3', 57, 37, 16], ['moulin', 13, 20, 13], ['village', 62, 26, 14], ['bois_clair', 23, 40, 10], ['phare', 66, 13, 12], ['ferme', 24, 9, 12], ['port', 46, 7, 14]] },
+    { act: 2, x: 31, y: 73, decor: [['montagne', 15, 90, 19], ['montagne', 32, 95, 21], ['col', 30, 83, 15], ['mesa', 46, 89, 14], ['village', 49, 80, 14], ['tour', 9, 80, 10], ['source', 16, 78, 11], ['marche', 28, 54, 15], ['pierres', 44, 56, 12]],
       nuees: [[14, 91, 27], [36, 93, 29], [50, 83, 24], [10, 77, 24], [30, 81, 30], [47, 70, 25], [12, 65, 25], [29, 58, 29], [46, 57, 22]] },
-    { act: 3, x: 80, y: 62, decor: [['monde.pic2', 76, 94, 13], ['mine', 84, 94, 14], ['abbaye', 79, 83, 21], ['marais', 88, 85, 11], ['foret_sombre', 71, 73, 13], ['cabane_sorciere', 89, 65, 13], ['ruines', 76, 58, 14]],
+    { act: 3, x: 80, y: 58, decor: [['abbaye', 78, 84, 16], ['mine', 83, 95, 12], ['marais', 67, 85, 9], ['foret_sombre', 69, 75, 11], ['cabane_sorciere', 87, 73, 12]],
       nuees: [[74, 102, 24], [89, 97, 22], [72, 90, 24], [89, 86, 25], [69, 76, 22], [90, 72, 22], [74, 62, 27], [89, 60, 18]] },
-    { act: 4, x: 52, y: 125, decor: [['monde.pic1', 30, 143, 21], ['monde.pic2', 47, 140, 22], ['monde.pic1', 68, 142, 23], ['foret_sombre', 83, 135, 14], ['val_perdu', 52, 133, 22], ['chene', 27, 130, 14], ['cabane_bucheron', 76, 123, 13], ['colline', 28, 120, 14]],
+    { act: 4, x: 52, y: 125, decor: [['val_perdu', 52, 138, 20], ['monde.pic1', 31, 141, 18], ['monde.pic1', 72, 142, 18], ['foret_sombre', 84, 134, 12], ['chene', 20, 130, 13], ['cabane_bucheron', 74, 125, 12], ['colline', 28, 121, 13]],
       nuees: [[26, 144, 29], [50, 149, 30], [75, 146, 29], [20, 133, 25], [42, 138, 30], [66, 136, 30], [84, 133, 24], [30, 120, 29], [72, 120, 29], [51, 117, 25]] }
   ],
     /* au large ; dx, vx : ampleur et vitesse de la dérive */
-    large: [['monde.navire', 87, 36, 10, { dx: 2, vx: .13 }], ['monde.dragon', 9, 106, 15, { dx: 1.2, vx: .2 }], ['monde.baleine', 90, 112, 12, { dx: 1.5, vx: .16 }], ['monde.mouettes', 75, 41, 9, { dx: 3, vx: .25 }], ['monde.vagues', 6, 48, 10, { dx: .6, vx: .3 }]]
+    large: [['monde.navire', 88, 34, 10, { dx: 2, vx: .13 }], ['monde.dragon', 9, 106, 15, { dx: 1.2, vx: .2 }], ['monde.baleine', 90, 112, 12, { dx: 1.5, vx: .16 }], ['monde.mouettes', 74, 38, 9, { dx: 3, vx: .25 }], ['monde.vagues', 6, 48, 10, { dx: .6, vx: .3 }]]
   };
   Royaume.feuille = function (act) { return Royaume.feuilles.filter(function (f) { return f.act === act; })[0] || Royaume.feuilles[0]; };
   if (typeof module !== 'undefined' && module.exports) module.exports = Royaume;

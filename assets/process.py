@@ -1,11 +1,21 @@
 """Découpe les planches Gemini, retire le fond blanc (remplissage depuis les bords), exporte en WebP et génère src/assets.js."""
-import json, os
+import base64, io, json, os
+import numpy as np
+from scipy import ndimage as nd
 from PIL import Image
 from decoupe import ICI, RAW, OUT, b64, remove_bg, bbox_alpha, sprites, portraits
 
 A = {}
 A['stamps'] = {}
 A['stamps'].update(sprites(RAW + 'tampons-habitat.jpg', ['village', 'ferme', 'auberge', 'chapelle', 'abbaye', 'tannerie'], 3, 2, 200))
+def cour(d):
+    """la cour de l'abbaye est restée blanche sur la planche : un pré à la place"""
+    im = Image.open(io.BytesIO(base64.b64decode(d['src'].split(',', 1)[1]))).convert('RGBA'); a = np.asarray(im).astype(np.float32); blanc = (a[..., :3].min(2) > 236) & (a[..., 3] > 200)
+    ile, n = nd.label(blanc); g = 1 + int(np.argmax(np.bincount(ile.ravel())[1:])); k = np.clip(nd.gaussian_filter((ile == g).astype(np.float32), .7) * 1.6, 0, 1)[..., None]
+    k *= (a[..., :3].min(2) > 190)[..., None]; h = a.shape[0]; grain = nd.gaussian_filter(np.random.default_rng(4).normal(size=a.shape[:2]), 1.6) * 16
+    a[..., :3] = a[..., :3] * (1 - k) + (np.array([170, 186, 122], np.float32) + grain[..., None]) * k
+    o = io.BytesIO(); Image.fromarray(a.clip(0, 255).astype(np.uint8)).save(o, 'WEBP', quality=86); return dict(d, src='data:image/webp;base64,' + base64.b64encode(o.getvalue()).decode())
+A['stamps']['abbaye'] = cour(A['stamps']['abbaye'])
 A['stamps'].update(sprites(RAW + 'tampons-eau.jpg', ['moulin', 'pont', 'pont_casse', 'gue', 'source', 'lac'], 3, 2, 200))
 A['ui'] = {}
 A['ui'].update(sprites(RAW + 'ui-outils.jpg', ['carnet', 'boussole', 'plume', 'regle', 'loupe', 'sceau'], 3, 2, 144))
