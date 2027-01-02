@@ -110,7 +110,7 @@ void main(){
   function peindre(o) {
     const N = o.taille || 1725, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), g = atelier(), base = { water: 1, paper: 2 }[o.base] || 0;
     if (g) {
-      const m = masques(o.zones, o.traits); if (g.canvas.width !== N) g.canvas.width = g.canvas.height = N; g.viewport(0, 0, N, N); g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, true);
+      const m = masques(o.zones, o.traits); if (g.canvas.width !== N || g.canvas.height !== N) g.canvas.width = g.canvas.height = N;   /* un canvas neuf fait 300 × 150 */ g.viewport(0, 0, N, N); g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, true);
       m.forEach((q, i) => { g.activeTexture(g.TEXTURE0 + i); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, q.canvas); g.generateMipmap(g.TEXTURE_2D); });
       g.uniform1f(g.getUniformLocation(prog, 'N'), N); g.uniform1i(g.getUniformLocation(prog, 'base'), base); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT); g.drawArrays(g.TRIANGLES, 0, 3); x.drawImage(g.canvas, 0, 0);
     } else {

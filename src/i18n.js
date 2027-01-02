@@ -5,7 +5,7 @@
     fr: {
       title: 'Le Cartographe', titleA: 'Le', titleB: 'Cartographe',
       tagline: 'Dessine le monde, un témoignage à la fois.',
-      version: 'v2.5',
+      version: 'v2.6',
       /* carte du monde et achat des actes */
       worldTitle: 'Carte du monde', actSoon: 'L’acte {n} arrivera dans une prochaine mise à jour.', finishAct: 'Finis l’acte {n} pour écarter les nuages.', buyAct2: 'Huit contrées au-delà du col, où l’on compte en lieues. La Khatoun sait quelle route Orlan a prise.', buyAct3: 'Huit contrées déjà dessinées par Orlan, avec des erreurs à retrouver.', buyAct4: 'Huit contrées où la boussole s’affole. Au bout, Orlan.', buyDaily: 'L’achat ouvre aussi une contrée du jour propre à cet acte.', buyOne: 'Cet acte seulement', buyAll: 'Jeu complet', buyAllSub: 'Actes II, III et IV', playFirst: 'Jouer la première contrée', seeMap: 'Revoir la première contrée', buyTest: 'Version d’essai : l’achat est simulé, rien n’est débité.', buyOnce: 'Un seul paiement, pour toujours.', restore: 'Restaurer mes achats', notNow: 'Plus tard', nothingRestored: 'Aucun achat à restaurer.', actOpen: 'L’acte {n} est ouvert !', buyFail: 'L’achat n’a pas abouti. Rien n’a été débité.', needAct: 'La suite de l’acte {n} est à débloquer.', unlockAct: 'Débloquer l’acte {n}', dailyTitle2: 'Contrée du jour de Karsa',
       openAtlas: 'Ouvrir l’Atlas', resumeMap: 'Continuer la carte en cours', dailyLater: 'après la première contrée',
@@ -37,6 +37,7 @@
       error: 'Oups, la sauvegarde a échoué.',
 
       back: 'Retour', leaveT: 'Quitter le jeu ?', leaveX: 'Ta progression est enregistrée. Retrouve les autres jeux de Keismey Studio sur le hub.', toHub: 'Aller au hub', close: 'Fermer', notYet: 'Pas encore', handIn: 'Remettre', erase: 'Effacer',
+      dailyPick: 'Quelle contrée aujourd’hui ?', dailyOpen: 'À relever', dailyStarted: 'Carte commencée', dailyCount: 'Relevées : {a} / {b}', dailyNone: 'Aucune carte de cet acte pour l’instant.',
       dailyPast: 'Mes contrées du jour', dailyDone: 'Tu as déjà relevé la contrée d’aujourd’hui.', dailyTodo: 'La contrée d’aujourd’hui t’attend.', dailyRedo: 'Refaire celle d’aujourd’hui', dailyNoMap: 'Carte non conservée', today: 'Aujourd’hui',
       dailyTitle: 'Contrée du jour', diff0: 'Facile', diff1: 'Moyen', diff2: 'Difficile',
       streak: 'Série : {n} jours d’affilée',
@@ -168,7 +169,7 @@
     en: {
       title: 'The Cartographer', titleA: 'The', titleB: 'Cartographer',
       tagline: 'Draw the world, one testimony at a time.',
-      version: 'v2.5',
+      version: 'v2.6',
       /* carte du monde et achat des actes */
       worldTitle: 'World map', actSoon: 'Act {n} will arrive in a future update.', finishAct: 'Finish act {n} to clear the clouds.', buyAct2: 'Eight regions beyond the pass, where people count in leagues. The Khatun knows which road Orlan took.', buyAct3: 'Eight regions already drawn by Orlan, with mistakes to track down.', buyAct4: 'Eight regions where the compass goes wild. At the end, Orlan.', buyDaily: 'Buying it also opens a daily region just for this act.', buyOne: 'This act only', buyAll: 'Full game', buyAllSub: 'Acts II, III and IV', playFirst: 'Play the first region', seeMap: 'See the first region again', buyTest: 'Trial version: the purchase is simulated, nothing is charged.', buyOnce: 'One payment, yours forever.', restore: 'Restore my purchases', notNow: 'Later', nothingRestored: 'No purchase to restore.', actOpen: 'Act {n} is open!', buyFail: 'The purchase did not go through. Nothing was charged.', needAct: 'The rest of act {n} has to be unlocked.', unlockAct: 'Unlock act {n}', dailyTitle2: 'Daily region of Karsa',
       openAtlas: 'Open the Atlas', resumeMap: 'Continue the current map', dailyLater: 'after the first region',
@@ -200,6 +201,7 @@
       error: 'Oops, saving failed.',
 
       back: 'Back', leaveT: 'Leave the game?', leaveX: 'Your progress is saved. You’ll find the other Keismey Studio games on the hub.', toHub: 'Go to the hub', close: 'Close', notYet: 'Not yet', handIn: 'Submit', erase: 'Erase',
+      dailyPick: 'Which region today?', dailyOpen: 'To chart', dailyStarted: 'Map started', dailyCount: 'Charted: {a} / {b}', dailyNone: 'No map from this act yet.',
       dailyPast: 'My daily regions', dailyDone: 'You have already charted today’s region.', dailyTodo: 'Today’s region is waiting for you.', dailyRedo: 'Redo today’s region', dailyNoMap: 'Map not kept', today: 'Today',
       dailyTitle: 'Daily region', diff0: 'Easy', diff1: 'Medium', diff2: 'Hard',
       streak: 'Streak: {n} days in a row',

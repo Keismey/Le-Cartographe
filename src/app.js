@@ -295,8 +295,13 @@
   }
 
   /* ───────────── notes de mise à jour (la plus récente en premier) ───────────── */
-  var VERSION = '2.5';
+  var VERSION = '2.6';
   var PATCH_NOTES = [
+    {
+      v: '2.6', d: ['2 janvier 2027', '2 January 2027'],
+      fr: ['Chaque acte que tu possèdes a sa contrée du jour. Depuis l’accueil ou la carte du monde, une fenêtre te laisse choisir laquelle relever ; dans un acte, tu vas droit à la sienne.', '« Mes contrées du jour » est rangé par acte : un onglet pour chacun.', 'Les vignettes des cartes passées ne sont plus coupées en deux.'],
+      en: ['Every act you own has its own daily region. From the home screen or the world map, a window lets you choose which one to chart; inside an act, you go straight to its own.', '“My daily regions” is sorted by act, with a tab for each.', 'Thumbnails of past maps are no longer cut in half.']
+    },
     {
       v: '2.5', d: ['2 janvier 2027', '2 January 2027'],
       fr: ['Nouvel accueil : une carte qui devient paysage. La rivière coule, les nuages passent, le moulin tourne, et une lumière remonte la route jusqu’au château.', 'Touche le tableau : il répond.', 'Trois nouvelles illustrations pour les contrées 14, 15 et 16.'],
@@ -536,9 +541,9 @@
       h('h1', { 'aria-label': t('title') }, [h('span', { text: t('titleA') }), ' ' + t('titleB')]),
       h('p', { text: t('tagline') })
     ]));
-    var d = new Date(), fait = save.explore.daily[Gen.dailySeed()], ouvert = exploreUnlocked(), c = carteEnCours();
-    var jour = h('button', { class: 'btn', id: 'btn-jour0', disabled: ouvert ? null : true, onclick: function () { audio(); sfx('pick'); S.joursActe = 1; if (fait) go('jours'); else openDaily(); } }, [
-      h('span', { text: t('dailyTitle') + ' (' + d.toLocaleDateString(I.locale(), { day: '2-digit', month: '2-digit', year: 'numeric' }) + ')' }), fait ? etoiles(fait.stars) : (ouvert ? null : h('small', { text: t('dailyLater') }))]);
+    var d = new Date(), ouvert = exploreUnlocked(), c = carteEnCours();
+    var jour = h('button', { class: 'btn', id: 'btn-jour0', disabled: ouvert ? null : true, onclick: function () { audio(); sfx('pick'); S.base = 'monde'; ouvreJour(); } }, [
+      h('span', { text: t('dailyTitle') + ' (' + d.toLocaleDateString(I.locale(), { day: '2-digit', month: '2-digit', year: 'numeric' }) + ')' }), ouvert ? bilanJour() : h('small', { text: t('dailyLater') })]);
     var suite = c && h('button', { class: 'btn', id: 'btn-suite', onclick: function () { audio(); sfx('pick'); if (c.idx < 0) openDaily(-1 - c.idx); else openBriefing(c.idx); } }, [h('span', { text: t('resumeMap') }), h('small', { text: c.nom })]);
     el.appendChild(h('nav', {}, [
       h('button', { class: 'btn primary big', id: 'btn-play', text: t('openAtlas'), onclick: function () { audio(); sfx('pick'); ouvreAtlas(); } }),
@@ -650,14 +655,14 @@
       if (!L) { lab.appendChild(h('button', { id: 'region-' + c.id, 'data-id': c.id, 'aria-label': t('region', { n: c.id }) + ', ' + t('soonLand') }, [h('b', { class: 'num', text: String(c.id) })])); return; }
       lab.appendChild(h('button', { id: 'region-' + L.id, 'data-id': L.id, 'aria-label': t('region', { n: L.id }) + ', ' + (ok ? loc(L.title) : t('locked')) }, ok ? [h('span', { text: loc(L.title) }), p ? etoiles(p.stars) : null] : [h('b', { class: 'num', text: String(L.id) })]));
     });
-    var nav = $('#a-nav'); clear(nav); boutonsAtlas(possede(atl.act) ? atl.act : 1).forEach(function (b) { nav.appendChild(b); });
+    var nav = $('#a-nav'); clear(nav); boutonsAtlas(atl.act).forEach(function (b) { nav.appendChild(b); });
     choisit(atl.id, true);
   }
-  /* sous l'atlas et la carte du monde ; chaque acte acheté a sa propre contrée du jour */
+  /* sous l'atlas : la contrée du jour de l'acte affiché (cadenas s'il n'est pas acheté) ; sous la carte du monde (sans acte) : le choix */
   function boutonsAtlas(a, pre) {
-    pre = pre || ''; var dj = exploreUnlocked(), dd = save.explore.daily[cleJour(Gen.dailySeed(), a)];
+    pre = pre || ''; var dj = exploreUnlocked(), ferme = a && !possede(a), dd = a && jourFait(a);
     return [
-      h('button', { class: 'btn', id: pre + 'region-daily', disabled: dj ? null : true, onclick: function () { audio(); sfx('pick'); S.joursActe = a; if (dd) go('jours'); else openDaily(a); } }, [h('span', { text: tc('dailyTitle', { act: a }) }), dj && dd ? etoiles(dd.stars) : null]),
+      h('button', { class: 'btn', id: pre + 'region-daily', disabled: dj ? null : true, onclick: function () { audio(); sfx('pick'); if (ferme) openAchat(a); else if (a) jourDe(a); else ouvreJour(); } }, [h('span', { text: a ? tc('dailyTitle', { act: a }) : t('dailyTitle') }), ferme ? uiIcon('cadenas') : (!dj ? null : (a ? (dd ? etoiles(dd.stars) : null) : bilanJour()))]),
       h('button', { class: 'btn', id: pre + 'region-free', disabled: freeUnlocked() ? null : true, text: t('freeMode'), onclick: function () { audio(); sfx('pick'); go('free'); } }),
       h('button', { class: 'btn', id: pre + 'btn-orlan', text: t('orlanNotes'), onclick: openOrlan })
     ];
@@ -717,7 +722,7 @@
     var st = h('div', { id: 'm-stage' }, [lab]); el.appendChild(st);
     /* toucher le territoire vaut toucher son nom */
     st.addEventListener('click', function (e) { if (e.target.closest('button') || !W3) return; var p = W3.prend(e.clientX, e.clientY), b = null, d = 27; if (!p) return; MACT.forEach(function (m) { var q = Math.hypot(m.x - p.x, m.y - p.y); if (q < d) { d = q; b = m; } }); if (b) choisitActe(b.act); });
-    el.appendChild(h('nav', { id: 'm-nav', class: 'trio' }, boutonsAtlas(1, 'm-')));
+    el.appendChild(h('nav', { id: 'm-nav', class: 'trio' }, boutonsAtlas(0, 'm-')));
     peupleMonde();
   }
   function choisitActe(a) {
@@ -1964,12 +1969,37 @@
     }
   }
   function shareDaily(L, R) {
-    var txt = t('shareText', { d: dayLabel(L.gen.seed), s: '★'.repeat(R.stars) + '☆'.repeat(3 - R.stars), p: Math.round(R.sc.score) }) + '\n' + SHARE_URL;
+    var txt = t('shareText', { d: dayLabel(L.gen.seed) + (acteDe(L) > 1 ? ' (' + nomActe(acteDe(L)) + ')' : ''), s: '★'.repeat(R.stars) + '☆'.repeat(3 - R.stars), p: Math.round(R.sc.score) }) + '\n' + SHARE_URL;
     try { if (navigator.share) { navigator.share({ text: txt }).catch(function () {}); return; } } catch (e) {}
     try { navigator.clipboard.writeText(txt).then(function () { toast(t('copied')); }, function () { toast(txt); }); } catch (e) { toast(txt); }
   }
   function openDaily(a) {
     S.joursActe = a = a || 1; openBriefing(-2, genMake(Gen.dailySeed(), a));
+  }
+  /* une contrée du jour par acte possédé, dès que l'acte a des contrées */
+  function actesJour() { return [1, 2, 3, 4].filter(function (a) { return possede(a) && premiere(a) >= 0; }); }
+  function jourFait(a) { return save.explore.daily[cleJour(Gen.dailySeed(), a)]; }
+  function jourDe(a) { S.joursActe = a; if (jourFait(a)) go('jours'); else openDaily(a); }
+  /* hors d'un acte : la fenêtre de choix dès qu'il y en a plusieurs */
+  function ouvreJour() { var A = actesJour(); if (A.length > 1) choixJour(A); else jourDe(1); }
+  /* sous le bouton : les étoiles s'il n'y en a qu'une, sinon combien sont relevées aujourd'hui */
+  function bilanJour() {
+    var A = actesJour(), d = jourFait(1); if (A.length < 2) return d ? etoiles(d.stars) : null;
+    return h('small', { text: t('dailyCount', { a: A.filter(jourFait).length, b: A.length }) });
+  }
+  function choixJour(A) {
+    var jour = Gen.dailySeed();
+    modal([
+      h('h2', { text: t('dailyPick') }), h('p', { class: 'help', text: dayLabel(jour) + ' · ' + t('diff' + Gen.dailyDiff(jour)) })
+    ].concat(A.map(function (a) {
+      var d = jourFait(a);
+      return h('button', { class: 'choixj', id: 'jour-acte-' + a, onclick: function () { sfx('pick'); closeModal(); jourDe(a); } }, [
+        imgChef({ act: a }), h('span', {}, [h('small', { text: t('actN', { n: ROMAN[a] }) }), h('b', { text: nomActe(a) }),
+          d ? h('span', { class: 'jr' }, [etoiles(d.stars), ' ' + Math.round(d.score) + '\u00a0%']) : h('span', { text: t(entamee(save.inprogress[idJour(jour, a)]) ? 'dailyStarted' : 'dailyOpen') })]), uiIcon('suivant')]);
+    }), [
+      Object.keys(save.explore.daily).length ? h('button', { class: 'btn', id: 'btn-jours', text: t('dailyPast'), onclick: function () { sfx('pick'); closeModal(); S.joursActe = A.indexOf(S.joursActe) < 0 ? 1 : S.joursActe; go('jours'); } }) : null,
+      h('button', { class: 'linkbtn', id: 'btn-close', text: t('close'), onclick: closeModal })
+    ]));
   }
   /* ───────────── contrées du jour déjà relevées ───────────── */
   /* La contrée se recalcule depuis sa date ; la signature vérifie que c'est bien celle qui a été jouée. */
@@ -1979,8 +2009,14 @@
   function finaleDu(seed) { var j = (save.jours || {})[seed]; if (!j) return null; var L = contreeDu(seed); return j.sig === signature(L) ? finalFor(L, j.map) : null; }
   function listeJours() {
     var el = $('#jours'), ex = save.explore, a = S.joursActe || 1, jour = Gen.dailySeed(), auj = cleJour(jour, a), seeds = Object.keys(ex.daily).map(Number).filter(function (k) { return acteJour(k) === a; }).sort(function (a, b) { return b - a; }); clear(el); if (veille) veille.disconnect();
-    el.appendChild(barre(a > 1 ? tc('dailyTitle', { act: a }) : t('dailyPast'), function () { go(S.base); }));
-    var body = h('div', { class: 'corps' }), fait = !!ex.daily[auj]; el.appendChild(body);
+    el.appendChild(barre(t('dailyPast'), function () { go(S.base); }));
+    /* un historique par acte : un onglet pour chacun dès qu'on en possède plusieurs */
+    var A = actesJour();
+    if (A.length > 1) el.appendChild(h('div', { class: 'onglets', role: 'tablist' }, A.map(function (b) {
+      return h('button', { role: 'tab', id: 'jours-acte-' + b, 'aria-selected': b === a ? 'true' : 'false', 'aria-controls': 'jours-liste', onclick: function () { if (b === a) return; sfx('pick'); S.joursActe = b; listeJours(); $('#jours-acte-' + b).focus(); } }, [t('actN', { n: ROMAN[b] })]);
+    })));
+    var body = h('div', { class: 'corps', id: 'jours-liste', role: A.length > 1 ? 'tabpanel' : null, 'aria-labelledby': A.length > 1 ? 'jours-acte-' + a : null }), fait = !!ex.daily[auj]; el.appendChild(body);
+    if (A.length > 1) body.appendChild(h('h3', { text: nomActe(a) }));
     body.appendChild(h('p', { class: 'lead', text: t(fait ? 'dailyDone' : 'dailyTodo') + (ex.streak > 1 && (ex.lastDaily === jour || ex.lastDaily === seedPrev(jour)) ? ' ' + t('streak', { n: ex.streak }) + '.' : '') }));
     body.appendChild(h('button', { class: 'btn primary', id: 'btn-jour', text: entamee(save.inprogress[idJour(jour, a)]) ? t('resume') : t(fait ? 'dailyRedo' : 'setOut'), onclick: function () { audio(); sfx('pick'); openDaily(a); } }));
     /* les vignettes se dessinent une à une, quand leur ligne arrive à l'écran */
@@ -1998,6 +2034,7 @@
         h('span', { class: 'thumb' }), h('span', { class: 'meta' }, [h('span', { class: 'nm', text: s === auj ? t('today') : dayLabel(dateJour(s)) }), h('span', { class: 'jr' }, [etoiles(d.stars), ' ' + Math.round(d.score) + '\u00a0%']), h('span', { class: 'sub', text: carte ? t('viewMine') : '' })])]);
       body.appendChild(h('div', { class: 'freecard papier' }, [b])); if (!carte) sansCarte(b); else if (veille) veille.observe(b); else file.push(b);
     });
+    if (!seeds.length) body.appendChild(h('p', { class: 'help', text: t('dailyNone') }));
     if (!veille) suivante();
   }
   function openJour(seed) {

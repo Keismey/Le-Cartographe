@@ -8,7 +8,7 @@
   var ui = {
       title: 'O Cartógrafo', titleA: 'O', titleB: 'Cartógrafo',
       tagline: 'Desenhe o mundo, um depoimento de cada vez.',
-      version: 'v2.5',
+      version: 'v2.6',
       /* carte du monde et achat des actes */
       worldTitle: 'Mapa do mundo', actSoon: 'O ato {n} chegará em uma próxima atualização.', finishAct: 'Termine o ato {n} para afastar as nuvens.', buyAct2: 'Oito regiões além do desfiladeiro, onde se conta em léguas. A Khatun sabe que estrada Orlan tomou.', buyAct3: 'Oito regiões já desenhadas por Orlan, com erros a descobrir.', buyAct4: 'Oito regiões onde a bússola enlouquece. No fim, Orlan.', buyDaily: 'A compra também abre uma região do dia só deste ato.', buyOne: 'Só este ato', buyAll: 'Jogo completo', buyAllSub: 'Atos II, III e IV', playFirst: 'Jogar a primeira região', seeMap: 'Rever a primeira região', buyTest: 'Versão de teste: a compra é simulada, nada é cobrado.', buyOnce: 'Um só pagamento, para sempre.', restore: 'Restaurar minhas compras', notNow: 'Mais tarde', nothingRestored: 'Nenhuma compra para restaurar.', actOpen: 'O ato {n} está aberto!', buyFail: 'A compra não foi concluída. Nada foi cobrado.', needAct: 'O resto do ato {n} precisa ser desbloqueado.', unlockAct: 'Desbloquear o ato {n}', dailyTitle2: 'Região do dia de Karsa',
       openAtlas: 'Abrir o Atlas', resumeMap: 'Continuar o mapa em andamento', dailyLater: 'depois da primeira região',
@@ -40,6 +40,7 @@
       error: 'Ops, não foi possível salvar.',
 
       back: 'Voltar', leaveT: 'Sair do jogo?', leaveX: 'Seu progresso está salvo. Você encontra os outros jogos da Keismey Studio no hub.', toHub: 'Ir para o hub', close: 'Fechar', notYet: 'Ainda não', handIn: 'Entregar', erase: 'Apagar',
+      dailyPick: 'Qual região hoje?', dailyOpen: 'A mapear', dailyStarted: 'Mapa iniciado', dailyCount: 'Mapeadas: {a} / {b}', dailyNone: 'Ainda não há mapas deste ato.',
       dailyPast: 'Minhas regiões do dia', dailyDone: 'Você já mapeou a região de hoje.', dailyTodo: 'A região de hoje espera por você.', dailyRedo: 'Refazer a de hoje', dailyNoMap: 'Mapa não guardado', today: 'Hoje',
       dailyTitle: 'Região do dia', diff0: 'Fácil', diff1: 'Médio', diff2: 'Difícil',
       streak: 'Sequência: {n} dias seguidos',
