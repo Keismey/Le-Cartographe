@@ -121,6 +121,12 @@
         val, roys,
         decor(f) { table.material.map = motif(f.mer); table.material.needsUpdate = true; scene.background.set(f.fond); scene.fog.color.set(f.fond); },
         pose(f, P) { const m = P.m = new T.Mesh(unite, new T.MeshBasicMaterial({ map: tex(P.src), transparent: true, alphaTest: .02, depthTest: false, depthWrite: false, side: T.DoubleSide, fog: true })); m.rotation.order = 'YXZ'; m.castShadow = true; m.customDepthMaterial = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map: tex(P.src), alphaTest: .5, side: T.DoubleSide }); f.g.add(m); },
+        /* images chargées, envoyées à la carte graphique et ombres calculées d'avance, une à une entre deux images affichées */
+        charge(liste) {
+          const q = src.feuilles.filter(f => f.act < 1).map(f => f.src).concat(liste.map(c => c.src)), ombre = {}; liste.forEach(c => { ombre[c.src] = !c.sol; }); q.forEach(tex);
+          const suite = n => { if (!q.length) return; const u = q[0], im = tex(u).image; if (im && im.complete !== false && im.width) { q.shift(); R.initTexture(tex(u)); if (ombre[u]) R.initTexture(silhouette(u, im).map); n = 0; } else if (n > 40) { q.shift(); n = 0; } else if (n && n % 4 === 0) q.push(q.shift()); setTimeout(suite, n ? 50 : 12, n + 1); };
+          setTimeout(suite, 30, 0);
+        },
         ote(f, P) { f.g.remove(P.m); P.m.material.dispose(); P.m.customDepthMaterial.dispose(); [P.o1, P.o2].forEach(m => { if (m) { f.g.remove(m); m.material.dispose(); } }); },
         taille() { R.setSize(W, H, false); }, peint() { camera(); dispose(actif); R.render(scene, cam); },
         montre(f) {
@@ -139,7 +145,7 @@
       const roys = {}; src.feuilles.forEach(f => { roys[f.act] = F(f.W, f.H, 7, f.src, false); });
       const s = () => vue.px / 100, X = a => W / 2 + vue.ox + (a - actif.W / 2 - vue.x) * s(), Y = b => H / 2 + vue.oy + (actif.H / 2 - b - vue.z) * s();
       return {
-        val: F(100, 100, M, null, true), roys, decor(f) { fond = '#' + f.fond.toString(16).padStart(6, '0'); }, pose(f, P) { P.im = img(P.src); }, ote() {}, montre() {}, encree() {},
+        val: F(100, 100, M, null, true), roys, decor(f) { fond = '#' + f.fond.toString(16).padStart(6, '0'); }, pose(f, P) { P.im = img(P.src); }, charge(l) { l.forEach(c => img(c.src)); }, ote() {}, montre() {}, encree() {},
         taille() { d = Math.min(devicePixelRatio || 1, 2); canvas.width = W * d; canvas.height = H * d; },
         peint() {
           x.setTransform(d, 0, 0, d, 0, 0); x.fillStyle = fond; x.fillRect(0, 0, W, H); const f = actif, g = [X(-f.M), Y(f.H + f.M), (f.W + 2 * f.M) * s(), (f.H + 2 * f.M) * s()];
@@ -161,7 +167,7 @@
     const but = (f, v) => ({ x: (v.x == null ? f.W / 2 : v.x) - f.W / 2, z: f.H / 2 - (v.y == null ? f.H / 2 : v.y), px: Math.max(20, v.px), pitch: v.pitch == null ? 90 : v.pitch, az: v.az || 0, ox: v.cx - W / 2, oy: v.cy - H / 2 });
     const finit = () => { if (!tw) return; const t = tw; tw = null; t.f.k = t.k1; t.res(); };
     const monde = {
-      val, roys, vue, accueil, relief: !!R3, derive: 0, image: null, pose, ote,
+      val, roys, vue, accueil, relief: !!R3, derive: 0, image: null, pose, ote, charge: moteur.charge,
       decor(a) { const f = src.feuilles.find(q => q.act === a) || src.feuilles[0]; if (f.act !== acte) { acte = f.act; moteur.decor(f); sale = true; } },
       sale() { sale = true; }, ciel(on) { ciel = on ? 1 : 0; sale = true; },
       va(f, v, ms) {

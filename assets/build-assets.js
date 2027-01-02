@@ -1,7 +1,7 @@
 var fs = require('fs');
 var D = require('./data.js'), A = D.ASSETS, G = D.GROUPS;
 function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-var DEL = {}; 'N5 N6 N1 N2 N3 N4 T2 ROSE ICONE S3 S4 T1 S1 S2 PO1 PO2 TITRE U1 U2 S5 S6 S7 PO3 PO4 PO5 MER TER1 TER2 TER3 FIN1 FIN2 V1 V2 V3 V4 V5 V6 V7 V8'.split(' ').forEach(function (i) { DEL[i] = 1; });
+var DEL = {}; 'N5 N6 N1 N2 N3 N4 T2 ROSE ICONE S3 S4 T1 S1 S2 PO1 PO2 TITRE U1 U2 S5 S6 S7 PO3 PO4 PO5 MER TER1 TER2 TER3 FIN1 FIN2 V1 V2 V3 V4 V5 V6 V7 V8 K1 K2 K3 K4 K5 KP1 KP2 KP3 V9 V10 V11 V12 V13'.split(' ').forEach(function (i) { DEL[i] = 1; });
 var REFS = { S1: 'tampons-habitat.jpg', PO1: 'portraits-1.jpg', N1: 'portraits-roi.jpg' };
 var byId = {}; A.forEach(function (a) { byId[a.id] = a; });
 function count(a) { var n = a.sheet ? a.sheet[0] : (a.portrait ? a.portrait[0] : 1); return a.sheet ? n + ' icônes' : (a.portrait ? n + ' portraits' : 'image seule'); }
@@ -62,9 +62,8 @@ var page = '<!DOCTYPE html>\n<html lang="fr"><head><meta charset="utf-8"><meta n
   '<style>' + css + '.ref img{display:block;width:100%;max-width:260px;margin-top:8px;border-radius:6px}</style></head><body>\n<div class="wrap"><h1>Assets du Cartographe</h1>' +
   '<p class="lead">' + A.filter(function (x) { return !DEL[x.id]; }).length + ' prompts pour Gemini, classés par ordre d’utilité. Chacun contient déjà le style commun : tu copies, tu colles, c’est tout.</p>' +
   '<div class="how"><h2>Comment faire</h2><ol>' +
-  '<li><b>Fond blanc pur, toujours.</b> Je pose les images sur le parchemin en mode « multiplication » : le blanc disparaît tout seul, l’encre et l’aquarelle restent. Un fond gris, texturé ou ombré gâche l’effet.</li>' +
-  '<li><b>Joins la référence.</b> Chaque planche indique une image déjà reçue à joindre à la demande : un appui long l’enregistre. C’est elle qui garde le même trait dans tout le jeu.</li>' +
-  '<li><b>Une icône ratée ?</b> Redemande : « Refais uniquement l’icône 3, garde toutes les autres strictement identiques ».</li>' +
+  '<li><b>Plein cadre.</b> Ces images sont des illustrations entières : pas de fond blanc, pas de cadre, pas de bord de page.</li>' +
+  '<li><b>Le format.</b> Accueil en 9:16 (debout), vignettes en 3:2 (couché). Si Gemini se trompe, redemande « same image, 9:16 portrait ».</li>' +
   '<li><b>Du texte parasite ?</b> Redemande avec « remove all text and letters from the image ».</li>' +
   '<li><b>Envoi :</b> joins-moi les PNG tels que Gemini les produit (pas de capture d’écran), avec le nom de fichier indiqué sur la carte. Je les découpe et je les intègre moi-même.</li></ol></div>' +
   '<div class="bar" role="group" aria-label="Filtrer">' + chips.map(function (c, i) { return '<button type="button" class="chip" data-f="' + c[0] + '" aria-pressed="' + (i === 0 ? 'true' : 'false') + '">' + c[1] + '</button>'; }).join('') + '<span class="prog" id="prog"></span></div>' +
