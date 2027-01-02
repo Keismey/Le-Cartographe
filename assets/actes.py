@@ -1,8 +1,8 @@
-"""Découpe les planches propres à un acte (assets/raw/k-*.png ou .jpg) et les range dans assets/actes/, d'où build.js les publie.
+"""Découpe les planches propres à un acte (assets/raw/k-*, y-*.png ou .jpg) et les range dans assets/actes/, d'où build.js les publie.
    python3 assets/actes.py            découpe toutes les planches présentes (les absentes sont ignorées : le jeu garde alors
                                       les tampons du royaume et les emojis)
    python3 assets/actes.py --voir F   écrit en plus une image de contrôle F, avec tout sur fond de parchemin
-Les noms suivent l'ordre des prompts (assets/data.js). Nouvel acte : ajouter ses planches avec le préfixe « stamps3 »."""
+Les noms suivent l'ordre des prompts (assets/data.js). Nouvel acte : ajouter ses planches avec le préfixe « stamps4 »."""
 import base64, io, os, sys
 from PIL import Image, ImageDraw
 import decoupe
@@ -14,6 +14,11 @@ TAMPONS = {
     'k-fleuve': ('stamps2', ['pilotis', 'pont', 'marais', 'cite_pont', 'port', 'marche']),
     'k-refuge': ('stamps2', ['vignes', 'pressoir', 'ferme', 'peche', 'chapelle', 'refuge']),
     'k-decors': ('stamps2', ['bois_clair', 'prairie', 'dunes', 'mesa', 'colline', 'montagne']),
+    'y-foret': ('stamps3', ['village', 'cabane_bucheron', 'refuge', 'chene', 'source', 'pierres']),
+    'y-mines': ('stamps3', ['mine', 'salines', 'tour', 'auberge', 'chapelle', 'abbaye']),
+    'y-eau': ('stamps3', ['marais', 'mare', 'lac', 'pont', 'gue', 'moulin']),
+    'y-ruines': ('stamps3', ['ruines', 'pont_casse', 'carriere', 'croisee', 'ferme', 'cabane_sorciere']),
+    'y-decors': ('stamps3', ['foret_sombre', 'bois_clair', 'petrifie', 'colline', 'montagne', 'col']),
 }
 # dessins ajourés : le fond blanc s'y voit au travers et doit partir aussi
 AJOURES = ('bois_clair', 'pressoir', 'source', 'village', 'pont', 'port', 'pilotis', 'peche', 'prairie')
@@ -21,8 +26,11 @@ PORTRAITS = {
     'k-khatoun': ['khatoun', 'khatoun_contente', 'khatoun_ravie', 'khatoun_severe'],
     'k-portraits-1': ['saina', 'ostrik', 'kesh', 'oumak'],
     'k-portraits-2': ['nadia', 'saunier', 'bateliere', 'vigneron'],
+    'y-abbesse': ['abbesse', 'abbesse_contente', 'abbesse_ravie', 'abbesse_severe'],
+    'y-portraits-1': ['maud', 'aubin', 'colin', 'garin'],
+    'y-portraits-2': ['lisbeth', 'sorel', 'tourbiere', 'meunier'],
 }
-SCENES = {'vignette-%d' % n: 'contree%d' % n for n in range(9, 17)}
+SCENES = {'vignette-%d' % n: 'contree%d' % n for n in range(9, 25)}
 
 def planche(nom):
     for ext in ('.png', '.jpg', '.jpeg', '.webp'):

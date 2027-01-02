@@ -1,6 +1,6 @@
 /* Le Cartographe — la page d'histoire qui ouvre chaque acte : qui commande la carte, pourquoi, et où en est la piste d'Orlan.
    chef : portraits de celui qui commande, selon son humeur (src/assets.js) ;
-   tant qu'ils manquent, son emoji. Nouvel acte : ajouter une entrée ici, une feuille
+   tant qu'ils manquent, son emoji. secours : vignette du royaume montrée tant que « scene » manque. Nouvel acte : ajouter une entrée ici, une feuille
    dans royaume.js, et les textes « …3 » (kingWord3, confirm3…) dans les fichiers de langue. */
 (function (root) {
   'use strict';
@@ -66,6 +66,38 @@
             es: 'Cruzó el paso en primavera, con prisa y sin equipaje. La Jatún sabe qué camino tomó. Te lo dirá cuando su mapa esté terminado.',
             de: 'Im Frühling kam er über den Pass, in Eile und ohne Gepäck. Die Khatun weiß, welchen Weg er nahm. Sie verrät es dir, sobald ihre Karte fertig ist.',
             pt: 'Ele cruzou o desfiladeiro na primavera, com pressa e sem bagagem. A Khatun sabe que estrada ele tomou. Ela vai lhe contar quando o mapa estiver pronto.'
+          } }
+      ]
+    },
+    3: {
+      scene: 'contree17', secours: 'foret_nuit', musique: 'fin-secret',
+      emoji: '🕯️', chef: { calme: 'abbesse', content: 'abbesse_contente', ravi: 'abbesse_ravie', severe: 'abbesse_severe', furieux: 'abbesse_severe' },
+      titre: { fr: 'Les Brouillons d’Orlan', en: 'Orlan’s Drafts', es: 'Los Borradores de Orlan', de: 'Orlans Entwürfe', pt: 'Os Rascunhos de Orlan' },
+      intro: {
+        fr: 'À l’est de Karsa, la route s’enfonce dans Sylvane : des forêts noires, des tourbières, et une abbaye où personne ne parle. Orlan y est passé l’an dernier. De refuge en refuge, il a laissé ses cartes derrière lui.',
+        en: 'East of Karsa, the road sinks into Sylvane: black forests, peat bogs, and an abbey where nobody speaks. Orlan came through last year. From refuge to refuge, he left his maps behind him.',
+        es: 'Al este de Karsa, el camino se adentra en Sylvane: bosques negros, turberas y una abadía donde nadie habla. Orlan pasó por allí el año pasado. De refugio en refugio, fue dejando atrás sus mapas.',
+        de: 'Östlich von Karsa führt die Straße tief nach Sylvane hinein: schwarze Wälder, Moore und eine Abtei, in der niemand spricht. Orlan kam im letzten Jahr hier durch. Von Zuflucht zu Zuflucht ließ er seine Karten zurück.',
+        pt: 'A leste de Karsa, a estrada mergulha em Sylvane: florestas negras, turfeiras e uma abadia onde ninguém fala. Orlan passou por lá no ano passado. De refúgio em refúgio, foi deixando seus mapas para trás.'
+      },
+      parts: [
+        { portrait: 'abbesse', emoji: '🕯️',
+          t: { fr: 'L’Abbesse t’engage.', en: 'The Abbess hires you.', es: 'La Abadesa te contrata.', de: 'Die Äbtissin stellt dich ein.', pt: 'A Abadessa contrata você.' },
+          x: {
+            fr: 'Isaure a fait vœu de silence : elle écrit sur une ardoise. Ses moines ont recopié les brouillons d’Orlan sans y changer un trait, et ses pèlerins se perdent. Elle te les confie : presque tout y est juste. Presque.',
+            en: 'Isaure has taken a vow of silence: she writes on a slate. Her monks copied Orlan’s drafts without changing a stroke, and her pilgrims get lost. She hands them to you: almost everything in them is right. Almost.',
+            es: 'Isaure ha hecho voto de silencio: escribe en una pizarra. Sus monjes copiaron los borradores de Orlan sin cambiar un trazo, y sus peregrinos se pierden. Te los confía: casi todo es correcto. Casi.',
+            de: 'Isaure hat ein Schweigegelübde abgelegt: Sie schreibt auf eine Schiefertafel. Ihre Mönche haben Orlans Entwürfe Strich für Strich abgezeichnet, und ihre Pilger verirren sich. Sie vertraut sie dir an: Fast alles darin stimmt. Fast.',
+            pt: 'Isaure fez voto de silêncio: ela escreve numa lousa. Seus monges copiaram os rascunhos de Orlan sem mudar um traço, e seus peregrinos se perdem. Ela os confia a você: quase tudo está certo. Quase.'
+          } },
+        { portrait: 'orlan_dos',
+          t: { fr: 'Sur la trace d’Orlan.', en: 'On Orlan’s trail.', es: 'Tras la pista de Orlan.', de: 'Auf Orlans Spur.', pt: 'Na pista de Orlan.' },
+          x: {
+            fr: 'Ses erreurs sont voulues : sa lettre le dit. Mises bout à bout, elles montrent où il est allé. Retiens vers où penche chacune. L’Abbesse garde le dernier brouillon, scellé, pour qui aura corrigé les sept autres.',
+            en: 'His mistakes are deliberate: his letter says so. Put end to end, they show where he went. Remember which way each one leans. The Abbess keeps the last draft, sealed, for whoever corrects the other seven.',
+            es: 'Sus errores son deliberados: lo dice su carta. Puestos uno tras otro, muestran adónde fue. Recuerda hacia dónde se inclina cada uno. La Abadesa guarda el último borrador, sellado, para quien corrija los otros siete.',
+            de: 'Seine Fehler sind gewollt: So steht es in seinem Brief. Aneinandergereiht zeigen sie, wohin er ging. Merk dir, in welche Richtung jeder weist. Die Äbtissin verwahrt den letzten Entwurf, versiegelt, für den, der die anderen sieben berichtigt.',
+            pt: 'Os erros dele são propositais: a carta diz isso. Um após o outro, mostram para onde ele foi. Guarde para que lado cada um pende. A Abadessa conserva o último rascunho, lacrado, para quem corrigir os outros sete.'
           } }
       ]
     }

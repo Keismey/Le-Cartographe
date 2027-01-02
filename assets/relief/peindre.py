@@ -192,6 +192,29 @@ def karsa(f):
     for rv in ([[55, 120], [47, 109], [34, 90], [16, 84], [-.6, 78]],): riviere(curve, rv)
     chemin(curve, R); masque('karsa', land, W, H); save(frame(fin(), S, M, W, H), 'karsa.webp', deckle(h, w, 88), 86)
 
+def sylvane(f):
+    """acte 3 : la grande forêt de l'est, entaillée de bras de mer à l'ouest et trouée de tourbières"""
+    W, H, w, h, X, Y, inside = grille(f); R = f['contrees']; img = paper(h, w, 35) * np.array([.985, .99, .97], np.float32)
+    big = fbm(h, w, 130, 361); mid = fbm(h, w, 40, 371); gran = noise(h, w, 1.4, 381)
+    west = 7 + 3 * np.sin(Y / 11) + big * 2 + mid * 1.6; g = X - west
+    for fy, fl in ((41, 13), (80, 15), (114, 12), (166, 12)):      # fjords : longs bras d'eau qui s'affinent vers l'intérieur
+        g = np.minimum(g, np.hypot(np.maximum(X - fl, 0), (Y - fy - 2.5 * np.sin(X / 6)) * 1.0) - (4.6 - X * .12) + mid * .7)
+    land = g > 0
+    for lx, ly, r in ((72, 71, 5), (88, 79, 4), (60, 79, 3.4), (92, 92, 3)): land &= np.hypot(X - lx, (Y - ly) * 1.8) > r + mid * 1.1   # mares de tourbe
+    out = nd.distance_transform_edt(~land) / S; inn = nd.distance_transform_edt(land) / S
+    img = eau(img, ~land & inside, out, inside, (122, 156, 184), (40, 62, 92), big, gran)
+    img = wash(img, land * inside * (.24 + .05 * big), (196, 204, 170))
+    PAL = [(150, 182, 120), (190, 176, 168), (206, 190, 132), (150, 150, 122), (196, 208, 128), (112, 152, 128), (176, 164, 190), (128, 146, 168)]
+    img = cellules(img, R, PAL, land, inside, inn, X, Y, big, mid, gran, .55, (64, 40, 70))
+    tourbe = np.clip(1.5 - np.hypot((X - 75) / 17, (Y - 79) / 11) + mid * .15, 0, 1) * land * inside      # la tourbière, hachée à l'horizontale
+    img = ink(img, tourbe * (np.sin(Y * 5.2 + mid) > .82) * (np.sin(X * 1.3 + Y * 3) > -.2) * .42, (66, 56, 60))
+    img = ink(img, inside * line(np.where(land, inn, -out) * S, 3.0) * .95, INK)
+    img = ink(img, land * inside * (inn < 1.0) * (np.sin((X + Y) * 9) > .55) * .3, INK)
+    img = semis(img, land & inside, inn, pays(R, X, Y, big, mid), ['sapin', 'mont', 'arbre', 'roseau', 'herbe', 'sapin', 'mont', 'sapin'], [(c['x'], c['y'], 9) for c in R], 18, 4.6)
+    curve, fin = plume(img, H)
+    for rv in ([[100.6, 104], [84, 106], [60, 110], [44, 117], [28, 114], [13, 115]], [[56, 147], [55, 136], [48, 126], [44, 117]]): riviere(curve, rv)
+    chemin(curve, R); masque('sylvane', land, W, H); save(frame(fin(), S, M, W, H), 'sylvane.webp', deckle(h, w, 108), 86)
+
 def mappemonde(f):
     """la carte du monde : un territoire par acte, séparés par des bras de mer, et du blanc pour la suite"""
     W, H, w, h, X, Y, inside = grille(f); img = paper(h, w, 25)
@@ -247,7 +270,10 @@ def sea(nom='mer', fond=(33, 128, 120), sombre=(20, 100, 96), clair=(66, 156, 14
 
 if __name__ == '__main__':
     import sys
-    A, B = feuilles(); mappemonde(carte_monde())
+    A, B, C = feuilles()
+    def acte3(): sylvane(C); sea('brume', (64, 86, 111), (46, 64, 88), (98, 122, 146), 6, 5)   # la mer froide de l'acte 3
+    if '--acte3' in sys.argv: acte3(); sys.exit()
+    mappemonde(carte_monde())
     if '--monde' in sys.argv: sys.exit()
-    royaume(A); karsa(B); cloud(); sea()
+    royaume(A); karsa(B); acte3(); cloud(); sea()
     sea('sable', (138, 78, 48), (114, 60, 36), (166, 102, 66), 4, 13)   # les dunes qui entourent la carte de l'acte 2

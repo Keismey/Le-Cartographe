@@ -57,13 +57,13 @@ var js = '(function(){var KEY="cartographe-assets-done",done={};try{done=JSON.pa
   '[].forEach.call(document.querySelectorAll(".chip"),function(ch){ch.addEventListener("click",function(){filter=ch.dataset.f;[].forEach.call(document.querySelectorAll(".chip"),function(x){x.setAttribute("aria-pressed",x===ch?"true":"false")});upd()})});upd()})();';
 
 var chips = [['all', 'Tout'], ['7', 'À faire en premier'], ['8', 'Ensuite'], ['todo', 'Reste à faire']];
-var page = '<!DOCTYPE html>\n<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Assets du Cartographe</title>\n<meta name="claude:search" content="Liste de prompts à copier pour dessiner les images de l’acte 2 du jeu Le Cartographe : tampons, portraits, vignettes. Chaque carte a un bouton Copier, une case Fait et l’image de référence à joindre.">\n' +
+var page = '<!DOCTYPE html>\n<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Assets du Cartographe</title>\n<meta name="claude:search" content="Liste de prompts à copier pour dessiner les images de l’acte 3 du jeu Le Cartographe : tampons, portraits, vignettes. Chaque carte a un bouton Copier, une case Fait et l’image de référence à joindre.">\n' +
   '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=IM+Fell+English:ital@0;1&display=swap">\n' +
   '<style>' + css + '.ref img{display:block;width:100%;max-width:260px;margin-top:8px;border-radius:6px}</style></head><body>\n<div class="wrap"><h1>Assets du Cartographe</h1>' +
   '<p class="lead">' + A.filter(function (x) { return !DEL[x.id]; }).length + ' prompts pour Gemini, classés par ordre d’utilité. Chacun contient déjà le style commun : tu copies, tu colles, c’est tout.</p>' +
   '<div class="how"><h2>Comment faire</h2><ol>' +
-  '<li><b>Plein cadre.</b> Ces images sont des illustrations entières : pas de fond blanc, pas de cadre, pas de bord de page.</li>' +
-  '<li><b>Le format.</b> Accueil en 9:16 (debout), vignettes en 3:2 (couché). Si Gemini se trompe, redemande « same image, 9:16 portrait ».</li>' +
+  '<li><b>L’image de référence.</b> Quand une carte en montre une, joins-la au prompt : c’est elle qui donne le trait.</li>' +
+  '<li><b>Le format.</b> Tampons et vignettes en 3:2 (couché), portraits en 1:1 (carré). Tampons et portraits sur fond blanc, vignettes en plein cadre. Si Gemini se trompe, redemande « same image, 3:2 landscape ».</li>' +
   '<li><b>Du texte parasite ?</b> Redemande avec « remove all text and letters from the image ».</li>' +
   '<li><b>Envoi :</b> joins-moi les PNG tels que Gemini les produit (pas de capture d’écran), avec le nom de fichier indiqué sur la carte. Je les découpe et je les intègre moi-même.</li></ol></div>' +
   '<div class="bar" role="group" aria-label="Filtrer">' + chips.map(function (c, i) { return '<button type="button" class="chip" data-f="' + c[0] + '" aria-pressed="' + (i === 0 ? 'true' : 'false') + '">' + c[1] + '</button>'; }).join('') + '<span class="prog" id="prog"></span></div>' +

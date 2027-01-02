@@ -248,7 +248,7 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px;
 input[type=range]::-moz-range-thumb { width: 18px; height: 28px; border-radius: 0; background: var(--red); border: 2px solid var(--ink); }
 input[type=text], textarea { width: 100%; min-height: 50px; font: inherit; color: var(--ink); background: #fff; border: 2px solid var(--ink); border-radius: 0; padding: 8px 12px; -webkit-user-select: text; user-select: text; } textarea { height: 140px; font-size: 14px; }
 .notes details { border-top: 1.5px solid var(--ink); } .notes summary { min-height: 48px; display: flex; align-items: center; gap: 6px; cursor: pointer; } .notes ul { margin: 0 0 12px; padding-left: 20px; } .notes li { margin: 6px 0; line-height: 1.25; }
-.note { padding: 10px 0; border-top: 1.5px solid var(--ink); } .note small { display: block; color: var(--soft); }
+.note { padding: 10px 0; border-top: 1.5px solid var(--ink); } .note small { display: block; color: var(--soft); } .note small.err { margin-top: 4px; color: #9c4a24; }
 .region { display: grid; grid-template-columns: 110px 1fr; gap: 12px; align-items: center; text-align: left; width: 100%; padding: 12px 0; border-top: 1.5px solid var(--ink); } .region img { width: 110px; height: 80px; object-fit: cover; } .region .nm { font-weight: 600; }
 #toast { position: fixed; left: 50%; bottom: 90px; transform: translate(-50%, 20px); max-width: 88vw; background: var(--ink); color: var(--paper); padding: 12px 18px; opacity: 0; pointer-events: none; transition: .25s; z-index: 80; } #toast.on { opacity: 1; transform: translate(-50%, 0); }
 .studio-splash { position: fixed; inset: 0; z-index: 9999; background: #000; display: grid; place-items: center; cursor: pointer; transition: opacity .6s ease; }
@@ -955,7 +955,7 @@ input[type=text], textarea { width: 100%; min-height: 50px; font: inherit; color
 })();
 </script><script src="js/three.min.js?v=8d767ddf"></script><script>window.STUDIO_LOGO="data:image/webp;base64,UklGRrQqAABXRUJQVlA4IKgqAADQ1ACdASoIAuMBPjEYi0OiIaESOdT8IAMEs7dyWxvAJnD0DdByRHZ+6/2/e+f08n/fv22/wX7e/Pzb38F+DOYrtLz5PMf1T/hf3v8rvl7/q/V15hP8M/nH/W/un+i7MPmX/cn9wPd+9Lv909QX+Z/+Drb/QT83X/ufu/8P37d/tD/9veX//+sr+l/71/Y/2L+HHiT9y/uv7Nf2ftyfLHsP/Z/+3/keEw1R/jf2J++/2r9ufyg+7n9d/n/yH87+AL+N/x7/Efkb/gP3I5BLaPMF9sPp3+Z/xP7Y/4/1PP6T0Q8QD+Vf2v/i/3HkYfT/YD/oH9Z/6f+n/cX+tfTL/D/9D/I/7L9rva/+cf5z/nf5z/IftV9hH8k/qv+u/vH+U/9f+j////i+672KfvD7F/7Kf/8h4wUhASmQOyKdSxgpCAlMgdkU6li9pHt/+wuv20D81MZBRbUg03rdxlKusyoNuCum3B9TlxegJTIHRoHzzRDxb2+IWK40rgE/B5QXlATTnh1LGCkICUyBQuJBEWxGO0ur7mHYyYgfHkTQjThYwUhASmPr9F7uis0t8K4del/hAXe+/T10O92b3MOOT9A7Ip1LGChxi9uR6Hsxz5tuLdSd9F/u2BSK5gkzus9DAiZDTOeCCDGulqWMFIQEcoyHte8tvImIhJbgTGFqZ5o1tbWSgRKhRBplTqWMFIQEoxn59yrnrXHLgpg1ZjSOnPEKbG0SN1NC2h4uL0BKZA7Ifw6ifz7cz0wDxi23s6Z29QskR4XkkBUpxbB+8Ie5j75rpkDsinUsPwOe3xVmAUBcsWBVzL3jEDWs+qYZ2z4KLSqEEQ7/rihDKjbLJ86t74l/Li9ASmQOnT8Jd+R1N7XoFBtzwQ4L+Vef/17xIqAxJvlYAhLe4sdE/uBPUkhMgdkU6ljBCfvbt7rOaJsuEgA5G/X1rQ4zcSz3H0bjTa6cB+3C2wJzR66ZA7Ip1KjJqTqSsJSJ7Ns4k9MENrDyupPSv6oQS0sRth7HS/Khi/bUsPwO+APurm+NGo8LsNBu1p4HF3ln4QpcM2Ds2FSqcuL0BKZArjpB3BhzAbg74xPPxap3vTcEcQNQCu0jKu4pMD/UhASmQOyKZXm/hy5+dgTShukNS+ZoDxbJKm1x+43EMgwmQScJEoJRrSdsOpYwUhASl9Zco1OPx57k4QG68RTGczMUFFbvv0BKZA7Ipy8m8mDumO354OFuMBu7CHDQa6sXdH3Hdi9ASmQOyKdSwpGehQTN1kcotqQabHu9JLQbkpuETVEKXeKdSxgpCAlMgdkU6ljBSEBbvlQxftp+iCbGGqtQ9TUWaq2zl0YaRnOugrZrjIgmDKUdQpESpiA8qMGLOdXIjrURPZlFdvUMnJ7bP8kofmjjwTHHrSSc5nZGhAO7sZaWu4SqFFoaD45MJMZt++t6zIQDCY99efArZujk+taekRSVYn7+pn+OXWO1kyNCKvXSM1f+UPpzWIGFCmUYzeOBrTwBKVy08FpZ49ueTLMTEeBX3rQagff4vtZaPSaL6iHNzDGVKFk2BaH9r0MQ8Q+Hma8CukEw3c9DgXsdZAZweF6JSUZkH5LjXKxC2399mx5m5OO0pi3E51+A/Jq4PjrJKuJm6SqZfM8edmOHIvvFFuuqbjvipCB1Vg/huaNB/HYg6zeQJtRVn5Oy1bmmrQqE4nGRDmt4h3dKkklCnRFTKqE3ulUIXX/duI5G7VBhmH5RVtSVLnAD9UxNobztHvDvs1BiB6sBWt0xelTloeg96L0nmXRLLVc05KP6XlCySXThNR9ia6TB9/TrK6YfaGzXg75U4tTpVw1Q5VFTxUqHyELyQ/SLrDqwoH11S0U0tSJR7ZGAsQXcXucCaIzU6bpVr/WBGolRt4iVTsBslU2s9o4kWE9hgNGpop0jfzb0vXAn4T1NdzkZyetxdFQC6nZs7FvRPpUtoldIkpH93WBnbzlXO+9bRm1ZpFHNpRrVQS+/xaJuoXoCUyBXr5dnun0C5XAhGFmAaqJu+vU8KLlqy2PDkhYblr7EqGL9tSxgo/Ed06WoekCQTXN42K5dVecAfMxV8i1mRXGwsWtv66ekYn/cXvsy/lNZhT8bFw/spPyZw/yHykDXFV3RBsB2RTqWMFIOpkY0I4SwowoZSSwpdDjNlz0dcbTclg5G+tvJFeaY6EGJmZy6YQwPUvD6C/s+9cI5tm1POX5rAPHLEL0GG0iUEoz88YKQgJTIHZFXlDF+2pYwUmvHlxegJTIHZFOpYwUhASmQOyKdSxdQAP7/qU2AAAABvVTw6JronwbehPgjlukcFKpSE4fFHJvRLlQ9x9u3vWtNXXZeaeWfSA8cn4InuNxCXE+vGk94UO30ctyv8gbv32uWAkqGysof47vb6bI8GWwnjASUD0AyMybUwWmFgVHL/3sqxP5UFW7dR17qvohthxq0WtTqVWLt5RSYEbCAmmmJgrz/EiV9bdolEtJiuW6XhnmaGjkp7AwChtskyDEVrLxBJ6xCAdHsN86XyaSf8G+goYlLw4wn0VIoIqdjRe/UPsUatXCKPdfYFTn2IZU6jeph470b+A48iLmtIcA+k4AOzIDHcAAzug4EnCa/wZG0Azku1rtT50pVyFTsBu1WlxbJBMUH2eWDS23KD68IJt3kM45jK43m5elEh7S46JCwet1F9a+CDSd5fH39X9F9x3DAQGUZwU1MKVyzcL0sCkNrjCJYAXPPtCLYCgWApeboAjknBiViT06Ggkj4zWISk0JWF20pzHT02p5sdX9Vt7V8DqDsokHsXB0WO0qy+xc1xxJjHIrCW33xE5lL91WwTXhdaqYSID/c3T3l+kn+cbTVYd2mfVdefqGNvR72av0s/ACR0zoYB8vT+d+YnjG0gPN78CXv7jWLHS0hFsNFQB1/1++ZjRzLJR/8adOQcrpPguHFd0fhHq3V24YaQQZj0sYjvIjOMExooFTw5g0b0oKHZp+4EPmsTWEHld1Q2Hx5ZKaEN8G+VMk6itJJDfg+b9sVstj6i2Ghflx0n+R14hS+LF/XY/B18d0BYSYMAEFX9aKV2xjUQtbr7TdkKoTQc+BBjUiDm8see3voIr3iKvY3W7GQ1lzIpDlowKbPjfNLjjzofiRc1rTzPFTmjgFeoRkEs5YnB+6i+ddXqUAU8bIuRqbLb4ofwv5w+FdNdQRUdhvKzD59g3v2ydu2LQZxXZiyQXFzz+4jOLkLXvN/+RtqfHAEGAnowRVoxaXvzTY/Ouzs5a7sKDRVeP2p6GlRRLWEectsByrMcPP0qSxXSOu5neKRFDq8Xc8uIxTi+WyxvXmgtskqeXABcJa8r0ILgrjtVQky8b4Vn/sprD4eeElxT04KDEoZJ9y9Zqx4um79MrsGOxAeANWkcWgR4fnqpY8xOC+S9VcYlX30GHhvKydP6dgsctaxNjSQbM+992XtIZ8r2h3JaLxvHU6c4ywE0XL+5PKM80hji8U5DlSn2gkt6OAYMYuFNgB7oGtAY/ru+aDTGAf4rqGiqGdkl0gd4MAE3Pw2Evdcr91RNCKI03q12GqJBRJiHkvUSf2qYzWZvWhArrJRGW4U4R+YEMbEYS00HeYWi672GS6t0SHI9MlfTPwnDjHFttnvCyf20V9y1YViOHfcydt0U1M2HrdoAMN1AbfJ++RMJ5/LOzBRrOy/Orhr7VdB/dgi/JCIILHyXm2s0CiAGOwpeR4QFP7S3v6fyIOf1eXFdGZF4giMFzYEeVH9Pr2xI/7NbQWEM0rHj8dV3i3nUFwoUi73XmbiL2prfE4VFcGsvk8mgA1Rc/k8DIgZshjICnczanzeIo6U9+eE8857umCCn+iRbgktYDmx0ACFJlrgARThMlUeImugME2wR5yY7B8qrDuE0cZFBl3ffFnuiio1mqlL1xdRzUFLvqEZsCsvU5nU+EP0FOHqRnoH3rUmyEnIh3SnDi2S2U6GYh7tTun35jfY4iNbsdHytOi0ontWMalT0TgeKCoiazZRuz5mZALglnOoXi/UotErEOg58r37ysVWJlwVAoqQOFa1+WpeXdX+IWlg+woh9inh8xXmqZSQPokuJ73TYSpHQhTc5CV50GiUBqyAcoTAakyL8pg6bi5gfL9khE0U6ZDmTRnRz9nVGoNvzFIDfFjLT59tYk6X7qPJWtEpGAR+PvltwS0bEGN7LNUCbJuWjX67xo8xkJHjo4ukks2VFu/xArggbB0Cq2MBSQZSg/aU4qJZFZdLKgnhNG2M4FnHDpSHVqlQqDCehPKT43fx9BaJwoseGxOlUrkQ2NJgV27ZLwS3YQDozaniczbBZjdQaFFLh5uWNo/sMWOmbD794bjGC+u1O6cASmRXKuE5v+x0BitrgGd5d5XHXI3LuF6PneANajStqj2BoTHguTOw1l6i/0nj/EVJ3UA9jn/7N/at3gl2F1MukZzj5VPNo+Lo6GLzlyHOs3EPkTI+n18qnJWKzURScOa5upRrro8oA9LcLm2QTVE0njwCNW+05nKd25U4ShuwqHRNndFHQ3S6sBrMIfAGZMJ2Wh5e0l0wxan6cDixE+9FDIn+L+NVJemdb9aCYVP7/W2HQC5XRrK1ePzrpjMBnwmiIWdG+3zVSIPq30TGVDxizXcfiB+kQXF2ZH0HZolf+jpVY0B3ucnxPfaLEolku4Y80PYw1cYnTzJhPtNzTazSaOM3rDI5kPrh1aHA7Ce1/WQbzLIw65ruSM15amA7YRP9IuXJ2iwR/DLmLxQqNjAjVRNMnzQiWyMYAr8fl/3QAagEM16nsRZkqwjgrHd1D109Hag/fwzN7fDbd1tOV1H60VC4QADRf4iBZFkBOr8r/EXIdMtnauE5mrAV7PU6LDSINnzSLAxIwpZ0Gx8lif1SnmqeLkXu++wQyGnkUV5xkhBqVyKjPfyQ9+0bD2jM+7uv0lh9ruFIL6nj7umgEslEMLWDTxdhmfvMbkbwWn1b6V0mu/CfOKPQ6CFSeR306F3OOzPEXgNc9Y0jl+AkFWnWNlW41F9fGxtUvzQ0kwa9ih0SQsTJRTJYkqa/6KnZGSpsJkN2XWM/NIVRKh6+4RN3eEMe8CSnwaIoLtdBDywdC8w/Kfh4+318j1KQizT47mS3vYK9rbMLdlyyWIcGh1ofjuNAMHZsQ57tfGVFZEhiAsMoq8878GeuXqFB6OLQq2KUfbHs3oZAwo7om6myg+LeHkksMLfuCsY3ms+znGIZl5seQd7lmnrNGScDzL6csXeUTtQdFqmuc54XbogAIsiKIpygY8lwLBI+Y6qEYEhfFnBdViOKSXHWYzZ9Gxb8ArBPl/4c05iOWTMUOYH8E+xgIL/LAvLZQEKthwbG2W7UEkvFKQpteWDNLTnZQ5TQGi8E54zxlvQ/NH5MgHmvExrnIuPQJNcR0IZv284wxpI5+zGQDjJrVBd9aPKJmK319rd/bzrOmJEx0bWri8LbhVYjGaL95yON0sMmfK+EZl+j9uX0Hb4j9k8UhfO83HZQL8PlMomXH//F1gPz1zjbvpYm2esXHfv5fQRCpY2j0MyxhvPnYVdj5a+Am56PKtBXgJWdAEiXugCOZrHzv5fX4LYcN1FpLvg7DYXCc+Hq8woLG6wn//4PvT06QQCTrH8/7n47xBLINU4jxGvtmwCxfJ2s531MFjrUd1xgcvAFaAIOqwj4aySzIY6mWuojcg+NhSnICPnHVETpSE656HUzi6UzCu9WTQoF5Y6cRBKpoSetV24e6FmBAkg4mjKeCbfDWLcVzIM+w5McYwREAFNvkrkogK8foQVB7FRrd+str/bkqXLlj1ev4h6Jn6Rm9WGaApPra5CuN36hWuX0UyXMevqjJ4rQ2PV/SQV8AjF3mgKOLkdeTDmQ5A5z/tej/0hbwWEO76l54fxLoc4LtQc3OSVsaY2WsPDvjK8eR3fDk39B+nqxXsggDfUTHusblekQWReO0qAsEp5wWCLG6n9tfvX+d9jklkeIPesPGb5XhenkDP3vSfOiLTEO5g0YIRq+rENeXk+qTKATMohk1EM/w0yeiU+bsy9sPBxb/y/VY/yuaOdA3j4QHmuDANirBN02Ehd3T4r0sDlO/8yeVlQer5j6q0oDvFRxE2NILkHkUk6XG+eZAFjNvrNvvI0dEcmhWK79FlW3mAE5l3cXSFyTpv9mepK5zYTJ7i28nht+GKFY06t7AGm0gUnKuB0LweATnF1mysxMp2kZBwls+VV5ed2crGhWaYomQA2Qy9ftsozL728SLxiJtL26ijuDgVpZseN0GVd+xMvJSchi+Bdtr1dK4gND9qbGSVxEBpHciy8/zpyiRvGdEIOPB9RLHrVF4Rc61Vb3KSuc/KD2ZEgnjwnSQYRbWDJn4iGvRgN9Fcdk43VQAFftWecPuuqKV8UitbXXJSISPzPBtdjydTCPTRXDuDCXhRJ7kclwRzOeEYY136rO6em0UW/txubfTevCn6aj0ptSItPQhRKu9HJJZVDXZlZTxsoV/Rb4rCjMxk04x76TJHe726gz9flIDZePL/Yn71xJDFnuLIjR3MaolIvEGP+72SKG4Tw5VQ+2SXWgAhqhPWzmqmHYXmV19GmXLuRdf2HRC2GirpsMm9OfvMCFZbkr9RHBR31w3Vz9WMpEJiRmV1qCo/iOd8wiZ3Rgv1GZX6bMTekvnE17xHjQd1XQgAYCbm87hiv6i3CqPJVVJckK2khNY4q23nGfCn+OtOurEmJoF3E1iWyKSCr7xkz2v08bMJTJy8Hw2rSmXz7foq4ALmjACYRvNHqVykKS/WFZ2gpjfrtRGgiJ8558H2gXV6goOb3+DVyzynddzjZRft3iKnFqgz+wThnFBoApZvAi9NMpr113vMK0kQmDW9JEnElNQBOS4YR05ERioxZn/wv7p8v+6/IVvid6GSJCT2BY4oCE9qiv/r71XCUkgH0sUGK+8ieskO3KEYU1CzWbzeWmb8HPxFvdBBaNKwzjnGiHs/6Q3p3JyWQqtkk81Aazuw379cbhj+yZBGuGsxvYe+OhdfXNCf4qkHsQBvYYf6boK5AIkwRsdmD6itKildXPlPUCbjEFIcH0tHrqrcHcS+gP0wfJRyxUS3zok1S5tJnTs/EivmuradWNd5kn9bQeesXEAOtOVwB8/4O6gR91cbCmL+rH7DeY/k6A7C0rhXdvEZoRAgAAALXLDOsNteeRFKbq2g6q2nnGjz55EtqsTfgE2zOusTcdUpo/d6P8MVSXJ93GtYpqxNoht8fuVQVvjxC/vtYqp7+5FVyxxv5U4fFOLBba/3GDA4Ni1oY7+qSWTqX0HawqE29OkCc6AhB1HoGCrMLSTXNR1M6pIG5/m72PwQgeHTn28ZcYhpN1EdR/or+DLjZuRHNO9LERBqm//PItWfe4vPZV4ztS58js+Ee+D9rRU4PiqqGXpCbwmFb5Xftjael7MkNAAAAAAALNevANrU+qI2pNBi5XN32WaeFTNTkjVRCOCj0StEJ/a0QWaVDpbXZLusA9emu4/a5tTEpdGjazywenGIuMpUUABh7RCkg800qZCycedAudmzE09d+g/1pdjk1ZIN6DkowzyqxHzhGWGYUtFkvpsEljctLIlLM1nyMlU4mQKVPddHlWKlOZmlIOPjIYwaDPHEaj1ynuwWHJOfDIo+MjiBdYG2tuRit+wZ/vadqbqlAhxnLyVplfMauZomN522ay2l6AGhPGRbP5TEMSWGcAhjRV0fd17+l6G1v+QFXhYJT5Ij7OQ1DM9yLT9umSHIuZP/fC7iGCmTAYHIeAmhEdVmw5sUwjsg2F119sijZiCeEg5Wk4qtOZwu7r8NCfuDFnhYeUcSy7OIP8gRt8AJ5AvUpmTScJVYoen7uP67h9lti5j5AGvWQ6/gdYUZclzj6mIVt13JqX55sKekSIBojaY4fqZNoHCBF1k32jHlRg34O1zWgEXifuamGJ5rVbbKTcRKlJi2p5pM7H5obvxR25tr5HPnjKJ2MOgP3SCWdLE/8uRjrVtjqhqTBaRQ2DkDC4UCokvSi+cPr67/eECGnKdHt+s6sUDDjgkXm0pFczem1HV9wRPl4uSPYyeuABN2Ocn23YEl/gbcLk76IutIuPsp0C0dYBfwrmNSewxvSMxy1PMnbCoGy/oNFuP6UrXwJ2e2hV11HT9xmeA2X3ve6iNOE/pX3b71FudUobaUHsO/XwUE2VVfQSpYbFpXyfSBHYz7iOq5u6ELb5fQIPnY4zNmr6xpIFAu6dgcnIdAgov5+CMf/6nBOWkFcCzjCTQ26MvhfwXftftGvPUQXKUV5mpDgTaSYCJBjTtaxl6vc9imCHtxomUCsbUhBuxstUGJWC8HkzW/0ZY0xvYZHBotCdvAXwuydQ6tarU9ul5paHElYlLecMl3tb+83mPhIULN8sqmKOOIkR6j3xQsc6XrdgjhQYQbTcmfMxc05MSMtf0KPMDsvNRa9T2BK3Znx/Yfq4yC/+JkNcMCJw9Fb1kY/u0Qlqv2sn/rr35drzEoA9cLS24LAN9jEIos3Y71mQjsduR/3h/BEFmFZ0jLFF06Raqr3h6VspmFaF6/M0MWOoMAy5zY3YQ7brO1hp+LgjyHpEJdPB9txogz+7cqQxDJFE1y6ZWvPILiT4KBz8CBWC+Spg3358X66pRFzWkcNa1SziGU181REqz8wSH0vwJo/Pt9NYJw1KObmeugfMIwsasg0Pd8wh37mu2P6vf7m/mpb3aUYEHTKne1wlVsnd9Mc0NU2qDVKbwkScd5m8hRSaD15lTtUKWCvYcU+zzwcnWzraQ0skQn4yh+ilYHSCvStpTTtMENF6YXGRXXnWVy32JTIYxZCoLd5aqlXo2deWzTgIv/klxSCnjaZ12SWSpml8aPE/ewX48mtFq0j8F3unaBQK9Zin1OqkNgP6pOo5kSIER+htn5VY4gXkuciDgvJZU+YXpBQ6eWxpUatg/xgay1a5zHJ1YZgbW7nZ7HLWdgIhV1Xbvo18Dkc9HhtujIBDTgtQvO7JeKsYV5HEeUelTMBEN3y1NVTidouwRYSyAa1e9l5JVRM9xi3yMk54kPW6tgU+5ZnNjh0beHgaq4GN/Ha/bRrHZemREeeu8CpmSBT91z1nzDYrn76P1vmvtpwY4vqKEFc52Fy4TrQxl4H+IZME5Q9K4XrJDav/j/62fCSYuZAeyaY91wwv5ycs+YXYa4h7BvHKVaK88tV5C8rZgg5YcVhxnsjlBUaVkG8P8wsI/jvVgB5gvqc9LZyH1/oIzbtwqsqQdBgFPduoU+M76e81ldg+NCtz0bvoXz2hrPFtDtgK0DtPzkTGb1H9uxRPWYG2nJsgvPvDyHPgCGDCJzaoGDustvdVlJD1FSPkDvFFOp8Z8/f2jzxx0/K7EQELqCw3HJCQaoqpb/lfJDS2HM3H6jDb4jV3OmcUWJjKqW1LtNR97HxlFKl2z3IaLhDfVEYhEQurSJdqHdFe9v4mz4/x1+WAzTBZ77F559mytR38K+xFxZi0BZ90WYuTI1jQGcDQX63bhG2U9MTa7PpmdAMNCnNYyx6mysdo3WYti6VcDOzRC7Wxp70bgna4fVxiBDX+S5VIPvd77G2fLDv8Ozuaa1AO7SA1dc+RirEhG3mtPiT2LfEqiWiY40rPPp3GigKsFkFWbCa6VZ0HT9VhtUKckPMu5Vyp8KfyU8q6C2tubS3ZBK1LL7qfqGUgq+vEn0y9XYuxOMHVzH/VEEDuxPiiRI2FIRsdnBvigoBMarMqmoRYI9LbCMkECPk22hIF6CNDBODzs3ZGlSdH0JcjER8YlgD4C4SptXKKQdaYGYhuccOvQsVJzBPBniO6yGN3BSXLSl3u12Cj2Ms6J8qaG2cXE/hCWzTXk9Qb3Ek7HrMVdJdz/G1d+L+b3Zd2AM/cp3XL0rj15WUxg36Xr0ZWJRD3ArYnCUx+scv4h1UfHAXEfc85o7LDrjmbm3vdeFDpo0WV3JVgh8reKa7k/To/LCbuA3+5YtXh/wyu/yK4KEihCsxx7K4IPfNziwxHzH1Xn88hioYxUaft7B+5aYwyJji+U9ktshAnhdB6GX483v07kuFkoAank49L6+O3cpj+VBa87Zk+BGrbhNrm4PLC/1TqrfUk71wiw1/0fIiwC0xY9NjA+KW6Nv9YS1CBl3+z+DHKo+5Ub7q0V7bqP4TpYQ//x7uV5JpRxVV/7hEfLeP8XyqBbzMwNxZ2Pp5TrBIcNFf/oVl5q+5/gFLecGWpy2vdxELRgjJGqS3OrxXAEMu+a30cj+J+uhWJaD67ISEnKpbHMzAeN/+LhLrxmQoncLURKloQgCmGT1GB2qiez6JghQPqTTKoS3d9IdBDe8Eb2cyZtyNvoei4WywuEQu10GB/nESTTySIKoGra4gxGXihx5Sog+X+aIjObXvNQObE4Z/990ntn/pbSbCOLD7cYdDum1mHNb7w7z2ygZs5tPvsoImW3M5El1hXvDMEyeVpq2Yna8eFYKj/aZSzo/wDPp6VzPWkgxYW8a28uB3jXfw1EkDV/qABWgSz1MN5Duzcn61ht1Urq21rTNEHeT3t21V5PNA4AmXCxiT4U5n4tF52cYtTPYF+QG/goq32nX2GTX0RgVrXsLa6UAq8ZLfr5yvueE38xsZw1tZcxAHWjbf3D0GKOlux5rVGhX3PZqQHMDGEs5xW0OpsCqO4U6NvPaBEhXY4IAMwvFxVqluMp1jy3woxKknt3BCPUkl94bWxANOjJurWRHwGN7e9ZHlA8aBPZ7O3ou6hzYWUHW/VMJ7BCNHgQGgseqUtK4OAbRWyrbRkJyucR495sWAdV/Og8KRSfACUJsPDSFGHc82tpLwxlQRM2C33J1dcAzjtpJKncAGsF5/P1JrxrM5OjNMgH5FU+IEdTrVEHRW4fCwAbjvR/OTTzm0JtppEwnbotFXvpLF7sUE0BLO6AqGHH+caeiymjkuAsef0jM4TcZJl7On8Fu38lYYacJOgcgX2HZBRJMTHPPz8t6skCp2mNK1KV7ugWn2XIrvxDgSxw90jvmzgB44yXU+KK/AnjmgdwufjPiKkfZBGi+KZidKvisONhanBx71AIp/BqEtAhw8CME1egMIU2beTyiU08kJOVyyf3EL5X/fNyAInRU0mAGtV9uFUqHdvAH23zcmiicWQPVT0HaF1+B7N04uShycZonf8YPT6pi/JAN4iITSr3kCW8NdeQL3w6nKBLD/0ozUnR5aNTE4XktgHi8uK9hcY747gHLuB1Ohzplfcw0HnpcxYEXIrWjSH7P+J7/0pgsNFn/gy/T9BJAS/v5Lru4ya8eAJA1kBB2jIHvIqjBz+9Ia4QlaJyA+07LL+Nqe0aS48EUtIUhaEC4VBjrjE8WvL4FwGiu6K/oB5zdjP9UNu9bDnCF/2tJXYJVUjro/xQo5H7Y7+4Y1PA//FNLtVVyzOLJ5SRv+RvK1Sqdn/Nfg29e/dsshRbWHjs4GlHwySJwE1nTdK8P/yqtdUFqPzy9VkREN8B4DtmF99Goz0FnhKpydcpi2Q1fhPcXygy2ioV9qZHNCpNnqOJc2z4eeof36eS5Q0Htd1WEkjt5hP0qxMUrmZdKrnsfqQrgproFXxAf2EET3g2a7RXrsDbg3qJDQ7l81yx9Mzh47gtlHrfDdiqV7j+kmbBagrtVq2z4KH1TQbAoqT6U4kUv4XlDIl8ZIVfFHRYcHYZkrgsMOOGHzsGFNxo0ECfnVYGCtHtl+NkfkweBBWPaP98AqLu1koonQcivm0shDh3qtm1P/8EXWtjP6z3obKhZSqaln/otedWL1JnuGjCa4+lmHxlUo9of7HOOhjJUxBXTpr7JpqjhYmG/iEaXLDle/pI+ndM3cCjhRVPNkfPl3T86FwP0Elu1fhyVGlPoYQ7/wvSspSiRqkAco67bBqbODJ20lJBl7Z/XlWNDioQPIQCggLCGCuabheNct1r7IkvEV4D2rTWdQLopPKAtQOkmUMOU5AvlBmL8Rc+pldnEltV+kEnDEjIfUrxvUyuXbNPgoTkDfW3zaafLznWjuyPb+c65+gQ2gcQhRWWB+7Z8zLGbEU06mbY/9lroBFsjmTLruZRbT+2CWIGnKqKiKw/+JQbbFMt9doN49DAUbiyIY+iSZ7/JIbY88hqrCqQiaO/E5KLytxTon3VY4VjFWD9dELNQBiSlGWmUekM+nXWypAlTL9ZUAClT0rhw0c02bPlscvElkYGlSrtQcEuAlKiAtrxVYOutHwvNDht8t1BMY+d7GwfyNdgSZx/khAfYIG0vAgCkGQMuNXtnS6s2vHKEtjKUV0WdoCbcr2aXwqAipURB5JZTuCMLntWYU9hZfOcZnsy8VNaADZ4PjrwEmmgcUJ7Vbtl4yxREUkB/8rX+D5U5p9XIlmoUjj73TE9Jp5jYlyXrgo013s4ZfvKtJSKkzKP+t74uGZyriv/hzvMeabzLVWGwRJYK6V8Ykq2SFFIaajew1af7Nq+E0uZ+kVZ7fki+LiIF98+sR0p3nqj2U/FA8UTLaK44X/iznrkKYhhS3BQsukQ3zlyPlrrT9mMYrk6f/Sw7VMribZpPt/ksv31R/HhamN1Kd89a0J5kJIH3Kb4DjTrjq2fAgb306F7zwNKxNeqTb7il/vTUx1Ugy+7nW81qkZd6bvc2/Caph+yL6kzmYsJ+vJq3ZY/zbxDONTfiD2VBHPCSRfHf9fz4IUkDyHfY9XqfruycMc0Slk+roI5vxt8GSmf+7L2pvHF0ObZYhPVdXdfR5IsMScnNDEfAAawrymXrO7kH8Kg53IllULnFoXTQgN1m9aODtsEzMwoonWqMMcLvdZsXj4B6H/C2a5hBw3/yxngtAKVWgjnvZm5gw1hefX903BgabZ1l2cspQ6ft0Ui6j1QNhNKNSI5+59kvUYXSQafnWwXPsASa0YGDOBhrYGAJINnfPG1OXqOqJUuYahdAkfJFTIZB2z4ojyzbbQaK/WH/QJJ6oAkqEldpW4esr9XyoEq8VFWhI2R4Y9KEcEbzju2HP4kj9NKURdx1yYoiPp1Tv59mb1kN9ZHTgoanLe4gzS2Sp8xQcG6Q5oe0uRfSSQfYTfR7ntIL79gMVeWZNjphjJrEN+KKbyDONHqCnr5SUhDI82vr7sDyejLgycgkh54klbT0GFP3Dw2YrpMH3WfxBBHGkctaZjzX1VerwuDWNN1ko7pdANA48be4Kn+aok/wWUCmgiMR9LKD4GUrY+uTPhBeSUOrJh92CFPBmLea/rczsCtl0WYal9RtzVaF8NqKE7YQEaf+yFu28V3qYZKJY0n7gzWuZwFs7N0cGM26LWl5G8MFZoE8bRXOElwRVhCHlc6HK4mKX0tEcHaW69b9Atk+ydhmvprOftQWlMn84cmVso8exufBTWMquliPAKhQEMLlNxid8y95ppVaWm2pjaX1z88sni4/dmDLQypjMyVJjuyb+yTY50qws1HGSv9PRdl8tBjpniVUVxg0etCimoZDGXuhNVKV+I3dYKnireEyu20uWEBc3vLl2AezRROr50GLe+h0inwKbvqOA88jwv8FRcj/2VrtJI/hgMyPSTFpM5Z5ilwopbCH65Vt4ahmuY/bQPdyqXeSWUafERtJ/N/jtozJeAHBq2DPmKLtr53O4nmQQBywokFPuLKXwHQ+4u1n9hXmsCwxS5I8b4li7gNGanfyQxZRvm4IALgTOoAGN3pU7lnGF5YOTBZ5bwPbEkKTJOOa5WnXr/a9ffr/us6s/0RMCA90YshabNcIGocjed1TZ2vGl1wWmxE5L47UK0WrQKtt0r1QMXgxX/dVoPAG3Ux02PCe9ofKap8Qngsi/bRgXwmnhEKDbxz7VNBRnS+Yqez2yYRebhWN0C1Z3v2FYAzI9QPqr2jfDdnWv8ApHUeM8lHDkc6uJaNQKPuoLGd80Lf3HLJTb8BT5qeo8RtXVwNLN6BT+cBMF9e6DF1p++BBO8M3XmHZ5Iy8jqVdRkbA35Vc4v07Vg/5tmjRYWGpReR4zmnP09HDeYZ2F4OQ01lQsVFKpj8mpEB2ojWLDF4igPgqxLjwDrMFyNHLIartxgzyhZ63PugOMZUSbg3Wx4aml8cV45U+rbgRJ/AAnixYjkyt3m/ia8eoX9IxMw/Q68pUZpoLVApgiPv+bdSgysLnSltN1GXmHCcKdxI93VjutLWcuhdCTiXLrNouYs4pzWiJN0+CBZQpKxvfW7eCTFFSiBSr8dCQUeX3aChiInUfF8Wa07tuoJUW29TTs0gX6/GpMy1nXxArGXPUiB/HMabha2rLC2hECiSAWpxwtIeKjb6GNWYs9gc6K0+zkOg0CsIVLwn3pq/+jiLnJWQKDDXqYwVI63nmWVyXFHhQ/LFK7f4fpiqSCn1B7vueVxxy+bglxv/qBwfqArMj5J8/WOfklkh8Bx4Ia/Yi8elKSA05UEmzJ53Ir1ybCJPGbT/eAI4iz/NFYK4twRMLY+WhZdmq6XAaxBefdpJ4VltS0hW6n738nY6evGPK2/a+euEYr5q84hyYGX2HM0lpSsayf/J+3jCFj83wkmJWVQAAAAAAAAAAAAAAAAAAA=";
 ;
-window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3","w":180,"h":127},"ferme":{"src":"img/stamps-ferme.webp?v=67c4fbbf","w":200,"h":118},"auberge":{"src":"img/stamps-auberge.webp?v=9cdfc677","w":156,"h":174},"chapelle":{"src":"img/stamps-chapelle.webp?v=279d202e","w":143,"h":152},"abbaye":{"src":"img/stamps-abbaye.webp?v=f1fd7863","w":196,"h":178},"tannerie":{"src":"img/stamps-tannerie.webp?v=090dec3d","w":178,"h":119},"moulin":{"src":"img/stamps-moulin.webp?v=0bcf7097","w":133,"h":176},"pont":{"src":"img/stamps-pont.webp?v=a146084f","w":185,"h":112},"pont_casse":{"src":"img/stamps-pont_casse.webp?v=df5f014f","w":189,"h":116},"gue":{"src":"img/stamps-gue.webp?v=ce4ddf06","w":200,"h":117},"source":{"src":"img/stamps-source.webp?v=cec080ac","w":161,"h":118},"lac":{"src":"img/stamps-lac.webp?v=575ed7e5","w":177,"h":114},"montagne":{"src":"img/stamps-montagne.webp?v=dc4f6a8f","w":194,"h":146},"colline":{"src":"img/stamps-colline.webp?v=83cd312c","w":197,"h":93},"col":{"src":"img/stamps-col.webp?v=f1420396","w":199,"h":117},"falaise":{"src":"img/stamps-falaise.webp?v=0a6ea548","w":192,"h":155},"marais":{"src":"img/stamps-marais.webp?v=15d55ce3","w":200,"h":139},"rochers":{"src":"img/stamps-rochers.webp?v=5e0680a0","w":195,"h":110},"tour":{"src":"img/stamps-tour.webp?v=ac670236","w":61,"h":177},"fort":{"src":"img/stamps-fort.webp?v=3e99aa71","w":169,"h":138},"ville_fortifiee":{"src":"img/stamps-ville_fortifiee.webp?v=ae8e9a13","w":200,"h":127},"chateau":{"src":"img/stamps-chateau.webp?v=56f092ef","w":193,"h":199},"mine":{"src":"img/stamps-mine.webp?v=0bc065b9","w":168,"h":141},"ruines":{"src":"img/stamps-ruines.webp?v=f0b954e4","w":178,"h":155},"phare":{"src":"img/stamps-phare.webp?v=64f09347","w":71,"h":186},"port":{"src":"img/stamps-port.webp?v=60985d7b","w":188,"h":165},"crique":{"src":"img/stamps-crique.webp?v=9ccf8cfe","w":197,"h":155},"epave":{"src":"img/stamps-epave.webp?v=56b5de3f","w":200,"h":171},"ile":{"src":"img/stamps-ile.webp?v=99a66e53","w":183,"h":174},"plage_noire":{"src":"img/stamps-plage_noire.webp?v=f05dd13e","w":196,"h":149},"carriere":{"src":"img/stamps-carriere.webp?v=e0b04ed3","w":200,"h":162},"val_perdu":{"src":"img/stamps-val_perdu.webp?v=dd142bdd","w":197,"h":155},"croisee":{"src":"img/stamps-croisee.webp?v=b32c0202","w":186,"h":149},"fin_route":{"src":"img/stamps-fin_route.webp?v=fc741802","w":177,"h":132},"prairie":{"src":"img/stamps-prairie.webp?v=4c1936e5","w":195,"h":111},"pierres":{"src":"img/stamps-pierres.webp?v=1f4d9810","w":177,"h":134},"bois_clair":{"src":"img/stamps-bois_clair.webp?v=af1823ca","w":170,"h":155},"foret_sombre":{"src":"img/stamps-foret_sombre.webp?v=d69bf5b9","w":179,"h":152},"chene":{"src":"img/stamps-chene.webp?v=977420fa","w":200,"h":178},"cabane_bucheron":{"src":"img/stamps-cabane_bucheron.webp?v=93938e15","w":176,"h":128},"cabane_sorciere":{"src":"img/stamps-cabane_sorciere.webp?v=c90b2caf","w":132,"h":152},"mare":{"src":"img/stamps-mare.webp?v=0cf5b2f1","w":170,"h":114}},"ui":{"plume":{"src":"img/ui-plume.webp?v=d5a32858","w":116,"h":139},"jeton_eclaireur":{"src":"img/ui-jeton_eclaireur.webp?v=867703fe","w":138,"h":139},"etoile":{"src":"img/ui-etoile.webp?v=a82b359f","w":137,"h":132},"etoile_vide":{"src":"img/ui-etoile_vide.webp?v=90ef307e","w":132,"h":127},"fanion":{"src":"img/ui-fanion.webp?v=86b9d673","w":118,"h":138},"sceau_rubans":{"src":"img/ui-sceau_rubans.webp?v=58e15619","w":135,"h":160},"verdict_ok":"img/ui-verdict_ok.webp?v=9e562048","verdict_presque":"img/ui-verdict_presque.webp?v=a5a7559d","verdict_rate":"img/ui-verdict_rate.webp?v=96f6cf41"},"portraits":{"odo":"img/portraits-odo.webp?v=976191e7","bartolo":"img/portraits-bartolo.webp?v=66a957d8","pip":"img/portraits-pip.webp?v=b7d1614c","odile":"img/portraits-odile.webp?v=0313c8da","gaspard":"img/portraits-gaspard.webp?v=0482e730","rufus":"img/portraits-rufus.webp?v=5c1e14d9","hermance":"img/portraits-hermance.webp?v=7eba4a18","roi":"img/portraits-roi.webp?v=ac4eb3e5","roi_furieux":"img/portraits-roi_furieux.webp?v=d2fec7c4","roi_severe":"img/portraits-roi_severe.webp?v=98a774d0","roi_content":"img/portraits-roi_content.webp?v=8532de16","roi_ravi":"img/portraits-roi_ravi.webp?v=71c788f7","orlan":"img/portraits-orlan.webp?v=db5360b2","orlan_triste":"img/portraits-orlan_triste.webp?v=21363827","orlan_clin":"img/portraits-orlan_clin.webp?v=3e01f147","orlan_dos":"img/portraits-orlan_dos.webp?v=2652693a","morgane":"img/portraits-morgane.webp?v=d783e82c","valmont":"img/portraits-valmont.webp?v=a8455f88","barbedouce":"img/portraits-barbedouce.webp?v=1ddeaf3a","orlan_sage":"img/portraits-orlan_sage.webp?v=c758668f","yann":"img/portraits-yann.webp?v=5827c525","lise":"img/portraits-lise.webp?v=3c76e213","marcos":"img/portraits-marcos.webp?v=75d53083","brigitte":"img/portraits-brigitte.webp?v=d560924a","tom":"img/portraits-tom.webp?v=c5e9f04f","hugo":"img/portraits-hugo.webp?v=49454d50","gil":"img/portraits-gil.webp?v=567d9a0e","fee":"img/portraits-fee.webp?v=8a4c3992","bateliere":"img/portraits-bateliere.webp?v=b484c605","kesh":"img/portraits-kesh.webp?v=bea93270","khatoun":"img/portraits-khatoun.webp?v=9ab76b49","khatoun_contente":"img/portraits-khatoun_contente.webp?v=2056687a","khatoun_ravie":"img/portraits-khatoun_ravie.webp?v=68ff728f","khatoun_severe":"img/portraits-khatoun_severe.webp?v=603d4e26","nadia":"img/portraits-nadia.webp?v=fa9e3e9f","ostrik":"img/portraits-ostrik.webp?v=ee81937f","oumak":"img/portraits-oumak.webp?v=1b36997b","saina":"img/portraits-saina.webp?v=f227e0ad","saunier":"img/portraits-saunier.webp?v=b1663b79","vigneron":"img/portraits-vigneron.webp?v=485c3ddb"},"scenes":{"moulins":"img/scenes-moulins.webp?v=e7e94cb5","riviere":"img/scenes-riviere.webp?v=bd786558","chateau":"img/scenes-chateau.webp?v=5912b100","falaise":"img/scenes-falaise.webp?v=34240065","paturage":"img/scenes-paturage.webp?v=d5bd0e5c","foret_nuit":"img/scenes-foret_nuit.webp?v=bdf8de97","iles":"img/scenes-iles.webp?v=510eb791","ruines":"img/scenes-ruines.webp?v=bf8faa74","voyageurs":"img/scenes-voyageurs.webp?v=f37cb5db","enveloppe":"img/scenes-enveloppe.webp?v=a0f0e1b9","contree10":"img/scenes-contree10.webp?v=f3fc3692","contree11":"img/scenes-contree11.webp?v=c19ed83f","contree12":"img/scenes-contree12.webp?v=396ec0af","contree13":"img/scenes-contree13.webp?v=685ccf78","contree14":"img/scenes-contree14.webp?v=60cdaffd","contree15":"img/scenes-contree15.webp?v=8c0fb8da","contree16":"img/scenes-contree16.webp?v=f3260d70","contree9":"img/scenes-contree9.webp?v=32bf1b41"},"icon":"img/icon.webp?v=aff6dfd6","monde":{"accueil":"img/monde-accueil.webp?v=b2d24e65","accueil_ailes":"img/monde-accueil_ailes.webp?v=48ca9b4c","accueil_eau":"img/monde-accueil_eau.webp?v=e38d8dd9","accueil_vie":"img/monde-accueil_vie.webp?v=4e8df0c1","baleine":"img/monde-baleine.webp?v=049943c5","barque":"img/monde-barque.webp?v=14315075","cadenas":"img/monde-cadenas.webp?v=43afddbd","cadenas_gris":"img/monde-cadenas_gris.webp?v=ec8dafb0","dragon":"img/monde-dragon.webp?v=165c1a73","karsa":"img/monde-karsa.webp?v=acc70053","mappemonde":"img/monde-mappemonde.webp?v=83dfb337","mer":"img/monde-mer.webp?v=fd5fc7b7","mouettes":"img/monde-mouettes.webp?v=30a819d7","navire":"img/monde-navire.webp?v=b4ae5284","nuage":"img/monde-nuage.webp?v=768d33d5","pic1":"img/monde-pic1.webp?v=8baff96f","pic2":"img/monde-pic2.webp?v=4cb97e6d","pic3":"img/monde-pic3.webp?v=ac1526bc","royaume":"img/monde-royaume.webp?v=b4906cde","ruban":"img/monde-ruban.webp?v=d73946ef","sable":"img/monde-sable.webp?v=e1b69821","vagues":"img/monde-vagues.webp?v=3924d9a3"},"stamps2":{"auberge":"img/stamps2-auberge.webp?v=4c925016","bois_clair":"img/stamps2-bois_clair.webp?v=dfbbb5ec","chapelle":"img/stamps2-chapelle.webp?v=6ae5b523","cite_pont":"img/stamps2-cite_pont.webp?v=9f055a42","col":"img/stamps2-col.webp?v=a0b0317c","colline":"img/stamps2-colline.webp?v=5aca47e8","croisee":"img/stamps2-croisee.webp?v=7ecf6af4","dunes":"img/stamps2-dunes.webp?v=eb23a1ee","ferme":"img/stamps2-ferme.webp?v=2aba9d8c","fort":"img/stamps2-fort.webp?v=52736044","lac":"img/stamps2-lac.webp?v=a04bfcf2","marais":"img/stamps2-marais.webp?v=19e0d044","marche":"img/stamps2-marche.webp?v=b234b6b0","mesa":"img/stamps2-mesa.webp?v=845dc124","mine":"img/stamps2-mine.webp?v=d6a9c587","montagne":"img/stamps2-montagne.webp?v=972fe372","peche":"img/stamps2-peche.webp?v=2deff3f8","pierres":"img/stamps2-pierres.webp?v=567c3c58","pilotis":"img/stamps2-pilotis.webp?v=e882f67c","pont":"img/stamps2-pont.webp?v=3c22962a","port":"img/stamps2-port.webp?v=8651a319","prairie":"img/stamps2-prairie.webp?v=e66f7616","pressoir":"img/stamps2-pressoir.webp?v=57c0bac8","refuge":"img/stamps2-refuge.webp?v=1b8b7ae7","ruines":"img/stamps2-ruines.webp?v=aba47f86","salines":"img/stamps2-salines.webp?v=4eb89d8b","source":"img/stamps2-source.webp?v=8e629956","tour":"img/stamps2-tour.webp?v=03c155c5","vignes":"img/stamps2-vignes.webp?v=8eb74192","village":"img/stamps2-village.webp?v=3dd55cd6"}};
+window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3","w":180,"h":127},"ferme":{"src":"img/stamps-ferme.webp?v=67c4fbbf","w":200,"h":118},"auberge":{"src":"img/stamps-auberge.webp?v=9cdfc677","w":156,"h":174},"chapelle":{"src":"img/stamps-chapelle.webp?v=279d202e","w":143,"h":152},"abbaye":{"src":"img/stamps-abbaye.webp?v=f1fd7863","w":196,"h":178},"tannerie":{"src":"img/stamps-tannerie.webp?v=090dec3d","w":178,"h":119},"moulin":{"src":"img/stamps-moulin.webp?v=0bcf7097","w":133,"h":176},"pont":{"src":"img/stamps-pont.webp?v=a146084f","w":185,"h":112},"pont_casse":{"src":"img/stamps-pont_casse.webp?v=df5f014f","w":189,"h":116},"gue":{"src":"img/stamps-gue.webp?v=ce4ddf06","w":200,"h":117},"source":{"src":"img/stamps-source.webp?v=cec080ac","w":161,"h":118},"lac":{"src":"img/stamps-lac.webp?v=575ed7e5","w":177,"h":114},"montagne":{"src":"img/stamps-montagne.webp?v=dc4f6a8f","w":194,"h":146},"colline":{"src":"img/stamps-colline.webp?v=83cd312c","w":197,"h":93},"col":{"src":"img/stamps-col.webp?v=f1420396","w":199,"h":117},"falaise":{"src":"img/stamps-falaise.webp?v=0a6ea548","w":192,"h":155},"marais":{"src":"img/stamps-marais.webp?v=15d55ce3","w":200,"h":139},"rochers":{"src":"img/stamps-rochers.webp?v=5e0680a0","w":195,"h":110},"tour":{"src":"img/stamps-tour.webp?v=ac670236","w":61,"h":177},"fort":{"src":"img/stamps-fort.webp?v=3e99aa71","w":169,"h":138},"ville_fortifiee":{"src":"img/stamps-ville_fortifiee.webp?v=ae8e9a13","w":200,"h":127},"chateau":{"src":"img/stamps-chateau.webp?v=56f092ef","w":193,"h":199},"mine":{"src":"img/stamps-mine.webp?v=0bc065b9","w":168,"h":141},"ruines":{"src":"img/stamps-ruines.webp?v=f0b954e4","w":178,"h":155},"phare":{"src":"img/stamps-phare.webp?v=64f09347","w":71,"h":186},"port":{"src":"img/stamps-port.webp?v=60985d7b","w":188,"h":165},"crique":{"src":"img/stamps-crique.webp?v=9ccf8cfe","w":197,"h":155},"epave":{"src":"img/stamps-epave.webp?v=56b5de3f","w":200,"h":171},"ile":{"src":"img/stamps-ile.webp?v=99a66e53","w":183,"h":174},"plage_noire":{"src":"img/stamps-plage_noire.webp?v=f05dd13e","w":196,"h":149},"carriere":{"src":"img/stamps-carriere.webp?v=e0b04ed3","w":200,"h":162},"val_perdu":{"src":"img/stamps-val_perdu.webp?v=dd142bdd","w":197,"h":155},"croisee":{"src":"img/stamps-croisee.webp?v=b32c0202","w":186,"h":149},"fin_route":{"src":"img/stamps-fin_route.webp?v=fc741802","w":177,"h":132},"prairie":{"src":"img/stamps-prairie.webp?v=4c1936e5","w":195,"h":111},"pierres":{"src":"img/stamps-pierres.webp?v=1f4d9810","w":177,"h":134},"bois_clair":{"src":"img/stamps-bois_clair.webp?v=af1823ca","w":170,"h":155},"foret_sombre":{"src":"img/stamps-foret_sombre.webp?v=d69bf5b9","w":179,"h":152},"chene":{"src":"img/stamps-chene.webp?v=977420fa","w":200,"h":178},"cabane_bucheron":{"src":"img/stamps-cabane_bucheron.webp?v=93938e15","w":176,"h":128},"cabane_sorciere":{"src":"img/stamps-cabane_sorciere.webp?v=c90b2caf","w":132,"h":152},"mare":{"src":"img/stamps-mare.webp?v=0cf5b2f1","w":170,"h":114}},"ui":{"plume":{"src":"img/ui-plume.webp?v=d5a32858","w":116,"h":139},"jeton_eclaireur":{"src":"img/ui-jeton_eclaireur.webp?v=867703fe","w":138,"h":139},"etoile":{"src":"img/ui-etoile.webp?v=a82b359f","w":137,"h":132},"etoile_vide":{"src":"img/ui-etoile_vide.webp?v=90ef307e","w":132,"h":127},"fanion":{"src":"img/ui-fanion.webp?v=86b9d673","w":118,"h":138},"sceau_rubans":{"src":"img/ui-sceau_rubans.webp?v=58e15619","w":135,"h":160},"verdict_ok":"img/ui-verdict_ok.webp?v=9e562048","verdict_presque":"img/ui-verdict_presque.webp?v=a5a7559d","verdict_rate":"img/ui-verdict_rate.webp?v=96f6cf41"},"portraits":{"odo":"img/portraits-odo.webp?v=976191e7","bartolo":"img/portraits-bartolo.webp?v=66a957d8","pip":"img/portraits-pip.webp?v=b7d1614c","odile":"img/portraits-odile.webp?v=0313c8da","gaspard":"img/portraits-gaspard.webp?v=0482e730","rufus":"img/portraits-rufus.webp?v=5c1e14d9","hermance":"img/portraits-hermance.webp?v=7eba4a18","roi":"img/portraits-roi.webp?v=ac4eb3e5","roi_furieux":"img/portraits-roi_furieux.webp?v=d2fec7c4","roi_severe":"img/portraits-roi_severe.webp?v=98a774d0","roi_content":"img/portraits-roi_content.webp?v=8532de16","roi_ravi":"img/portraits-roi_ravi.webp?v=71c788f7","orlan":"img/portraits-orlan.webp?v=db5360b2","orlan_triste":"img/portraits-orlan_triste.webp?v=21363827","orlan_clin":"img/portraits-orlan_clin.webp?v=3e01f147","orlan_dos":"img/portraits-orlan_dos.webp?v=2652693a","morgane":"img/portraits-morgane.webp?v=d783e82c","valmont":"img/portraits-valmont.webp?v=a8455f88","barbedouce":"img/portraits-barbedouce.webp?v=1ddeaf3a","orlan_sage":"img/portraits-orlan_sage.webp?v=c758668f","yann":"img/portraits-yann.webp?v=5827c525","lise":"img/portraits-lise.webp?v=3c76e213","marcos":"img/portraits-marcos.webp?v=75d53083","brigitte":"img/portraits-brigitte.webp?v=d560924a","tom":"img/portraits-tom.webp?v=c5e9f04f","hugo":"img/portraits-hugo.webp?v=49454d50","gil":"img/portraits-gil.webp?v=567d9a0e","fee":"img/portraits-fee.webp?v=8a4c3992","bateliere":"img/portraits-bateliere.webp?v=b484c605","kesh":"img/portraits-kesh.webp?v=bea93270","khatoun":"img/portraits-khatoun.webp?v=9ab76b49","khatoun_contente":"img/portraits-khatoun_contente.webp?v=2056687a","khatoun_ravie":"img/portraits-khatoun_ravie.webp?v=68ff728f","khatoun_severe":"img/portraits-khatoun_severe.webp?v=603d4e26","nadia":"img/portraits-nadia.webp?v=fa9e3e9f","ostrik":"img/portraits-ostrik.webp?v=ee81937f","oumak":"img/portraits-oumak.webp?v=1b36997b","saina":"img/portraits-saina.webp?v=f227e0ad","saunier":"img/portraits-saunier.webp?v=b1663b79","vigneron":"img/portraits-vigneron.webp?v=485c3ddb"},"scenes":{"moulins":"img/scenes-moulins.webp?v=e7e94cb5","riviere":"img/scenes-riviere.webp?v=bd786558","chateau":"img/scenes-chateau.webp?v=5912b100","falaise":"img/scenes-falaise.webp?v=34240065","paturage":"img/scenes-paturage.webp?v=d5bd0e5c","foret_nuit":"img/scenes-foret_nuit.webp?v=bdf8de97","iles":"img/scenes-iles.webp?v=510eb791","ruines":"img/scenes-ruines.webp?v=bf8faa74","voyageurs":"img/scenes-voyageurs.webp?v=f37cb5db","enveloppe":"img/scenes-enveloppe.webp?v=a0f0e1b9","contree10":"img/scenes-contree10.webp?v=f3fc3692","contree11":"img/scenes-contree11.webp?v=c19ed83f","contree12":"img/scenes-contree12.webp?v=396ec0af","contree13":"img/scenes-contree13.webp?v=685ccf78","contree14":"img/scenes-contree14.webp?v=60cdaffd","contree15":"img/scenes-contree15.webp?v=8c0fb8da","contree16":"img/scenes-contree16.webp?v=f3260d70","contree9":"img/scenes-contree9.webp?v=32bf1b41"},"icon":"img/icon.webp?v=aff6dfd6","monde":{"accueil":"img/monde-accueil.webp?v=b2d24e65","accueil_ailes":"img/monde-accueil_ailes.webp?v=48ca9b4c","accueil_eau":"img/monde-accueil_eau.webp?v=e38d8dd9","accueil_vie":"img/monde-accueil_vie.webp?v=4e8df0c1","baleine":"img/monde-baleine.webp?v=049943c5","barque":"img/monde-barque.webp?v=14315075","brume":"img/monde-brume.webp?v=51b16d56","cadenas":"img/monde-cadenas.webp?v=43afddbd","cadenas_gris":"img/monde-cadenas_gris.webp?v=ec8dafb0","dragon":"img/monde-dragon.webp?v=165c1a73","karsa":"img/monde-karsa.webp?v=acc70053","mappemonde":"img/monde-mappemonde.webp?v=83dfb337","mer":"img/monde-mer.webp?v=fd5fc7b7","mouettes":"img/monde-mouettes.webp?v=30a819d7","navire":"img/monde-navire.webp?v=b4ae5284","nuage":"img/monde-nuage.webp?v=768d33d5","pic1":"img/monde-pic1.webp?v=8baff96f","pic2":"img/monde-pic2.webp?v=4cb97e6d","pic3":"img/monde-pic3.webp?v=ac1526bc","royaume":"img/monde-royaume.webp?v=b4906cde","ruban":"img/monde-ruban.webp?v=d73946ef","sable":"img/monde-sable.webp?v=e1b69821","sylvane":"img/monde-sylvane.webp?v=a8ff8744","vagues":"img/monde-vagues.webp?v=3924d9a3"},"stamps2":{"auberge":"img/stamps2-auberge.webp?v=4c925016","bois_clair":"img/stamps2-bois_clair.webp?v=dfbbb5ec","chapelle":"img/stamps2-chapelle.webp?v=6ae5b523","cite_pont":"img/stamps2-cite_pont.webp?v=9f055a42","col":"img/stamps2-col.webp?v=a0b0317c","colline":"img/stamps2-colline.webp?v=5aca47e8","croisee":"img/stamps2-croisee.webp?v=7ecf6af4","dunes":"img/stamps2-dunes.webp?v=eb23a1ee","ferme":"img/stamps2-ferme.webp?v=2aba9d8c","fort":"img/stamps2-fort.webp?v=52736044","lac":"img/stamps2-lac.webp?v=a04bfcf2","marais":"img/stamps2-marais.webp?v=19e0d044","marche":"img/stamps2-marche.webp?v=b234b6b0","mesa":"img/stamps2-mesa.webp?v=845dc124","mine":"img/stamps2-mine.webp?v=d6a9c587","montagne":"img/stamps2-montagne.webp?v=972fe372","peche":"img/stamps2-peche.webp?v=2deff3f8","pierres":"img/stamps2-pierres.webp?v=567c3c58","pilotis":"img/stamps2-pilotis.webp?v=e882f67c","pont":"img/stamps2-pont.webp?v=3c22962a","port":"img/stamps2-port.webp?v=8651a319","prairie":"img/stamps2-prairie.webp?v=e66f7616","pressoir":"img/stamps2-pressoir.webp?v=57c0bac8","refuge":"img/stamps2-refuge.webp?v=1b8b7ae7","ruines":"img/stamps2-ruines.webp?v=aba47f86","salines":"img/stamps2-salines.webp?v=4eb89d8b","source":"img/stamps2-source.webp?v=8e629956","tour":"img/stamps2-tour.webp?v=03c155c5","vignes":"img/stamps2-vignes.webp?v=8eb74192","village":"img/stamps2-village.webp?v=3dd55cd6"}};
 
 ;
 /* Le Cartographe — moteur pur (indices, évaluation, recalage, score).
@@ -1182,9 +1182,32 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
     return { score: pct, ok: ok, near: near, total: total, items: items, align: al };
   }
 
-  /* étoiles : 1 ≥ 50, 2 ≥ 72, 3 ≥ 88 ET menteurs/fautifs soupçonnés */
-  function stars(pct, level, suspects) {
-    var s = 0;
+  /* acte 3 : la carte s'ouvre sur un brouillon d'Orlan. level.draft = { places: { id: [x, y] }, paths: { id: [[x, y]…] }, faux: [ids] } :
+     ce qu'il a déjà dessiné, et ce qu'il a mis exprès au mauvais endroit. Ce qui manque au brouillon reste à placer. */
+  function brouillon(level) {
+    var d = level.draft || {}, o = { placed: {}, drawn: {} }, k;
+    for (k in d.places || {}) o.placed[k] = { x: d.places[k][0], y: d.places[k][1] };
+    for (k in d.paths || {}) o.drawn[k] = toPts(d.paths[k]);
+    return o;
+  }
+  /* ses erreurs, une par une : de combien et vers où (lieux), et si la carte rendue les corrige */
+  function erreurs(level, items) {
+    return ((level.draft || {}).faux || []).map(function (id) {
+      var it = (items || []).filter(function (q) { return q.id === id; })[0], pl = level.places.filter(function (p) { return p.id === id; })[0], e = { id: id, ok: !!it && it.verdict !== 'ko' };
+      if (pl) {
+        var q = level.draft.places[id], v = { x: pl.truth[0], y: pl.truth[1] }, w = { x: q[0], y: q[1] }, br = bearing(v, w), m = 999;
+        for (var c in CAPS) { var d = angDiff(br, CAPS[c]); if (d < m) { m = d; e.cap = c; } }
+        e.j = dist(v, w) / level.scale;
+      }
+      return e;
+    });
+  }
+
+  /* étoiles : 1 ≥ 50, 2 ≥ 72, 3 ≥ 88 ET menteurs/fautifs soupçonnés. Avec un brouillon : aucune tant qu'aucune erreur d'Orlan
+     n'est corrigée (le rendre tel quel ne vaut rien), une au plus tant qu'il en reste. */
+  function stars(pct, level, suspects, items) {
+    var s = 0, E = items ? erreurs(level, items) : [], reste = E.filter(function (e) { return !e.ok; }).length;
+    if (reste) return reste < E.length && pct >= 50 ? 1 : 0;
     if (pct >= 50) s = 1;
     if (pct >= 72) s = 2;
     if (pct >= 88) {
@@ -1199,7 +1222,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
     CAPS: CAPS, effCap: effCap, angDiff: angDiff, dist: dist, bearing: bearing, toPts: toPts,
     polyClosest: polyClosest, sideSign: sideSign, resample: resample, chamfer: chamfer,
     simplify: simplify, needs: needs, evalStatement: evalStatement,
-    align: align, applyAlign: applyAlign, score: score, stars: stars
+    align: align, applyAlign: applyAlign, brouillon: brouillon, erreurs: erreurs, score: score, stars: stars
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = Core;
   else root.Core = Core;
@@ -1968,7 +1991,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
 
   var Levels = { list: LEVELS, tuto: TUTO, h: { T: T, S: S, Wt: Wt } };
   /* les actes 2 et suivants (levels-acte*.js) ajoutent leurs contrées à cette liste */
-  if (typeof module !== 'undefined' && module.exports) { module.exports = Levels; require('./levels-acte2.js'); }
+  if (typeof module !== 'undefined' && module.exports) { module.exports = Levels; require('./levels-acte2.js'); require('./levels-acte3.js'); }
   else root.Levels = Levels;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -2605,6 +2628,153 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
 })(typeof window !== 'undefined' ? window : globalThis);
 
 ;
+/* Le Cartographe — contrées de l'acte 3 : « Les Brouillons d'Orlan » (ids 17 à 24). Même format que levels.js.
+   Règle de l'acte : la carte est déjà dessinée. draft = { places, paths } : ce qu'Orlan a mis sur son brouillon ;
+   draft.faux : ce qu'il a placé exprès au mauvais endroit. Le cap de chaque erreur compte : mises bout à bout,
+   elles tracent la route de la contrée 24. Ce qui n'est pas dans draft reste à placer par le joueur. */
+(function (root) {
+  'use strict';
+  var Levels = root.Levels || (typeof require !== 'undefined' ? require('./levels.js') : null);
+  var T = Levels.h.T, S = Levels.h.S, Wt = Levels.h.Wt;
+
+  var ACT3 = [
+    /* ───────────── 17 · Le Refuge du Hêtre ───────────── */
+    {
+      id: 17, act: 3, scene: 'foret_nuit',
+      title: T('Le Refuge du Hêtre', 'The Beech Refuge'),
+      scale: 20, tol: { ok: 11, near: 19 }, tokens: { ask: 3, scout: 2 },
+      draft: { places: { refuge: [16, 54], source: [84, 36], pont: [52, 26], chapelle: [80, 76], pierres: [52, 86] }, paths: { ruisseau: [[98, 40], [84, 36], [52, 26], [32, 12], [22, 2]] }, faux: ['refuge'] },
+      king: T('« Son premier refuge, et son premier brouillon. Mes moines l’ont recopié dix fois. Dix pèlerins l’ont cherché, aucun ne l’a trouvé. »\n\nCette carte est déjà dessinée : ce qui vient d’Orlan est cerné au crayon rouge. Une seule erreur s’y cache. Trouve-la, puis ajoute les deux lieux qu’il n’a pas dessinés.', '"His first refuge, and his first draft. My monks copied it ten times. Ten pilgrims went looking for it, and none of them found it."\n\nThis map is already drawn: whatever comes from Orlan is circled in red pencil. A single mistake is hiding in it. Find it, then add the two places he left out.'),
+      hint: T('Le Ruisseau Brun est juste d’un bout à l’autre, la Source du Cerf et le Pont Moussu aussi. Pars d’eux.', 'The Brown Brook is right from end to end, and so are Stag Spring and the Mossy Bridge. Start from them.'),
+      terrain: [
+        { k: 'forest', c: [34, 64], r: [9, 7], rot: 12 },
+        { k: 'forest', c: [66, 58], r: [8, 7], rot: -10 },
+        { k: 'forest', c: [92, 92], r: [7, 6] },
+        { k: 'forest', c: [8, 46], r: [6, 10] },
+        { k: 'hill', c: [34, 92], r: [9, 6], rot: 8 },
+        { k: 'hill', c: [70, 12], r: [12, 7], rot: -6 },
+        { k: 'mountain', c: [95, 62], r: [5, 9] },
+        { k: 'field', c: [8, 12], r: [7, 8] },
+        { k: 'field', c: [36, 38], r: [6, 4] }
+      ],
+      places: [
+        { id: 'refuge', type: 'refuge', name: T('Refuge du Hêtre', 'Beech Refuge'), truth: [48, 54] },
+        { id: 'source', type: 'source', name: T('Source du Cerf', 'Stag Spring'), truth: [84, 36] },
+        { id: 'pont', type: 'pont', name: T('Pont Moussu', 'Mossy Bridge'), truth: [52, 26] },
+        { id: 'chapelle', type: 'chapelle', name: T('Chapelle des Brumes', 'Chapel of the Mists'), truth: [80, 76] },
+        { id: 'pierres', type: 'pierres', name: T('Pierres du Guet', 'Watch Stones'), truth: [52, 86] },
+        { id: 'meules', type: 'cabane_bucheron', name: T('Meules de Maud', 'Maud’s Kilns'), truth: [18, 76] },
+        { id: 'village', type: 'village', name: T('Vieilles-Souches', 'Oldstumps'), truth: [22, 28] }
+      ],
+      paths: [
+        { id: 'ruisseau', type: 'river', name: T('Ruisseau Brun', 'Brown Brook'), truth: [[98, 40], [84, 36], [52, 26], [32, 12], [22, 2]] }
+      ],
+      witnesses: [
+        Wt('hugo', '🪓', 'Hugo', 'Hugo', 'Bûcheron', 'Woodcutter', 'Venu couper du hêtre. Précis au pas près. Fiable.', 'Came to cut beech. Accurate to the step. Reliable.', [
+          S('cross', { a: ['source', 'pont'], path: 'ruisseau' }, 'Le Ruisseau Brun part de la Source du Cerf et passe sous le Pont Moussu. Là-dessus, Orlan a dessiné juste.', 'The Brown Brook starts at Stag Spring and runs under the Mossy Bridge. Orlan drew that part right.'),
+          S('rel', { a: 'village', b: 'pont', cap: 'W', j: 1.5 }, 'Vieilles-Souches est à l’ouest du Pont Moussu, à une journée et demie. Plus une souche qui tienne debout.', 'Oldstumps is west of the Mossy Bridge, a day and a half away. Not a stump left standing.')
+        ], 'Le Refuge ? Je l’ai vu hier : au nord du Pont Moussu, à une journée et demie. Pas là où c’est dessiné.', 'The Refuge? I saw it yesterday: north of the Mossy Bridge, a day and a half away. Not where it is drawn.',
+        S('rel', { a: 'refuge', b: 'pont', cap: 'N', j: 1.5, exact: true }, 'Le Refuge ? Je l’ai vu hier : au nord du Pont Moussu, à une journée et demie. Pas là où c’est dessiné.', 'The Refuge? I saw it yesterday: north of the Mossy Bridge, a day and a half away. Not where it is drawn.')),
+        Wt('colin', '🥾', 'Colin', 'Colin', 'Pèlerin', 'Pilgrim', 'S’est déjà perdu trois fois avec le brouillon. Ne croit plus que ses pieds. Fiable.', 'Has already got lost three times with the draft. Trusts only his own feet now. Reliable.', [
+          S('rel', { a: 'refuge', b: 'chapelle', cap: 'SW', j: 2 }, 'Le Refuge du Hêtre est au sud-ouest de la Chapelle des Brumes, à deux journées. J’y suis arrivé par hasard, en me perdant.', 'The Beech Refuge is southwest of the Chapel of the Mists, two days away. I got there by accident, while lost.'),
+          S('rel', { a: 'chapelle', b: 'source', cap: 'N', j: 2 }, 'La Chapelle des Brumes est au nord de la Source du Cerf, à deux journées. Celle-là, je l’ai trouvée du premier coup.', 'The Chapel of the Mists is north of Stag Spring, two days away. That one I found at the first try.')
+        ], 'Les Pierres du Guet sont à l’ouest de la Chapelle, à une journée et demie. On s’y assoit, c’est l’essentiel.', 'The Watch Stones are west of the Chapel, a day and a half away. You can sit on them, that is what matters.',
+        S('rel', { a: 'pierres', b: 'chapelle', cap: 'W', j: 1.5, exact: true }, 'Les Pierres du Guet sont à l’ouest de la Chapelle, à une journée et demie. On s’y assoit, c’est l’essentiel.', 'The Watch Stones are west of the Chapel, a day and a half away. You can sit on them, that is what matters.')),
+        Wt('maud', '🔥', 'Maud', 'Maud', 'Charbonnière', 'Charcoal burner', 'Vit seule dans la forêt. Parle aux arbres, rarement aux gens. Fiable.', 'Lives alone in the forest. Talks to trees, seldom to people. Reliable.', [
+          S('rel', { a: 'pierres', b: 'meules', cap: 'E', j: 1.75 }, 'Les Pierres du Guet sont à l’est de mes Meules, à une journée trois quarts. Elles ne parlent pas. Ça me va.', 'The Watch Stones are east of my Kilns, a day and three quarters away. They do not talk. Suits me.'),
+          S('rel', { a: 'village', b: 'meules', cap: 'S', j: 2.5 }, 'Vieilles-Souches est au sud de mes Meules, à deux journées et demie. Bien assez loin.', 'Oldstumps is south of my Kilns, two days and a half away. Far enough for me.')
+        ], 'L’homme aux cartes ? Son Refuge est au sud-est de mes Meules, à une journée trois quarts. Il m’achetait du charbon pour dessiner.', 'The man with the maps? His Refuge is southeast of my Kilns, a day and three quarters away. He bought charcoal from me for drawing.',
+        S('rel', { a: 'refuge', b: 'meules', cap: 'SE', j: 1.75, exact: true }, 'L’homme aux cartes ? Son Refuge est au sud-est de mes Meules, à une journée trois quarts. Il m’achetait du charbon pour dessiner.', 'The man with the maps? His Refuge is southeast of my Kilns, a day and three quarters away. He bought charcoal from me for drawing.')),
+        Wt('pip', '🧒', 'Pip', 'Pip', 'Enfant', 'Child', 'Il t’a suivi jusqu’ici. Parle en journées, comme chez lui.', 'He followed you here. Talks in days, as at home.', [
+          S('rel', { a: 'refuge', b: 'pierres', cap: 'S', j: 1.5 }, 'Le Refuge du Hêtre est au sud des Pierres du Guet, à une journée et demie. J’ai grimpé dans l’arbre pour voir !', 'The Beech Refuge is south of the Watch Stones, a day and a half away. I climbed the tree to look!')
+        ], 'Du Pont Moussu aux Meules de Maud : trois journées, au nord-ouest. J’ai compté deux fois !', 'From the Mossy Bridge to Maud’s Kilns: three days, to the northwest. I counted twice!',
+        S('rel', { a: 'meules', b: 'pont', cap: 'NW', j: 3, exact: true }, 'Du Pont Moussu aux Meules de Maud : trois journées, au nord-ouest. J’ai compté deux fois !', 'From the Mossy Bridge to Maud’s Kilns: three days, to the northwest. I counted twice!'))
+      ],
+      faulty: [],
+      scouts: [
+        S('rel', { a: 'refuge', b: 'source', j: 2 }, 'Le Refuge du Hêtre est à deux journées de la Source du Cerf.', 'The Beech Refuge is two days from Stag Spring.'),
+        S('rel', { a: 'meules', b: 'refuge', cap: 'NW' }, 'Les Meules de Maud sont au nord-ouest du Refuge du Hêtre.', 'Maud’s Kilns are northwest of the Beech Refuge.')
+      ],
+      outro: T('Dans le Refuge, un lit défait, du charbon taillé en pointe, et un mot sur la table : « Un. »', 'In the Refuge: an unmade bed, charcoal sharpened to a point, and one word on the table: "One."'),
+      note: T('Qui ne veut pas être trouvé commence par déplacer sa porte.', 'Whoever does not want to be found starts by moving their door.')
+    },
+
+    /* ───────────── 18 · Les Mines de Sel Gris ───────────── */
+    {
+      id: 18, act: 3, scene: 'ruines',
+      title: T('Les Mines de Sel Gris', 'The Grey Salt Mines'),
+      scale: 20, tol: { ok: 10, near: 18 }, tokens: { ask: 3, scout: 2 },
+      draft: { places: { entree: [66, 70], puits: [34, 66], hameau: [28, 22], tour: [88, 54], lac: [56, 84], auberge: [50, 10] }, paths: {  }, faux: ['entree'] },
+      king: T('« Sous la montagne, mes mineurs connaissent chaque galerie. Dessus, ils se fient au brouillon, comme tout le monde. Une équipe entière a creusé devant la mauvaise porte. »\n\nIl y a de nouveau une erreur d’Orlan. Mais cette fois, quelqu’un la défend : une voix qui répète le brouillon ne prouve rien.', '"Under the mountain, my miners know every tunnel. Above ground, they trust the draft, like everyone else. A whole crew dug at the wrong door."\n\nThere is one of Orlan’s mistakes here again. But this time, someone is defending it: a voice that repeats the draft proves nothing.'),
+      hint: T('Orlan n’a pas tracé le Chemin des Wagonnets. Il va d’ouest en est : les Cuves, le Puits Gris, la Grande Entrée, puis la Tour d’Aérage.', 'Orlan did not draw the Cart Track. It runs from west to east: the Vats, the Grey Shaft, the Great Entrance, then the Air Tower.'),
+      terrain: [
+        { k: 'mountain', c: [50, 50], r: [9, 6], rot: -30 },
+        { k: 'mountain', c: [10, 88], r: [8, 8] },
+        { k: 'mountain', c: [32, 90], r: [9, 6], rot: 10 },
+        { k: 'mountain', c: [94, 76], r: [6, 6] },
+        { k: 'hill', c: [78, 14], r: [14, 8], rot: -8 },
+        { k: 'hill', c: [10, 8], r: [8, 6] },
+        { k: 'field', c: [70, 58], r: [6, 4] },
+        { k: 'forest', c: [94, 34], r: [5, 8] },
+        { k: 'forest', c: [12, 66], r: [7, 6] }
+      ],
+      places: [
+        { id: 'entree', type: 'mine', name: T('Grande Entrée', 'Great Entrance'), truth: [66, 34] },
+        { id: 'puits', type: 'mine', name: T('Puits Gris', 'Grey Shaft'), truth: [34, 66] },
+        { id: 'hameau', type: 'village', name: T('Hameau des Lampes', 'Lamp Hamlet'), truth: [28, 22] },
+        { id: 'tour', type: 'tour', name: T('Tour d’Aérage', 'Air Tower'), truth: [88, 54] },
+        { id: 'lac', type: 'lac', name: T('Lac Aveugle', 'Blind Lake'), truth: [56, 84] },
+        { id: 'auberge', type: 'auberge', name: T('Auberge de la Pioche', 'Pickaxe Inn'), truth: [50, 10] },
+        { id: 'cuves', type: 'salines', name: T('Cuves à Sel', 'Salt Vats'), truth: [12, 46] },
+        { id: 'chapelle', type: 'chapelle', name: T('Chapelle Sainte-Barbe', 'Saint Barbara’s Chapel'), truth: [84, 88] }
+      ],
+      paths: [
+        { id: 'wagons', type: 'road', name: T('Chemin des Wagonnets', 'Cart Track'), truth: [[2, 42], [12, 46], [34, 66], [66, 34], [88, 54], [98, 58]] }
+      ],
+      witnesses: [
+        Wt('garin', '⛏️', 'Garin', 'Garin', 'Contremaître', 'Foreman', 'Commande cinquante mineurs. N’est plus descendu depuis dix ans.', 'Commands fifty miners. Has not been down in ten years.', [
+          S('rel', { a: 'entree', b: 'tour', cap: 'NW', j: 1.25, wrong: true }, 'La Grande Entrée est au nord-ouest de la Tour d’Aérage, à une journée et quart. C’est écrit sur la carte, non ?', 'The Great Entrance is northwest of the Air Tower, a day and a quarter away. It is on the map, is it not?'),
+          S('rel', { a: 'puits', b: 'hameau', cap: 'N', j: 2.25 }, 'Le Puits Gris est au nord du Hameau des Lampes, à deux journées et quart. Mes gars font le trajet chaque lundi.', 'The Grey Shaft is north of Lamp Hamlet, two days and a quarter away. My lads make the trip every Monday.'),
+          S('rel', { a: 'entree', b: 'lac', cap: 'SE', j: 0.75, wrong: true }, 'De la Grande Entrée, on voit presque le Lac Aveugle : elle est au sud-est du Lac, à trois quarts de journée.', 'You can almost see Blind Lake from the Great Entrance: it is southeast of the Lake, three quarters of a day away.')
+        ], 'Bon. La vraie Grande Entrée est au sud-ouest de la Tour, à une journée et demie. Ne le dites pas à l’équipe du matin.', 'Fine. The real Great Entrance is southwest of the Tower, a day and a half away. Do not tell the morning crew.',
+        S('rel', { a: 'entree', b: 'tour', cap: 'SW', j: 1.5, exact: true }, 'Bon. La vraie Grande Entrée est au sud-ouest de la Tour, à une journée et demie. Ne le dites pas à l’équipe du matin.', 'Fine. The real Great Entrance is southwest of the Tower, a day and a half away. Do not tell the morning crew.'),
+        { why: T('Garin a fait creuser cinquante hommes au mauvais endroit, brouillon en main. Il préfère défendre l’erreur d’Orlan que reconnaître la sienne.', 'Garin had fifty men dig in the wrong place, draft in hand. He would rather defend Orlan’s mistake than admit his own.') }),
+        Wt('lisbeth', '👷‍♀️', 'Lisbeth', 'Lisbeth', 'Mineuse', 'Miner', 'Passe par la Grande Entrée tous les matins. Fiable.', 'Goes through the Great Entrance every morning. Reliable.', [
+          S('rel', { a: 'entree', b: 'auberge', cap: 'NE', j: 1.5 }, 'La Grande Entrée est au nord-est de l’Auberge de la Pioche, à une journée et demie. Je le sais, je rentre à pied.', 'The Great Entrance is northeast of the Pickaxe Inn, a day and a half away. I should know, I walk home.'),
+          S('cross', { a: ['cuves', 'puits', 'entree', 'tour'], path: 'wagons' }, 'Le Chemin des Wagonnets relie les Cuves à Sel, le Puits Gris, la Grande Entrée et la Tour d’Aérage.', 'The Cart Track links the Salt Vats, the Grey Shaft, the Great Entrance and the Air Tower.'),
+          S('rel', { a: 'entree', b: 'puits', cap: 'SE', j: 2.25 }, 'Du Puits Gris à la Grande Entrée : deux journées et quart, au sud-est. Sous terre, ça paraît le double.', 'From the Grey Shaft to the Great Entrance: two days and a quarter, to the southeast. Underground, it feels twice as long.')
+        ], 'Le Lac Aveugle ? Rien à voir ! La Grande Entrée est au sud du Lac, à deux journées et demie.', 'Blind Lake? Nowhere near it! The Great Entrance is south of the Lake, two days and a half away.',
+        S('rel', { a: 'entree', b: 'lac', cap: 'S', j: 2.5, exact: true }, 'Le Lac Aveugle ? Rien à voir ! La Grande Entrée est au sud du Lac, à deux journées et demie.', 'Blind Lake? Nowhere near it! The Great Entrance is south of the Lake, two days and a half away.')),
+        Wt('aubin', '📿', 'Frère Aubin', 'Brother Aubin', 'Moine copiste', 'Copyist monk', 'Vœu de silence : il t’écrit ses réponses. Fiable.', 'Vow of silence: he writes his answers down for you. Reliable.', [
+          S('rel', { a: 'lac', b: 'puits', cap: 'NE', j: 1.5 }, 'Il écrit : « Le Lac Aveugle est au nord-est du Puits Gris, à une journée et demie. »', 'He writes: "Blind Lake is northeast of the Grey Shaft, a day and a half away."'),
+          S('rel', { a: 'chapelle', b: 'lac', cap: 'E', j: 1.5 }, 'Il écrit : « La Chapelle Sainte-Barbe est à l’est du Lac Aveugle, à une journée et demie. » Puis il souligne.', 'He writes: "Saint Barbara’s Chapel is east of Blind Lake, a day and a half away." Then he underlines it.')
+        ], 'Il écrit, en tout petit : « La Chapelle est au nord de la Tour, à une journée trois quarts. »', 'He writes, in tiny letters: "The Chapel is north of the Tower, a day and three quarters away."',
+        S('rel', { a: 'chapelle', b: 'tour', cap: 'N', j: 1.75, exact: true }, 'Il écrit, en tout petit : « La Chapelle est au nord de la Tour, à une journée trois quarts. »', 'He writes, in tiny letters: "The Chapel is north of the Tower, a day and three quarters away."')),
+        Wt('tom', '📐', 'Tom', 'Tom', 'Géomètre du roi', 'King’s surveyor', 'Venu du royaume : parle en journées. Mesure tout. Fiable.', 'From the kingdom: talks in days. Measures everything. Reliable.', [
+          S('rel', { a: 'entree', b: 'hameau', cap: 'E', j: 2 }, 'La Grande Entrée est à l’est du Hameau des Lampes, à deux journées. J’ai chaîné toute la route.', 'The Great Entrance is east of Lamp Hamlet, two days away. I chained the whole road.'),
+          S('rel', { a: 'tour', b: 'auberge', cap: 'NE', j: 3 }, 'La Tour d’Aérage est au nord-est de l’Auberge, à trois journées.', 'The Air Tower is northeast of the Inn, three days away.')
+        ], 'Les Cuves à Sel sont au sud-ouest du Puits Gris, à une journée et demie. Au pas près.', 'The Salt Vats are southwest of the Grey Shaft, a day and a half away. To the step.',
+        S('rel', { a: 'cuves', b: 'puits', cap: 'SW', j: 1.5, exact: true }, 'Les Cuves à Sel sont au sud-ouest du Puits Gris, à une journée et demie. Au pas près.', 'The Salt Vats are southwest of the Grey Shaft, a day and a half away. To the step.')),
+        Wt('colin', '🥾', 'Colin', 'Colin', 'Pèlerin', 'Pilgrim', 'S’est déjà perdu trois fois avec le brouillon. Ne croit plus que ses pieds. Fiable.', 'Has already got lost three times with the draft. Trusts only his own feet now. Reliable.', [
+          S('rel', { a: 'cuves', b: 'hameau', cap: 'NW', j: 1.5 }, 'Les Cuves à Sel sont au nord-ouest du Hameau des Lampes, à une journée et demie. J’y ai trempé mes ampoules. Mauvaise idée.', 'The Salt Vats are northwest of Lamp Hamlet, a day and a half away. I soaked my blisters in them. Bad idea.'),
+          S('order', { list: ['cuves', 'puits', 'lac', 'chapelle'], axis: 'E' }, 'D’ouest en est, mon pèlerinage : les Cuves, le Puits Gris, le Lac Aveugle, la Chapelle Sainte-Barbe.', 'From west to east, my pilgrimage: the Vats, the Grey Shaft, Blind Lake, Saint Barbara’s Chapel.')
+        ], 'De l’Auberge au Lac Aveugle : trois journées trois quarts, au nord. Mes genoux s’en souviennent.', 'From the Inn to Blind Lake: three days and three quarters, to the north. My knees remember it.',
+        S('rel', { a: 'lac', b: 'auberge', cap: 'N', j: 3.75, exact: true }, 'De l’Auberge au Lac Aveugle : trois journées trois quarts, au nord. Mes genoux s’en souviennent.', 'From the Inn to Blind Lake: three days and three quarters, to the north. My knees remember it.'))
+      ],
+      faulty: ['garin'],
+      scouts: [
+        S('rel', { a: 'entree', b: 'lac', cap: 'S' }, 'La Grande Entrée est au sud du Lac Aveugle.', 'The Great Entrance is south of Blind Lake.'),
+        S('rel', { a: 'chapelle', b: 'tour', cap: 'N', j: 1.75 }, 'La Chapelle Sainte-Barbe est au nord de la Tour d’Aérage, à une journée trois quarts.', 'Saint Barbara’s Chapel is north of the Air Tower, a day and three quarters away.')
+      ],
+      outro: T('Sur le linteau de la vraie porte, gravé au couteau : « Deux. » Garin jure qu’il l’avait toujours su.', 'On the lintel of the real door, carved with a knife: "Two." Garin swears he knew it all along.'),
+      note: T('Une erreur répétée par deux voix reste une seule erreur.', 'A mistake repeated by two voices is still a single mistake.')
+    }
+  ];
+
+  ACT3.forEach(function (L) { Levels.list.push(L); });
+})(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* Le Cartographe — générateur de contrées (contrée du jour, exploration infinie).
    Moteur pur, sans DOM : Gen.make(seed, diff) renvoie une contrée au même format que levels.js.
    Principe : on tire une carte vraie (lieux, rivière), puis on écrit des témoignages vrais à partir d'elle,
@@ -2887,6 +3057,21 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
     T('« Les caravanes partent demain. Il me faut cette carte avant elles. »', '"The caravans leave tomorrow. I need this map before they do."', '«Las caravanas salen mañana. Necesito este mapa antes que ellas.»', '„Die Karawanen ziehen morgen los. Ich brauche diese Karte vorher.“', '“As caravanas partem amanhã. Preciso deste mapa antes delas.”'),
     T('« Ici, chacun compte à sa façon. Remettez-moi tout cela d’accord. »', '"Everyone here counts in their own way. Make it all agree for me."', '«Aquí cada cual cuenta a su manera. Póngalo todo de acuerdo.»', '„Hier rechnet jeder auf seine Weise. Bringen Sie das für mich in Einklang.“', '“Aqui cada um conta do seu jeito. Ponha tudo de acordo para mim.”')
   ];
+  /* acte 3 : Sylvane, ses gens (ils parlent en journées) et le brouillon d'Orlan */
+  var ROOTS3 = ['Ombrelaine', 'Noirmousse', 'Hautefutaie', 'Brumeval', 'Morteau', 'Aulnaie', 'Vieilbois', 'Ronceval', 'Tourbelle', 'Sapinière', 'Corneval', 'Griselune', 'Malefontaine', 'Sylvaines', 'Houx', 'Fougeraie', 'Landemer', 'Chênaie', 'Silencieux', 'Écorce', 'Valmousse', 'Bruyères', 'Loupierre', 'Charmille', 'Sombrelac'];
+  var LAND3 = ['village', 'village', 'village', 'abbaye', 'chapelle', 'cabane_bucheron', 'chene', 'mine', 'tour', 'ruines', 'source', 'carriere', 'pierres', 'croisee', 'mare', 'lac'];
+  var RIVERT3 = ['pont', 'moulin', 'gue', 'pont_casse'];
+  var WIT3 = [['maud', '🔥', 'Maud', 'Charbonnière', 'Charcoal burner', 'Carbonera', 'Köhlerin', 'Carvoeira'], ['aubin', '📿', 'Aubin', 'Moine copiste', 'Copyist monk', 'Monje copista', 'Kopistenmönch', 'Monge copista'],
+    ['colin', '🥾', 'Colin', 'Pèlerin', 'Pilgrim', 'Peregrino', 'Pilger', 'Peregrino'], ['lisbeth', '👷‍♀️', 'Lisbeth', 'Mineuse', 'Miner', 'Minera', 'Bergfrau', 'Mineira'], ['garin', '⛏️', 'Garin', 'Contremaître', 'Foreman', 'Capataz', 'Vorarbeiter', 'Capataz']
+  ].concat(WIT.filter(function (w) { return ['hugo', 'gil', 'tom', 'pip', 'morgane'].indexOf(w[0]) >= 0; }));
+  var KING3 = [
+    T('« Encore un brouillon, retrouvé entre deux psautiers. Dites-moi ce qu’il a faussé. »', '"Another draft, found between two psalters. Tell me what he falsified."', '«Otro borrador, hallado entre dos salterios. Dígame qué falseó.»', '„Noch ein Entwurf, gefunden zwischen zwei Psaltern. Sagen Sie mir, was er gefälscht hat.“', '“Mais um rascunho, achado entre dois saltérios. Diga-me o que ele falseou.”'),
+    T('« Trois pèlerins sont partis avec cette carte. Un seul est revenu, et il est fâché. »', '"Three pilgrims set out with this map. Only one came back, and he is angry."', '«Tres peregrinos partieron con este mapa. Solo volvió uno, y está enfadado.»', '„Drei Pilger sind mit dieser Karte aufgebrochen. Nur einer kam zurück, und er ist verärgert.“', '“Três peregrinos partiram com este mapa. Só um voltou, e está zangado.”'),
+    T('« Presque tout y est juste. C’est bien ce qui m’inquiète. »', '"Almost everything in it is right. That is what worries me."', '«Casi todo es correcto. Eso es lo que me inquieta.»', '„Fast alles darin stimmt. Genau das beunruhigt mich.“', '“Quase tudo está certo. É isso que me preocupa.”')
+  ];
+  var OUTRO3 = [T('L’Abbesse efface son ardoise. C’est sa façon de dire merci.', 'The Abbess wipes her slate clean. That is her way of saying thank you.', 'La Abadesa borra su pizarra. Es su manera de dar las gracias.', 'Die Äbtissin wischt ihre Schiefertafel ab. Das ist ihre Art, Danke zu sagen.', 'A Abadessa apaga a lousa. É o jeito dela de agradecer.'),
+    T('Les moines recopient ta carte. Cette fois, ils recopient juste.', 'The monks copy your map. This time, they copy it right.', 'Los monjes copian tu mapa. Esta vez copian bien.', 'Die Mönche zeichnen deine Karte ab. Diesmal stimmt sie.', 'Os monges copiam seu mapa. Desta vez, copiam certo.')];
+  var SCENES3 = ['foret_nuit', 'ruines', 'riviere'];
   var OUTRO2 = [T('La Khatoun roule ta carte dans son étui de cuir.', 'The Khatun rolls your map into her leather case.', 'La Jatún enrolla tu mapa en su estuche de cuero.', 'Die Khatun rollt deine Karte in ihr Lederfutteral.', 'A Khatun enrola seu mapa no estojo de couro.'),
     T('Les caravanes ne se perdront plus.', 'The caravans will no longer get lost.', 'Las caravanas ya no se perderán.', 'Die Karawanen werden sich nicht mehr verirren.', 'As caravanas não vão mais se perder.')];
   var SCENES2 = ['contree9', 'contree10', 'contree11', 'contree12'];
@@ -2906,7 +3091,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
   }
 
   function make(seed, diff, acte) {
-    acte = acte || 1; var K2 = acte === 2, D = DIFF[diff], R = rng(K2 ? seed ^ 0x4b617273 : seed), i, j;
+    acte = acte || 1; var K2 = acte === 2, K3 = acte === 3, D = DIFF[diff], R = rng(K2 ? seed ^ 0x4b617273 : (K3 ? seed ^ 0x53796c76 : seed)), i, j;
     function pick(a) { return a[Math.floor(R() * a.length)]; }
     function shuffle(a) { for (var k = a.length - 1; k > 0; k--) { var m = Math.floor(R() * (k + 1)), x = a[k]; a[k] = a[m]; a[m] = x; } return a; }
     var scale = 20;
@@ -2927,7 +3112,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
     var rpoly = river ? Core.toPts(river) : null;
 
     /* lieux : 2 sur la rivière (moyen et plus : 2, facile : 1-2), le reste à terre, loin de l'eau */
-    var places = [], used = {}, roots = shuffle((K2 ? ROOTS2 : ROOTS).slice()), ri = 0, saints = shuffle(SAINTS.slice());
+    var places = [], used = {}, roots = shuffle((K2 ? ROOTS2 : (K3 ? ROOTS3 : ROOTS)).slice()), ri = 0, saints = shuffle(SAINTS.slice());
     function okPos(x, y, minD) { for (var k = 0; k < places.length; k++) if (Math.hypot(places[k].x - x, places[k].y - y) < minD) return false; return true; }
     function mkName(type) {
       var tp = TYPES[type], fr = tp.fr, en = tp.en, es = tp.es, pt = tp.pt, dn = tp.de[0], dd = tp.de[1];
@@ -2937,7 +3122,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
       var o = T(fr, en, es, dn, pt); o.gd = dd; return o;
     }
     var nOnRiver = river ? (diff === 0 ? 1 + (R() < .5 ? 1 : 0) : 2) : 0;
-    var rtypes = shuffle((K2 ? RIVERT2 : RIVERT).slice()), seen = {};
+    var rtypes = shuffle((K2 ? RIVERT2 : (K3 ? RIVERT3 : RIVERT)).slice()), seen = {};
     for (i = 0; i < nOnRiver; i++) {
       for (var tries = 0; tries < 50; tries++) {
         var seg = 1 + Math.floor(R() * 2), tt = .2 + R() * .6, A = rpoly[seg], B = rpoly[seg + 1];
@@ -2947,7 +3132,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
         places.push({ x: Math.round(x), y: Math.round(y), type: ty, onRiver: true }); break;
       }
     }
-    var lt = shuffle((K2 ? LAND2 : LAND).slice());
+    var lt = shuffle((K2 ? LAND2 : (K3 ? LAND3 : LAND)).slice());
     for (var guard = 0; places.length < D.n && guard < 4000; guard++) {
       var px = 10 + R() * 80, py = 10 + R() * 80;
       if (!okPos(px, py, D.minD)) continue;
@@ -3040,7 +3225,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
     }
 
     /* ───── répartition entre témoins ───── */
-    var who = shuffle((K2 ? WIT2 : WIT).slice()).slice(0, D.wit + Math.min(wrongs.length, 1) - (wrongs.length ? 1 : 0) + (diff === 2 ? 1 : 0));
+    var who = shuffle((K2 ? WIT2 : (K3 ? WIT3 : WIT)).slice()).slice(0, D.wit + Math.min(wrongs.length, 1) - (wrongs.length ? 1 : 0) + (diff === 2 ? 1 : 0));
     who = who.slice(0, Math.max(D.wit, wrongs.length + 2));
     var W = who.map(function (w) { return { id: w[0], emoji: w[1], name: T(w[2], w[2], w[2], w[2], w[2]), job: T(w[3], w[4], w[5], w[6], w[7]), statements: [], trait: pick(TRAIT_OK) }; });
     honest = shuffle(honest);
@@ -3069,7 +3254,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
       var d = Core.dist(pos(src.a), pos(src.b)) / scale, jj = Math.max(.25, Math.round(d * 4) / 4);
       var ex = { k: 'rel', a: src.a, b: src.b, j: jj, exact: true, tolRel: .2 };
       if (!holds(ex)) ex = relFull(src.a, src.b) || ex;
-      if (K2) {   /* la précision apprend toujours quelque chose : deux lieux dont personne n'a encore donné l'écart */
+      if (K2 || K3) {   /* la précision apprend toujours quelque chose : deux lieux dont personne n'a encore donné l'écart */
         var siens = []; w.statements.forEach(function (s) { Core.needs(s).places.forEach(function (x) { if (siens.indexOf(x) < 0) siens.push(x); }); });
         var neuf = null; siens.forEach(function (x) { ids.forEach(function (o) { if (neuf || o === x) return; var st = relDist(x, o); if (st && holds(st) && !usedKey[pairKey(st)]) neuf = st; }); });
         if (neuf) { usedKey[pairKey(neuf)] = 1; ex = { k: 'rel', a: neuf.a, b: neuf.b, j: neuf.j, exact: true, tolRel: .2 }; }
@@ -3111,15 +3296,16 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
     }
     var tr = roots[ri++ % roots.length];
     var L = {
-      id: 'g' + diff + '-' + seed, gen: { seed: seed, diff: diff }, scene: pick(K2 ? SCENES2 : SCENES),
+      id: 'g' + diff + '-' + seed, gen: { seed: seed, diff: diff }, scene: pick(K2 ? SCENES2 : (K3 ? SCENES3 : SCENES)),
       title: pick([T('Les Terres de ' + tr, 'The Lands of ' + tr, 'Las Tierras de ' + tr, 'Die Lande von ' + tr, 'As Terras de ' + tr), T('La Marche de ' + tr, 'The March of ' + tr, 'La Marca de ' + tr, 'Die Mark ' + tr, 'A Marca de ' + tr),
         T('Le Pays de ' + tr, 'The Country of ' + tr, 'El País de ' + tr, 'Das Land ' + tr, 'O País de ' + tr), T('Le Val de ' + tr, 'The Vale of ' + tr, 'El Valle de ' + tr, 'Das Tal von ' + tr, 'O Vale de ' + tr)]),
       scale: scale, tol: D.tol, tokens: { ask: D.tokens.ask, scout: D.tokens.scout },
-      king: pick(K2 ? KING2 : KING), hint: hint, terrain: terrain,
+      king: pick(K2 ? KING2 : (K3 ? KING3 : KING)), hint: hint, terrain: terrain,
       places: places.map(function (p) { return { id: p.id, type: p.type, name: T(p.name.fr, p.name.en, p.name.es, p.name.de, p.name.pt), truth: [p.x, p.y] }; }),
       paths: river ? [{ id: 'riviere', type: 'river', name: T(cap1(rName.fr), cap1(rName.en), cap1(rName.es), cap1(rName.de), cap1(rName.pt)), truth: river.map(function (q) { return [Math.round(q[0]), Math.round(q[1])]; }) }] : [],
-      witnesses: W, faulty: faulty, scouts: scouts, outro: pick(K2 ? OUTRO2 : OUTRO), note: pick(NOTE)
+      witnesses: W, faulty: faulty, scouts: scouts, outro: pick(K2 ? OUTRO2 : (K3 ? OUTRO3 : OUTRO)), note: pick(NOTE)
     };
+    if (K3) { L.act = 3; L.id = 's' + diff + '-' + seed; }
     if (K2) { L.act = 2; L.leagues = true; L.id = 'k' + diff + '-' + seed; }
     /* contrôle au solveur : si une carte qui respecte tous les indices vrais peut encore être loin de la vérité,
        on ajoute un témoignage de plus (pris dans la réserve) et on recommence */
@@ -3135,8 +3321,37 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
       add = enLieues(JSON.parse(JSON.stringify(add)), tgt); add.text = textOf(add, P, RF); tgt.statements.push(add);
     }
     var vrai = { pos: pos, path: function () { return Core.toPts(L.paths[0].truth); }, scale: scale, witness: {} };   /* rivière arrondie, telle que le jeu la connaît */
-    if (K2 && W.some(function (w) { return w.statements.concat([w.ask.st]).some(function (st) { return (Core.evalStatement(st, vrai).status === 'ok') === !!st.wrong; }); })) return make(seed + 7919, diff, acte);   /* un indice ambigu : on retire une autre carte */
+    if ((K2 || K3) && W.some(function (w) { return w.statements.concat([w.ask.st]).some(function (st) { return (Core.evalStatement(st, vrai).status === 'ok') === !!st.wrong; }); })) return make(seed + 7919, diff, acte);   /* un indice ambigu : on retire une autre carte */
+    if (K3 && !(L.draft = brouillon(L, diff, R))) return make(seed + 7919, diff, acte);
     return L;
+  }
+
+  /* acte 3 : le brouillon d'Orlan. La rivière et la plupart des lieux y sont, justes ; 1 lieu (2 en difficile) est posé ailleurs,
+     assez loin pour compter et contredit par deux témoins fiables au moins ; 1 à 3 lieux manquent. */
+  function brouillon(L, diff, R) {
+    var P = {}, nF = diff === 2 ? 2 : 1, nV = diff + 1, riv = L.paths[0] && Core.toPts(L.paths[0].truth), k;
+    L.places.forEach(function (p) { P[p.id] = { x: p.truth[0], y: p.truth[1] }; });
+    function contredit(pos, id) {
+      var v = {}; L.witnesses.forEach(function (w) { if (L.faulty.indexOf(w.id) < 0) w.statements.forEach(function (st) { if (Core.needs(st).places.indexOf(id) >= 0 && Core.evalStatement(st, { pos: function (q) { return pos[q]; }, path: function () { return riv; }, scale: L.scale, witness: w }).status === 'ko') v[w.id] = 1; }); });
+      return Object.keys(v).length >= 2;
+    }
+    for (var essai = 0; essai < 400; essai++) {
+      var ids = L.places.map(function (p) { return p.id; }), pos = {}, faux = [], ok = true; for (k in P) pos[k] = P[k];
+      for (k = ids.length - 1; k > 0; k--) { var m = Math.floor(R() * (k + 1)), x = ids[k]; ids[k] = ids[m]; ids[m] = x; }
+      for (k = 0; k < nF; k++) {
+        var a = R() * Math.PI * 2, d = 28 + R() * 16, v = P[ids[k]], q = { x: Math.round(v.x + Math.cos(a) * d), y: Math.round(v.y + Math.sin(a) * d) };
+        if (q.x < 9 || q.x > 91 || q.y < 9 || q.y > 91 || riv && Core.polyClosest(q, riv).d < 9) ok = false;
+        for (var o in pos) if (o !== ids[k] && (Math.hypot(pos[o].x - q.x, pos[o].y - q.y) < 15 || Math.hypot(P[o].x - q.x, P[o].y - q.y) < 15)) ok = false;
+        pos[ids[k]] = q; faux.push(ids[k]);
+      }
+      if (!ok || !faux.every(function (id) { return contredit(pos, id); })) continue;
+      var tr = {}; if (riv) tr[L.paths[0].id] = riv;
+      if (!Core.score(L, pos, tr).items.every(function (it) { return faux.indexOf(it.id) >= 0 ? it.verdict === 'ko' : it.verdict === 'ok'; })) continue;
+      var vides = ids.slice(nF, nF + nV), dr = { places: {}, paths: {}, faux: faux };
+      L.places.forEach(function (p) { if (vides.indexOf(p.id) < 0) dr.places[p.id] = [pos[p.id].x, pos[p.id].y]; }); if (riv) dr.paths[L.paths[0].id] = L.paths[0].truth;
+      return dr;
+    }
+    return null;
   }
 
   /* pire score (sur n essais) d'une carte qui satisfait tous les indices vrais — tracés supposés justes */
@@ -3180,7 +3395,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
     fr: {
       title: 'Le Cartographe', titleA: 'Le', titleB: 'Cartographe',
       tagline: 'Dessine le monde, un témoignage à la fois.',
-      version: 'v2.6',
+      version: 'v2.7',
       /* carte du monde et achat des actes */
       worldTitle: 'Carte du monde', actSoon: 'L’acte {n} arrivera dans une prochaine mise à jour.', finishAct: 'Finis l’acte {n} pour écarter les nuages.', buyAct2: 'Huit contrées au-delà du col, où l’on compte en lieues. La Khatoun sait quelle route Orlan a prise.', buyAct3: 'Huit contrées déjà dessinées par Orlan, avec des erreurs à retrouver.', buyAct4: 'Huit contrées où la boussole s’affole. Au bout, Orlan.', buyDaily: 'L’achat ouvre aussi une contrée du jour propre à cet acte.', buyOne: 'Cet acte seulement', buyAll: 'Jeu complet', buyAllSub: 'Actes II, III et IV', playFirst: 'Jouer la première contrée', seeMap: 'Revoir la première contrée', buyTest: 'Version d’essai : l’achat est simulé, rien n’est débité.', buyOnce: 'Un seul paiement, pour toujours.', restore: 'Restaurer mes achats', notNow: 'Plus tard', nothingRestored: 'Aucun achat à restaurer.', actOpen: 'L’acte {n} est ouvert !', buyFail: 'L’achat n’a pas abouti. Rien n’a été débité.', needAct: 'La suite de l’acte {n} est à débloquer.', unlockAct: 'Débloquer l’acte {n}', dailyTitle2: 'Contrée du jour de Karsa',
       openAtlas: 'Ouvrir l’Atlas', resumeMap: 'Continuer la carte en cours', dailyLater: 'après la première contrée',
@@ -3203,6 +3418,28 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
       kingSay22: '« Bon travail. Encore quelques détours inutiles, mais mes caravanes passeront. »',
       kingSayLiar2: '« Une carte presque parfaite… mais quelqu’un de chez moi vous a menti, et vous n’avez rien vu. Relisez vos témoins. »',
       kingSay32: '« Vous voyez juste, et vous savez qui ment. Orlan lui-même s’y était laissé prendre. »',
+      /* acte 3 : l’Abbesse de Sylvane commande, et chaque carte s’ouvre sur un brouillon d’Orlan */
+      dailyTitle3: 'Contrée du jour de Sylvane',
+      kingWord3: 'L’Abbesse',
+      kingHint3: 'L’Abbesse ajoute',
+      hisLetter3: 'Son ardoise',
+      confirm3: 'Remettre cette carte à l’Abbesse ?',
+      missing3: 'Il manque {n} élément(s) sur la carte. L’Abbesse sera moins exigeante sur ce qui manque, mais ce sera compté en erreur.',
+      mReady3: 'Carte complète, et plus rien ne la contredit. Remets-la à l’Abbesse quand tu veux.',
+      mComplete3: 'Carte complète, mais des phrases la contredisent encore.',
+      mRelief3: 'Ta carte, telle que l’Abbesse la verra.',
+      kingReads3: 'L’Abbesse parcourt ta carte',
+      kingSay03: '« Le brouillon disait déjà tout cela. Et se trompait déjà ainsi. »',
+      kingSay13: '« Mes pèlerins n’iront plus au même mauvais endroit. Ils iront à un autre. »',
+      kingSay23: '« Je la ferai recopier. Laissez-moi seulement retoucher un détail ou deux. »',
+      kingSayLiar3: '« La carte est juste. Mais quelqu’un vous a menti, et vous ne l’avez pas écrit. Ici, tout s’écrit. »',
+      kingSay33: '« Rien à corriger. Cela ne m’était pas arrivé depuis Orlan. Et encore, lui le faisait exprès. »',
+      draftRule: 'Orlan a déjà dessiné cette carte. Ce qui vient de son brouillon est cerné au crayon rouge : presque tout est juste, mais il y a glissé {n} erreur(s) exprès. Écoute les témoins, déplace ce qui est faux et ajoute ce qui manque.',
+      draftStars: 'Tant que toutes ses erreurs ne sont pas corrigées, la carte ne vaut pas plus d’une étoile.',
+      draftLeft: 'Erreurs d’Orlan encore sur ta carte : {n}.',
+      draftFound: 'Erreur d’Orlan trouvée',
+      draftErr: '{name} : dessiné à {d} de sa vraie place, cap {c}.',
+      draftErrPath: '{name} : le tracé était faux.',
       play: 'Jouer', continue_: 'Continuer', atlas: 'Grand Atlas', 
       scout: 'Éclaireur (restants : {n})',
       single: 'Source unique',
@@ -3344,7 +3581,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
     en: {
       title: 'The Cartographer', titleA: 'The', titleB: 'Cartographer',
       tagline: 'Draw the world, one testimony at a time.',
-      version: 'v2.6',
+      version: 'v2.7',
       /* carte du monde et achat des actes */
       worldTitle: 'World map', actSoon: 'Act {n} will arrive in a future update.', finishAct: 'Finish act {n} to clear the clouds.', buyAct2: 'Eight regions beyond the pass, where people count in leagues. The Khatun knows which road Orlan took.', buyAct3: 'Eight regions already drawn by Orlan, with mistakes to track down.', buyAct4: 'Eight regions where the compass goes wild. At the end, Orlan.', buyDaily: 'Buying it also opens a daily region just for this act.', buyOne: 'This act only', buyAll: 'Full game', buyAllSub: 'Acts II, III and IV', playFirst: 'Play the first region', seeMap: 'See the first region again', buyTest: 'Trial version: the purchase is simulated, nothing is charged.', buyOnce: 'One payment, yours forever.', restore: 'Restore my purchases', notNow: 'Later', nothingRestored: 'No purchase to restore.', actOpen: 'Act {n} is open!', buyFail: 'The purchase did not go through. Nothing was charged.', needAct: 'The rest of act {n} has to be unlocked.', unlockAct: 'Unlock act {n}', dailyTitle2: 'Daily region of Karsa',
       openAtlas: 'Open the Atlas', resumeMap: 'Continue the current map', dailyLater: 'after the first region',
@@ -3367,6 +3604,28 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
       kingSay22: '"Good work. A few needless detours remain, but my caravans will get through."',
       kingSayLiar2: '"An almost perfect map… but one of my own people lied to you, and you did not notice. Reread your witnesses."',
       kingSay32: '"You see true, and you know who lies. Even Orlan was fooled."',
+      /* acte 3 : l’Abbesse de Sylvane commande, et chaque carte s’ouvre sur un brouillon d’Orlan */
+      dailyTitle3: 'Daily region of Sylvane',
+      kingWord3: 'The Abbess',
+      kingHint3: 'The Abbess adds',
+      hisLetter3: 'Her slate',
+      confirm3: 'Hand this map to the Abbess?',
+      missing3: '{n} element(s) are missing from the map. The Abbess will be less strict about what is missing, but it will count as errors.',
+      mReady3: 'Map complete, and nothing contradicts it any more. Hand it to the Abbess whenever you like.',
+      mComplete3: 'Map complete, but some statements still contradict it.',
+      mRelief3: 'Your map, as the Abbess will see it.',
+      kingReads3: 'The Abbess reads your map',
+      kingSay03: '"The draft already said all this. And was already wrong in the same way."',
+      kingSay13: '"My pilgrims will no longer go to the same wrong place. They will go to a different one."',
+      kingSay23: '"I will have it copied. Just let me touch up a detail or two."',
+      kingSayLiar3: '"The map is right. But someone lied to you, and you did not write it down. Here, everything is written down."',
+      kingSay33: '"Nothing to correct. That has not happened to me since Orlan. And he used to do it on purpose."',
+      draftRule: 'Orlan has already drawn this map. Whatever comes from his draft is circled in red pencil: almost all of it is right, but he slipped in {n} mistake(s) on purpose. Listen to the witnesses, move what is wrong and add what is missing.',
+      draftStars: 'Until every one of his mistakes is corrected, the map is worth no more than one star.',
+      draftLeft: 'Orlan’s mistakes still on your map: {n}.',
+      draftFound: 'Orlan’s mistake found',
+      draftErr: '{name}: drawn {d} from its true place, heading {c}.',
+      draftErrPath: '{name}: the line was wrong.',
       play: 'Play', continue_: 'Continue', atlas: 'Grand Atlas', 
       scout: 'Scout ({n} left)',
       single: 'Single source',
@@ -3570,7 +3829,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
   var ui = {
       title: 'El Cartógrafo', titleA: 'El', titleB: 'Cartógrafo',
       tagline: 'Dibuja el mundo, un testimonio cada vez.',
-      version: 'v2.6',
+      version: 'v2.7',
       /* carte du monde et achat des actes */
       worldTitle: 'Mapa del mundo', actSoon: 'El acto {n} llegará en una próxima actualización.', finishAct: 'Termina el acto {n} para despejar las nubes.', buyAct2: 'Ocho comarcas más allá del paso, donde se cuenta en leguas. La Jatún sabe qué camino tomó Orlan.', buyAct3: 'Ocho comarcas ya dibujadas por Orlan, con errores por descubrir.', buyAct4: 'Ocho comarcas donde la brújula enloquece. Al final, Orlan.', buyDaily: 'La compra abre también una comarca del día propia de este acto.', buyOne: 'Solo este acto', buyAll: 'Juego completo', buyAllSub: 'Actos II, III y IV', playFirst: 'Jugar la primera comarca', seeMap: 'Volver a ver la primera comarca', buyTest: 'Versión de prueba: la compra es simulada, no se cobra nada.', buyOnce: 'Un solo pago, para siempre.', restore: 'Restaurar mis compras', notNow: 'Más tarde', nothingRestored: 'No hay compras que restaurar.', actOpen: '¡El acto {n} está abierto!', buyFail: 'La compra no se completó. No se ha cobrado nada.', needAct: 'El resto del acto {n} está por desbloquear.', unlockAct: 'Desbloquear el acto {n}', dailyTitle2: 'Comarca del día de Karsa',
       openAtlas: 'Abrir el Atlas', resumeMap: 'Continuar el mapa en curso', dailyLater: 'tras la primera comarca',
@@ -3593,6 +3852,28 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
       kingSay22: '«Buen trabajo. Quedan algunos rodeos inútiles, pero mis caravanas pasarán.»',
       kingSayLiar2: '«Un mapa casi perfecto… pero alguien de los míos le mintió y usted no lo vio. Vuelva a leer a sus testigos.»',
       kingSay32: '«Usted ve claro y sabe quién miente. Hasta Orlan se dejó engañar.»',
+      /* acte 3 : l’Abbesse de Sylvane commande, et chaque carte s’ouvre sur un brouillon d’Orlan */
+      dailyTitle3: 'Comarca del día de Sylvane',
+      kingWord3: 'La Abadesa',
+      kingHint3: 'La Abadesa añade',
+      hisLetter3: 'Su pizarra',
+      confirm3: '¿Entregar este mapa a la Abadesa?',
+      missing3: 'Faltan {n} elemento(s) en el mapa. La Abadesa será menos exigente con lo que falta, pero contará como error.',
+      mReady3: 'Mapa completo, y ya nada lo contradice. Entrégaselo a la Abadesa cuando quieras.',
+      mComplete3: 'Mapa completo, pero algunas frases aún lo contradicen.',
+      mRelief3: 'Tu mapa, tal como lo verá la Abadesa.',
+      kingReads3: 'La Abadesa recorre tu mapa',
+      kingSay03: '«El borrador ya decía todo esto. Y ya se equivocaba así.»',
+      kingSay13: '«Mis peregrinos ya no irán al mismo lugar equivocado. Irán a otro.»',
+      kingSay23: '«Haré que lo copien. Déjeme solo retocar un detalle o dos.»',
+      kingSayLiar3: '«El mapa es exacto. Pero alguien le mintió y usted no lo escribió. Aquí todo se escribe.»',
+      kingSay33: '«Nada que corregir. No me pasaba desde Orlan. Y él lo hacía a propósito.»',
+      draftRule: 'Orlan ya dibujó este mapa. Lo que viene de su borrador está rodeado con lápiz rojo: casi todo es correcto, pero metió {n} error(es) a propósito. Escucha a los testigos, mueve lo que está mal y añade lo que falta.',
+      draftStars: 'Mientras no corrijas todos sus errores, el mapa no vale más de una estrella.',
+      draftLeft: 'Errores de Orlan que siguen en tu mapa: {n}.',
+      draftFound: 'Error de Orlan encontrado',
+      draftErr: '{name}: dibujado a {d} de su verdadero lugar, rumbo {c}.',
+      draftErrPath: '{name}: el trazado era falso.',
       play: 'Jugar', continue_: 'Continuar', atlas: 'Gran Atlas', 
       scout: 'Explorador (quedan {n})',
       single: 'Fuente única',
@@ -4247,6 +4528,79 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
     "Le Puits est au nord-est de la Croisée, à une journée et demie.": "El Pozo está al noreste de la Encrucijada, a un día y medio.",
     "Les camps bougeront à l’automne. Ta carte, elle, gardera cet été.": "Los campamentos se moverán en otoño. Tu mapa, en cambio, guardará este verano.",
     "Le soleil se lève pour tout le monde au même endroit.": "El sol sale para todos en el mismo sitio.",
+    /* contrées de l’acte 3 */
+    "Le Refuge du Hêtre": "El Refugio del Haya",
+    "« Son premier refuge, et son premier brouillon. Mes moines l’ont recopié dix fois. Dix pèlerins l’ont cherché, aucun ne l’a trouvé. »\n\nCette carte est déjà dessinée : ce qui vient d’Orlan est cerné au crayon rouge. Une seule erreur s’y cache. Trouve-la, puis ajoute les deux lieux qu’il n’a pas dessinés.": "«Su primer refugio y su primer borrador. Mis monjes lo copiaron diez veces. Diez peregrinos lo buscaron y ninguno lo encontró.»\n\nEste mapa ya está dibujado: lo que viene de Orlan está rodeado con lápiz rojo. Esconde un solo error. Encuéntralo y añade los dos lugares que no dibujó.",
+    "Le Ruisseau Brun est juste d’un bout à l’autre, la Source du Cerf et le Pont Moussu aussi. Pars d’eux.": "El Arroyo Pardo es correcto de punta a punta, y también el Manantial del Ciervo y el Puente Musgoso. Parte de ellos.",
+    "Refuge du Hêtre": "Refugio del Haya",
+    "Source du Cerf": "Manantial del Ciervo",
+    "Pont Moussu": "Puente Musgoso",
+    "Chapelle des Brumes": "Capilla de las Brumas",
+    "Pierres du Guet": "Piedras del Vigía",
+    "Meules de Maud": "Carboneras de Maud",
+    "Vieilles-Souches": "Viejos Tocones",
+    "Ruisseau Brun": "Arroyo Pardo",
+    "Venu couper du hêtre. Précis au pas près. Fiable.": "Vino a cortar hayas. Preciso al paso. Fiable.",
+    "Le Ruisseau Brun part de la Source du Cerf et passe sous le Pont Moussu. Là-dessus, Orlan a dessiné juste.": "El Arroyo Pardo nace en el Manantial del Ciervo y pasa bajo el Puente Musgoso. En eso, Orlan dibujó bien.",
+    "Vieilles-Souches est à l’ouest du Pont Moussu, à une journée et demie. Plus une souche qui tienne debout.": "Viejos Tocones está al oeste del Puente Musgoso, a un día y medio. Ya no queda un tocón en pie.",
+    "Le Refuge ? Je l’ai vu hier : au nord du Pont Moussu, à une journée et demie. Pas là où c’est dessiné.": "¿El Refugio? Lo vi ayer: al norte del Puente Musgoso, a un día y medio. No donde está dibujado.",
+    "Pèlerin": "Peregrino",
+    "S’est déjà perdu trois fois avec le brouillon. Ne croit plus que ses pieds. Fiable.": "Ya se ha perdido tres veces con el borrador. Solo se fía de sus pies. Fiable.",
+    "Le Refuge du Hêtre est au sud-ouest de la Chapelle des Brumes, à deux journées. J’y suis arrivé par hasard, en me perdant.": "El Refugio del Haya está al suroeste de la Capilla de las Brumas, a dos días. Llegué por casualidad, perdiéndome.",
+    "La Chapelle des Brumes est au nord de la Source du Cerf, à deux journées. Celle-là, je l’ai trouvée du premier coup.": "La Capilla de las Brumas está al norte del Manantial del Ciervo, a dos días. Esa la encontré a la primera.",
+    "Les Pierres du Guet sont à l’ouest de la Chapelle, à une journée et demie. On s’y assoit, c’est l’essentiel.": "Las Piedras del Vigía están al oeste de la Capilla, a un día y medio. Uno puede sentarse, es lo que importa.",
+    "Charbonnière": "Carbonera",
+    "Vit seule dans la forêt. Parle aux arbres, rarement aux gens. Fiable.": "Vive sola en el bosque. Habla con los árboles, rara vez con la gente. Fiable.",
+    "Les Pierres du Guet sont à l’est de mes Meules, à une journée trois quarts. Elles ne parlent pas. Ça me va.": "Las Piedras del Vigía están al este de mis Carboneras, a un día y tres cuartos. No hablan. Me parece bien.",
+    "Vieilles-Souches est au sud de mes Meules, à deux journées et demie. Bien assez loin.": "Viejos Tocones está al sur de mis Carboneras, a dos días y medio. Lo bastante lejos.",
+    "L’homme aux cartes ? Son Refuge est au sud-est de mes Meules, à une journée trois quarts. Il m’achetait du charbon pour dessiner.": "¿El hombre de los mapas? Su Refugio está al sureste de mis Carboneras, a un día y tres cuartos. Me compraba carbón para dibujar.",
+    "Le Refuge du Hêtre est au sud des Pierres du Guet, à une journée et demie. J’ai grimpé dans l’arbre pour voir !": "El Refugio del Haya está al sur de las Piedras del Vigía, a un día y medio. ¡Trepé al árbol para ver!",
+    "Du Pont Moussu aux Meules de Maud : trois journées, au nord-ouest. J’ai compté deux fois !": "Del Puente Musgoso a las Carboneras de Maud: tres días, al noroeste. ¡Lo conté dos veces!",
+    "Le Refuge du Hêtre est à deux journées de la Source du Cerf.": "El Refugio del Haya está a dos días del Manantial del Ciervo.",
+    "Les Meules de Maud sont au nord-ouest du Refuge du Hêtre.": "Las Carboneras de Maud están al noroeste del Refugio del Haya.",
+    "Dans le Refuge, un lit défait, du charbon taillé en pointe, et un mot sur la table : « Un. »": "En el Refugio, una cama deshecha, carbón afilado y una palabra sobre la mesa: «Uno».",
+    "Qui ne veut pas être trouvé commence par déplacer sa porte.": "Quien no quiere que lo encuentren empieza por mover su puerta.",
+    "Les Mines de Sel Gris": "Las Minas de Sal Gris",
+    "« Sous la montagne, mes mineurs connaissent chaque galerie. Dessus, ils se fient au brouillon, comme tout le monde. Une équipe entière a creusé devant la mauvaise porte. »\n\nIl y a de nouveau une erreur d’Orlan. Mais cette fois, quelqu’un la défend : une voix qui répète le brouillon ne prouve rien.": "«Bajo la montaña, mis mineros conocen cada galería. Arriba se fían del borrador, como todos. Una cuadrilla entera cavó ante la puerta equivocada.»\n\nHay de nuevo un error de Orlan. Pero esta vez alguien lo defiende: una voz que repite el borrador no demuestra nada.",
+    "Orlan n’a pas tracé le Chemin des Wagonnets. Il va d’ouest en est : les Cuves, le Puits Gris, la Grande Entrée, puis la Tour d’Aérage.": "Orlan no trazó el Camino de las Vagonetas. Va de oeste a este: las Cubas, el Pozo Gris, la Gran Entrada y luego la Torre de Ventilación.",
+    "Grande Entrée": "Gran Entrada",
+    "Puits Gris": "Pozo Gris",
+    "Hameau des Lampes": "Aldea de las Lámparas",
+    "Tour d’Aérage": "Torre de Ventilación",
+    "Lac Aveugle": "Lago Ciego",
+    "Auberge de la Pioche": "Posada del Pico",
+    "Cuves à Sel": "Cubas de Sal",
+    "Chapelle Sainte-Barbe": "Capilla de Santa Bárbara",
+    "Chemin des Wagonnets": "Camino de las Vagonetas",
+    "Contremaître": "Capataz",
+    "Commande cinquante mineurs. N’est plus descendu depuis dix ans.": "Manda a cincuenta mineros. Lleva diez años sin bajar.",
+    "La Grande Entrée est au nord-ouest de la Tour d’Aérage, à une journée et quart. C’est écrit sur la carte, non ?": "La Gran Entrada está al noroeste de la Torre de Ventilación, a un día y cuarto. Está en el mapa, ¿no?",
+    "Le Puits Gris est au nord du Hameau des Lampes, à deux journées et quart. Mes gars font le trajet chaque lundi.": "El Pozo Gris está al norte de la Aldea de las Lámparas, a dos días y cuarto. Mis muchachos hacen el trayecto cada lunes.",
+    "De la Grande Entrée, on voit presque le Lac Aveugle : elle est au sud-est du Lac, à trois quarts de journée.": "Desde la Gran Entrada casi se ve el Lago Ciego: está al sureste del Lago, a tres cuartos de día.",
+    "Bon. La vraie Grande Entrée est au sud-ouest de la Tour, à une journée et demie. Ne le dites pas à l’équipe du matin.": "Bueno. La verdadera Gran Entrada está al suroeste de la Torre, a un día y medio. No se lo diga a la cuadrilla de la mañana.",
+    "Garin a fait creuser cinquante hommes au mauvais endroit, brouillon en main. Il préfère défendre l’erreur d’Orlan que reconnaître la sienne.": "Garin hizo cavar a cincuenta hombres en el lugar equivocado, borrador en mano. Prefiere defender el error de Orlan antes que reconocer el suyo.",
+    "Mineuse": "Minera",
+    "Passe par la Grande Entrée tous les matins. Fiable.": "Pasa por la Gran Entrada todas las mañanas. Fiable.",
+    "La Grande Entrée est au nord-est de l’Auberge de la Pioche, à une journée et demie. Je le sais, je rentre à pied.": "La Gran Entrada está al noreste de la Posada del Pico, a un día y medio. Lo sé bien, vuelvo a pie.",
+    "Le Chemin des Wagonnets relie les Cuves à Sel, le Puits Gris, la Grande Entrée et la Tour d’Aérage.": "El Camino de las Vagonetas une las Cubas de Sal, el Pozo Gris, la Gran Entrada y la Torre de Ventilación.",
+    "Du Puits Gris à la Grande Entrée : deux journées et quart, au sud-est. Sous terre, ça paraît le double.": "Del Pozo Gris a la Gran Entrada: dos días y cuarto, al sureste. Bajo tierra parece el doble.",
+    "Le Lac Aveugle ? Rien à voir ! La Grande Entrée est au sud du Lac, à deux journées et demie.": "¿El Lago Ciego? ¡Nada que ver! La Gran Entrada está al sur del Lago, a dos días y medio.",
+    "Moine copiste": "Monje copista",
+    "Vœu de silence : il t’écrit ses réponses. Fiable.": "Voto de silencio: te escribe sus respuestas. Fiable.",
+    "Il écrit : « Le Lac Aveugle est au nord-est du Puits Gris, à une journée et demie. »": "Escribe: «El Lago Ciego está al noreste del Pozo Gris, a un día y medio».",
+    "Il écrit : « La Chapelle Sainte-Barbe est à l’est du Lac Aveugle, à une journée et demie. » Puis il souligne.": "Escribe: «La Capilla de Santa Bárbara está al este del Lago Ciego, a un día y medio». Luego lo subraya.",
+    "Il écrit, en tout petit : « La Chapelle est au nord de la Tour, à une journée trois quarts. »": "Escribe, en letra diminuta: «La Capilla está al norte de la Torre, a un día y tres cuartos».",
+    "Frère Aubin": "Hermano Aubin",
+    "La Grande Entrée est à l’est du Hameau des Lampes, à deux journées. J’ai chaîné toute la route.": "La Gran Entrada está al este de la Aldea de las Lámparas, a dos días. Medí todo el camino con cadena.",
+    "La Tour d’Aérage est au nord-est de l’Auberge, à trois journées.": "La Torre de Ventilación está al noreste de la Posada, a tres días.",
+    "Les Cuves à Sel sont au sud-ouest du Puits Gris, à une journée et demie. Au pas près.": "Las Cubas de Sal están al suroeste del Pozo Gris, a un día y medio. Al paso.",
+    "Les Cuves à Sel sont au nord-ouest du Hameau des Lampes, à une journée et demie. J’y ai trempé mes ampoules. Mauvaise idée.": "Las Cubas de Sal están al noroeste de la Aldea de las Lámparas, a un día y medio. Metí allí mis ampollas. Mala idea.",
+    "D’ouest en est, mon pèlerinage : les Cuves, le Puits Gris, le Lac Aveugle, la Chapelle Sainte-Barbe.": "De oeste a este, mi peregrinación: las Cubas, el Pozo Gris, el Lago Ciego, la Capilla de Santa Bárbara.",
+    "De l’Auberge au Lac Aveugle : trois journées trois quarts, au nord. Mes genoux s’en souviennent.": "De la Posada al Lago Ciego: tres días y tres cuartos, al norte. Mis rodillas se acuerdan.",
+    "La Grande Entrée est au sud du Lac Aveugle.": "La Gran Entrada está al sur del Lago Ciego.",
+    "La Chapelle Sainte-Barbe est au nord de la Tour d’Aérage, à une journée trois quarts.": "La Capilla de Santa Bárbara está al norte de la Torre de Ventilación, a un día y tres cuartos.",
+    "Sur le linteau de la vraie porte, gravé au couteau : « Deux. » Garin jure qu’il l’avait toujours su.": "En el dintel de la puerta verdadera, grabado a cuchillo: «Dos». Garin jura que siempre lo supo.",
+    "Une erreur répétée par deux voix reste une seule erreur.": "Un error repetido por dos voces sigue siendo un solo error.",
     /* contrées 11 à 16 */
     "Le Marais des Deux Langues": "La Marisma de las Dos Lenguas",
     "« Une rivière lente, une langue sur chaque rive, et personne qui s’écoute. Je vous prête Nadia, mon interprète. Elle est vive. Parfois trop. »\n\nNadia traduit ceux qui ne parlent pas ta langue. Un mot mal compris suffit à retourner une carte.": "«Un río lento, una lengua en cada orilla y nadie que se escuche. Le presto a Nadia, mi intérprete. Es rápida. A veces demasiado.»\n\nNadia traduce a quienes no hablan tu lengua. Basta una palabra mal entendida para dar la vuelta a un mapa.",
@@ -4545,7 +4899,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
   var ui = {
       title: 'Der Kartograf', titleA: 'Der', titleB: 'Kartograf',
       tagline: 'Zeichne die Welt, Zeugenaussage für Zeugenaussage.',
-      version: 'v2.6',
+      version: 'v2.7',
       /* carte du monde et achat des actes */
       worldTitle: 'Weltkarte', actSoon: 'Akt {n} kommt mit einem späteren Update.', finishAct: 'Schließe Akt {n} ab, um die Wolken zu vertreiben.', buyAct2: 'Acht Gebiete jenseits des Passes, wo man in Meilen rechnet. Die Khatun weiß, welchen Weg Orlan nahm.', buyAct3: 'Acht Gebiete, die Orlan schon gezeichnet hat, mit Fehlern, die du finden musst.', buyAct4: 'Acht Gebiete, in denen der Kompass verrücktspielt. Am Ende: Orlan.', buyDaily: 'Der Kauf öffnet auch ein eigenes Gebiet des Tages für diesen Akt.', buyOne: 'Nur dieser Akt', buyAll: 'Komplettes Spiel', buyAllSub: 'Akte II, III und IV', playFirst: 'Erstes Gebiet spielen', seeMap: 'Erstes Gebiet ansehen', buyTest: 'Testversion: Der Kauf ist simuliert, es wird nichts abgebucht.', buyOnce: 'Einmal zahlen, für immer behalten.', restore: 'Käufe wiederherstellen', notNow: 'Später', nothingRestored: 'Keine Käufe zum Wiederherstellen.', actOpen: 'Akt {n} ist offen!', buyFail: 'Der Kauf wurde nicht abgeschlossen. Es wurde nichts abgebucht.', needAct: 'Der Rest von Akt {n} muss freigeschaltet werden.', unlockAct: 'Akt {n} freischalten', dailyTitle2: 'Gebiet des Tages in Karsa',
       openAtlas: 'Atlas öffnen', resumeMap: 'Aktuelle Karte fortsetzen', dailyLater: 'nach dem ersten Gebiet',
@@ -4568,6 +4922,28 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
       kingSay22: '„Gute Arbeit. Ein paar unnötige Umwege bleiben, aber meine Karawanen kommen durch.“',
       kingSayLiar2: '„Eine fast perfekte Karte … aber jemand von meinen Leuten hat Sie belogen, und Sie haben es nicht bemerkt. Lesen Sie Ihre Zeugen noch einmal.“',
       kingSay32: '„Sie sehen klar und wissen, wer lügt. Selbst Orlan ist darauf hereingefallen.“',
+      /* acte 3 : l’Abbesse de Sylvane commande, et chaque carte s’ouvre sur un brouillon d’Orlan */
+      dailyTitle3: 'Gebiet des Tages in Sylvane',
+      kingWord3: 'Die Äbtissin',
+      kingHint3: 'Die Äbtissin ergänzt',
+      hisLetter3: 'Ihre Schiefertafel',
+      confirm3: 'Diese Karte der Äbtissin übergeben?',
+      missing3: 'Auf der Karte fehlen {n} Element(e). Die Äbtissin ist bei Fehlendem nachsichtiger, aber es zählt als Fehler.',
+      mReady3: 'Karte vollständig, und nichts widerspricht ihr mehr. Übergib sie der Äbtissin, wann du willst.',
+      mComplete3: 'Karte vollständig, aber einige Aussagen widersprechen ihr noch.',
+      mRelief3: 'Deine Karte, wie die Äbtissin sie sehen wird.',
+      kingReads3: 'Die Äbtissin liest deine Karte',
+      kingSay03: '„Das alles stand schon im Entwurf. Und es war schon genauso falsch.“',
+      kingSay13: '„Meine Pilger gehen nun nicht mehr an denselben falschen Ort. Sie gehen an einen anderen.“',
+      kingSay23: '„Ich lasse sie abschreiben. Nur ein, zwei Einzelheiten möchte ich noch ausbessern.“',
+      kingSayLiar3: '„Die Karte stimmt. Aber jemand hat Sie belogen, und Sie haben es nicht aufgeschrieben. Hier wird alles aufgeschrieben.“',
+      kingSay33: '„Nichts zu verbessern. Das ist mir seit Orlan nicht mehr passiert. Und der machte es mit Absicht.“',
+      draftRule: 'Orlan hat diese Karte schon gezeichnet. Was aus seinem Entwurf stammt, ist mit Rotstift umkreist: Fast alles stimmt, aber er hat absichtlich {n} Fehler eingebaut. Hör den Zeugen zu, verschiebe, was falsch ist, und ergänze, was fehlt.',
+      draftStars: 'Solange nicht alle seine Fehler berichtigt sind, ist die Karte höchstens einen Stern wert.',
+      draftLeft: 'Orlans Fehler, die noch auf deiner Karte stehen: {n}.',
+      draftFound: 'Orlans Fehler gefunden',
+      draftErr: '{name}: {d} vom wahren Ort entfernt gezeichnet, Richtung {c}.',
+      draftErrPath: '{name}: Die Linie war falsch.',
       play: 'Spielen', continue_: 'Weiter', atlas: 'Großer Atlas', 
       scout: 'Kundschafter (noch {n})',
       single: 'Einzige Quelle',
@@ -5222,6 +5598,79 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
     "Le Puits est au nord-est de la Croisée, à une journée et demie.": "Der Brunnen liegt nordöstlich der Kreuzung, anderthalb Tage entfernt.",
     "Les camps bougeront à l’automne. Ta carte, elle, gardera cet été.": "Die Lager ziehen im Herbst weiter. Deine Karte aber wird diesen Sommer bewahren.",
     "Le soleil se lève pour tout le monde au même endroit.": "Die Sonne geht für alle am selben Ort auf.",
+    /* contrées de l’acte 3 */
+    "Le Refuge du Hêtre": "Die Buchenhütte",
+    "« Son premier refuge, et son premier brouillon. Mes moines l’ont recopié dix fois. Dix pèlerins l’ont cherché, aucun ne l’a trouvé. »\n\nCette carte est déjà dessinée : ce qui vient d’Orlan est cerné au crayon rouge. Une seule erreur s’y cache. Trouve-la, puis ajoute les deux lieux qu’il n’a pas dessinés.": "„Seine erste Zuflucht und sein erster Entwurf. Meine Mönche haben ihn zehnmal abgezeichnet. Zehn Pilger haben sie gesucht, keiner hat sie gefunden.“\n\nDiese Karte ist schon gezeichnet: Was von Orlan stammt, ist mit Rotstift umkreist. Ein einziger Fehler steckt darin. Finde ihn und ergänze die beiden Orte, die er ausgelassen hat.",
+    "Le Ruisseau Brun est juste d’un bout à l’autre, la Source du Cerf et le Pont Moussu aussi. Pars d’eux.": "Der Braunbach stimmt von Anfang bis Ende, die Hirschquelle und die Moosbrücke auch. Geh von ihnen aus.",
+    "Refuge du Hêtre": "Buchenhütte",
+    "Source du Cerf": "Hirschquelle",
+    "Pont Moussu": "Moosbrücke",
+    "Chapelle des Brumes": "Nebelkapelle",
+    "Pierres du Guet": "Wachsteine",
+    "Meules de Maud": "Mauds Meiler",
+    "Vieilles-Souches": "Altstumpf",
+    "Ruisseau Brun": "Braunbach",
+    "Venu couper du hêtre. Précis au pas près. Fiable.": "Kam, um Buchen zu fällen. Auf den Schritt genau. Zuverlässig.",
+    "Le Ruisseau Brun part de la Source du Cerf et passe sous le Pont Moussu. Là-dessus, Orlan a dessiné juste.": "Der Braunbach entspringt an der Hirschquelle und fließt unter der Moosbrücke durch. Das hat Orlan richtig gezeichnet.",
+    "Vieilles-Souches est à l’ouest du Pont Moussu, à une journée et demie. Plus une souche qui tienne debout.": "Altstumpf liegt westlich der Moosbrücke, anderthalb Tage entfernt. Da steht kein Stumpf mehr gerade.",
+    "Le Refuge ? Je l’ai vu hier : au nord du Pont Moussu, à une journée et demie. Pas là où c’est dessiné.": "Die Buchenhütte? Gestern habe ich sie gesehen: nördlich der Moosbrücke, anderthalb Tage entfernt. Nicht da, wo sie gezeichnet ist.",
+    "Pèlerin": "Pilger",
+    "S’est déjà perdu trois fois avec le brouillon. Ne croit plus que ses pieds. Fiable.": "Hat sich mit dem Entwurf schon dreimal verlaufen. Traut nur noch seinen Füßen. Zuverlässig.",
+    "Le Refuge du Hêtre est au sud-ouest de la Chapelle des Brumes, à deux journées. J’y suis arrivé par hasard, en me perdant.": "Die Buchenhütte liegt südwestlich der Nebelkapelle, zwei Tage entfernt. Ich kam zufällig hin, als ich mich verlaufen hatte.",
+    "La Chapelle des Brumes est au nord de la Source du Cerf, à deux journées. Celle-là, je l’ai trouvée du premier coup.": "Die Nebelkapelle liegt nördlich der Hirschquelle, zwei Tage entfernt. Die habe ich auf Anhieb gefunden.",
+    "Les Pierres du Guet sont à l’ouest de la Chapelle, à une journée et demie. On s’y assoit, c’est l’essentiel.": "Die Wachsteine liegen westlich der Nebelkapelle, anderthalb Tage entfernt. Man kann darauf sitzen, das ist die Hauptsache.",
+    "Charbonnière": "Köhlerin",
+    "Vit seule dans la forêt. Parle aux arbres, rarement aux gens. Fiable.": "Lebt allein im Wald. Spricht mit Bäumen, selten mit Menschen. Zuverlässig.",
+    "Les Pierres du Guet sont à l’est de mes Meules, à une journée trois quarts. Elles ne parlent pas. Ça me va.": "Die Wachsteine stehen östlich meiner Meiler, eindreiviertel Tage entfernt. Sie reden nicht. Mir ist das recht.",
+    "Vieilles-Souches est au sud de mes Meules, à deux journées et demie. Bien assez loin.": "Altstumpf liegt südlich meiner Meiler, zweieinhalb Tage entfernt. Weit genug weg.",
+    "L’homme aux cartes ? Son Refuge est au sud-est de mes Meules, à une journée trois quarts. Il m’achetait du charbon pour dessiner.": "Der Mann mit den Karten? Seine Buchenhütte liegt südöstlich meiner Meiler, eindreiviertel Tage entfernt. Er kaufte bei mir Kohle zum Zeichnen.",
+    "Le Refuge du Hêtre est au sud des Pierres du Guet, à une journée et demie. J’ai grimpé dans l’arbre pour voir !": "Die Buchenhütte liegt südlich der Wachsteine, anderthalb Tage entfernt. Ich bin auf den Baum geklettert, um zu gucken!",
+    "Du Pont Moussu aux Meules de Maud : trois journées, au nord-ouest. J’ai compté deux fois !": "Von der Moosbrücke zu Mauds Meilern: drei Tage, nordwestlich davon. Ich hab zweimal gezählt!",
+    "Le Refuge du Hêtre est à deux journées de la Source du Cerf.": "Die Buchenhütte liegt zwei Tage von der Hirschquelle entfernt.",
+    "Les Meules de Maud sont au nord-ouest du Refuge du Hêtre.": "Mauds Meiler liegen nordwestlich der Buchenhütte.",
+    "Dans le Refuge, un lit défait, du charbon taillé en pointe, et un mot sur la table : « Un. »": "In der Buchenhütte: ein ungemachtes Bett, angespitzte Kohle und ein Wort auf dem Tisch: „Eins.“",
+    "Qui ne veut pas être trouvé commence par déplacer sa porte.": "Wer nicht gefunden werden will, versetzt zuerst seine Tür.",
+    "Les Mines de Sel Gris": "Die Grausalzminen",
+    "« Sous la montagne, mes mineurs connaissent chaque galerie. Dessus, ils se fient au brouillon, comme tout le monde. Une équipe entière a creusé devant la mauvaise porte. »\n\nIl y a de nouveau une erreur d’Orlan. Mais cette fois, quelqu’un la défend : une voix qui répète le brouillon ne prouve rien.": "„Unter dem Berg kennen meine Bergleute jeden Stollen. Oben verlassen sie sich auf den Entwurf, wie alle. Eine ganze Mannschaft hat vor der falschen Tür gegraben.“\n\nWieder steckt ein Fehler von Orlan darin. Doch diesmal verteidigt ihn jemand: Eine Stimme, die den Entwurf nachspricht, beweist nichts.",
+    "Orlan n’a pas tracé le Chemin des Wagonnets. Il va d’ouest en est : les Cuves, le Puits Gris, la Grande Entrée, puis la Tour d’Aérage.": "Orlan hat den Lorenweg nicht gezeichnet. Er führt von West nach Ost: die Bottiche, der Grauschacht, der Große Eingang, dann der Wetterturm.",
+    "Grande Entrée": "Großer Eingang",
+    "Puits Gris": "Grauschacht",
+    "Hameau des Lampes": "Lampenweiler",
+    "Tour d’Aérage": "Wetterturm",
+    "Lac Aveugle": "Blinder See",
+    "Auberge de la Pioche": "Gasthaus zur Spitzhacke",
+    "Cuves à Sel": "Salzbottiche",
+    "Chapelle Sainte-Barbe": "Barbarakapelle",
+    "Chemin des Wagonnets": "Lorenweg",
+    "Contremaître": "Vorarbeiter",
+    "Commande cinquante mineurs. N’est plus descendu depuis dix ans.": "Befiehlt fünfzig Bergleuten. War seit zehn Jahren nicht mehr unten.",
+    "La Grande Entrée est au nord-ouest de la Tour d’Aérage, à une journée et quart. C’est écrit sur la carte, non ?": "Der Große Eingang liegt nordwestlich des Wetterturms, eineinviertel Tage entfernt. Steht doch auf der Karte, oder?",
+    "Le Puits Gris est au nord du Hameau des Lampes, à deux journées et quart. Mes gars font le trajet chaque lundi.": "Der Grauschacht liegt nördlich von Lampenweiler, zweieinviertel Tage entfernt. Meine Jungs machen den Weg jeden Montag.",
+    "De la Grande Entrée, on voit presque le Lac Aveugle : elle est au sud-est du Lac, à trois quarts de journée.": "Vom Großen Eingang sieht man fast den Blinden See: Er liegt südöstlich des Sees, einen Dreivierteltag entfernt.",
+    "Bon. La vraie Grande Entrée est au sud-ouest de la Tour, à une journée et demie. Ne le dites pas à l’équipe du matin.": "Na gut. Der echte Große Eingang liegt südwestlich des Turms, anderthalb Tage entfernt. Sagen Sie es nicht der Frühschicht.",
+    "Garin a fait creuser cinquante hommes au mauvais endroit, brouillon en main. Il préfère défendre l’erreur d’Orlan que reconnaître la sienne.": "Garin ließ fünfzig Mann an der falschen Stelle graben, den Entwurf in der Hand. Lieber verteidigt er Orlans Fehler, als den eigenen zuzugeben.",
+    "Mineuse": "Bergfrau",
+    "Passe par la Grande Entrée tous les matins. Fiable.": "Geht jeden Morgen durch den Großen Eingang. Zuverlässig.",
+    "La Grande Entrée est au nord-est de l’Auberge de la Pioche, à une journée et demie. Je le sais, je rentre à pied.": "Der Große Eingang liegt nordöstlich vom Gasthaus zur Spitzhacke, anderthalb Tage entfernt. Ich muss es wissen, ich gehe zu Fuß heim.",
+    "Le Chemin des Wagonnets relie les Cuves à Sel, le Puits Gris, la Grande Entrée et la Tour d’Aérage.": "Der Lorenweg verbindet die Salzbottiche, den Grauschacht, den Großen Eingang und den Wetterturm.",
+    "Du Puits Gris à la Grande Entrée : deux journées et quart, au sud-est. Sous terre, ça paraît le double.": "Vom Grauschacht zum Großen Eingang: zweieinviertel Tage, südöstlich davon. Unter Tage kommt es einem doppelt so weit vor.",
+    "Le Lac Aveugle ? Rien à voir ! La Grande Entrée est au sud du Lac, à deux journées et demie.": "Der Blinde See? Keine Spur! Der Große Eingang liegt südlich des Sees, zweieinhalb Tage entfernt.",
+    "Moine copiste": "Kopistenmönch",
+    "Vœu de silence : il t’écrit ses réponses. Fiable.": "Schweigegelübde: Er schreibt dir seine Antworten auf. Zuverlässig.",
+    "Il écrit : « Le Lac Aveugle est au nord-est du Puits Gris, à une journée et demie. »": "Er schreibt: „Der Blinde See liegt nordöstlich des Grauschachts, anderthalb Tage entfernt.“",
+    "Il écrit : « La Chapelle Sainte-Barbe est à l’est du Lac Aveugle, à une journée et demie. » Puis il souligne.": "Er schreibt: „Die Barbarakapelle liegt östlich des Blinden Sees, anderthalb Tage entfernt.“ Dann unterstreicht er es.",
+    "Il écrit, en tout petit : « La Chapelle est au nord de la Tour, à une journée trois quarts. »": "Er schreibt, ganz klein: „Die Kapelle liegt nördlich des Turms, eindreiviertel Tage entfernt.“",
+    "Frère Aubin": "Bruder Aubin",
+    "La Grande Entrée est à l’est du Hameau des Lampes, à deux journées. J’ai chaîné toute la route.": "Der Große Eingang liegt östlich von Lampenweiler, zwei Tage entfernt. Ich habe die ganze Strecke mit der Kette vermessen.",
+    "La Tour d’Aérage est au nord-est de l’Auberge, à trois journées.": "Der Wetterturm liegt nordöstlich des Gasthauses, drei Tage entfernt.",
+    "Les Cuves à Sel sont au sud-ouest du Puits Gris, à une journée et demie. Au pas près.": "Die Salzbottiche liegen südwestlich des Grauschachts, anderthalb Tage entfernt. Auf den Schritt genau.",
+    "Les Cuves à Sel sont au nord-ouest du Hameau des Lampes, à une journée et demie. J’y ai trempé mes ampoules. Mauvaise idée.": "Die Salzbottiche liegen nordwestlich von Lampenweiler, anderthalb Tage entfernt. Ich habe meine Blasen darin gebadet. Keine gute Idee.",
+    "D’ouest en est, mon pèlerinage : les Cuves, le Puits Gris, le Lac Aveugle, la Chapelle Sainte-Barbe.": "Von West nach Ost, mein Pilgerweg: die Salzbottiche, der Grauschacht, der Blinde See, die Barbarakapelle.",
+    "De l’Auberge au Lac Aveugle : trois journées trois quarts, au nord. Mes genoux s’en souviennent.": "Vom Gasthaus zum Blinden See: dreidreiviertel Tage, nördlich davon. Meine Knie erinnern sich.",
+    "La Grande Entrée est au sud du Lac Aveugle.": "Der Große Eingang liegt südlich des Blinden Sees.",
+    "La Chapelle Sainte-Barbe est au nord de la Tour d’Aérage, à une journée trois quarts.": "Die Barbarakapelle liegt nördlich des Wetterturms, eindreiviertel Tage entfernt.",
+    "Sur le linteau de la vraie porte, gravé au couteau : « Deux. » Garin jure qu’il l’avait toujours su.": "Im Türsturz des echten Eingangs, mit dem Messer eingeritzt: „Zwei.“ Garin schwört, er habe es immer gewusst.",
+    "Une erreur répétée par deux voix reste une seule erreur.": "Ein Fehler, den zwei Stimmen wiederholen, bleibt ein einziger Fehler.",
     /* contrées 11 à 16 */
     "Le Marais des Deux Langues": "Der Sumpf der zwei Sprachen",
     "« Une rivière lente, une langue sur chaque rive, et personne qui s’écoute. Je vous prête Nadia, mon interprète. Elle est vive. Parfois trop. »\n\nNadia traduit ceux qui ne parlent pas ta langue. Un mot mal compris suffit à retourner une carte.": "„Ein träger Fluss, an jedem Ufer eine eigene Sprache, und niemand hört zu. Ich leihe Ihnen Nadia, meine Dolmetscherin. Sie ist flink. Manchmal zu flink.“\n\nNadia übersetzt für alle, die deine Sprache nicht sprechen. Ein falsch verstandenes Wort genügt, um eine Karte zu verdrehen.",
@@ -5520,7 +5969,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
   var ui = {
       title: 'O Cartógrafo', titleA: 'O', titleB: 'Cartógrafo',
       tagline: 'Desenhe o mundo, um depoimento de cada vez.',
-      version: 'v2.6',
+      version: 'v2.7',
       /* carte du monde et achat des actes */
       worldTitle: 'Mapa do mundo', actSoon: 'O ato {n} chegará em uma próxima atualização.', finishAct: 'Termine o ato {n} para afastar as nuvens.', buyAct2: 'Oito regiões além do desfiladeiro, onde se conta em léguas. A Khatun sabe que estrada Orlan tomou.', buyAct3: 'Oito regiões já desenhadas por Orlan, com erros a descobrir.', buyAct4: 'Oito regiões onde a bússola enlouquece. No fim, Orlan.', buyDaily: 'A compra também abre uma região do dia só deste ato.', buyOne: 'Só este ato', buyAll: 'Jogo completo', buyAllSub: 'Atos II, III e IV', playFirst: 'Jogar a primeira região', seeMap: 'Rever a primeira região', buyTest: 'Versão de teste: a compra é simulada, nada é cobrado.', buyOnce: 'Um só pagamento, para sempre.', restore: 'Restaurar minhas compras', notNow: 'Mais tarde', nothingRestored: 'Nenhuma compra para restaurar.', actOpen: 'O ato {n} está aberto!', buyFail: 'A compra não foi concluída. Nada foi cobrado.', needAct: 'O resto do ato {n} precisa ser desbloqueado.', unlockAct: 'Desbloquear o ato {n}', dailyTitle2: 'Região do dia de Karsa',
       openAtlas: 'Abrir o Atlas', resumeMap: 'Continuar o mapa em andamento', dailyLater: 'depois da primeira região',
@@ -5543,6 +5992,28 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
       kingSay22: '“Bom trabalho. Restam alguns desvios inúteis, mas minhas caravanas vão passar.”',
       kingSayLiar2: '“Um mapa quase perfeito… mas alguém do meu povo mentiu e você não viu nada. Releia suas testemunhas.”',
       kingSay32: '“Você enxerga bem e sabe quem mente. Até Orlan se deixou enganar.”',
+      /* acte 3 : l’Abbesse de Sylvane commande, et chaque carte s’ouvre sur un brouillon d’Orlan */
+      dailyTitle3: 'Região do dia de Sylvane',
+      kingWord3: 'A Abadessa',
+      kingHint3: 'A Abadessa acrescenta',
+      hisLetter3: 'A lousa dela',
+      confirm3: 'Entregar este mapa à Abadessa?',
+      missing3: 'Faltam {n} elemento(s) no mapa. A Abadessa será menos exigente com o que falta, mas vai contar como erro.',
+      mReady3: 'Mapa completo, e nada mais o contradiz. Entregue-o à Abadessa quando quiser.',
+      mComplete3: 'Mapa completo, mas algumas frases ainda o contradizem.',
+      mRelief3: 'Seu mapa, como a Abadessa o verá.',
+      kingReads3: 'A Abadessa percorre seu mapa',
+      kingSay03: '“O rascunho já dizia tudo isso. E já errava assim.”',
+      kingSay13: '“Meus peregrinos não irão mais ao mesmo lugar errado. Irão a outro.”',
+      kingSay23: '“Vou mandar copiá-lo. Só me deixe retocar um detalhe ou dois.”',
+      kingSayLiar3: '“O mapa está certo. Mas alguém mentiu para você, e você não escreveu isso. Aqui, tudo se escreve.”',
+      kingSay33: '“Nada a corrigir. Isso não me acontecia desde Orlan. E ele fazia de propósito.”',
+      draftRule: 'Orlan já desenhou este mapa. O que vem do rascunho dele está circulado a lápis vermelho: quase tudo está certo, mas ele colocou {n} erro(s) de propósito. Escute as testemunhas, mova o que está errado e acrescente o que falta.',
+      draftStars: 'Enquanto todos os erros dele não forem corrigidos, o mapa não vale mais de uma estrela.',
+      draftLeft: 'Erros de Orlan ainda no seu mapa: {n}.',
+      draftFound: 'Erro de Orlan encontrado',
+      draftErr: '{name}: desenhado a {d} do lugar verdadeiro, rumo {c}.',
+      draftErrPath: '{name}: o traçado estava errado.',
       play: 'Jogar', continue_: 'Continuar', atlas: 'Grande Atlas', 
       scout: 'Batedor (restam {n})',
       single: 'Fonte única',
@@ -6197,6 +6668,79 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
     "Le Puits est au nord-est de la Croisée, à une journée et demie.": "O Poço fica a nordeste da Encruzilhada, a um dia e meio.",
     "Les camps bougeront à l’automne. Ta carte, elle, gardera cet été.": "Os acampamentos vão mudar no outono. Seu mapa, não: ele vai guardar este verão.",
     "Le soleil se lève pour tout le monde au même endroit.": "O sol nasce para todos no mesmo lugar.",
+    /* contrées de l’acte 3 */
+    "Le Refuge du Hêtre": "O Refúgio da Faia",
+    "« Son premier refuge, et son premier brouillon. Mes moines l’ont recopié dix fois. Dix pèlerins l’ont cherché, aucun ne l’a trouvé. »\n\nCette carte est déjà dessinée : ce qui vient d’Orlan est cerné au crayon rouge. Une seule erreur s’y cache. Trouve-la, puis ajoute les deux lieux qu’il n’a pas dessinés.": "“O primeiro refúgio dele, e o primeiro rascunho. Meus monges o copiaram dez vezes. Dez peregrinos o procuraram, nenhum o encontrou.”\n\nEste mapa já está desenhado: o que vem de Orlan está circulado a lápis vermelho. Um único erro se esconde nele. Encontre-o e acrescente os dois lugares que ele não desenhou.",
+    "Le Ruisseau Brun est juste d’un bout à l’autre, la Source du Cerf et le Pont Moussu aussi. Pars d’eux.": "O Riacho Pardo está certo de ponta a ponta, e também a Nascente do Cervo e a Ponte Musgosa. Parta deles.",
+    "Refuge du Hêtre": "Refúgio da Faia",
+    "Source du Cerf": "Nascente do Cervo",
+    "Pont Moussu": "Ponte Musgosa",
+    "Chapelle des Brumes": "Capela das Brumas",
+    "Pierres du Guet": "Pedras da Vigia",
+    "Meules de Maud": "Fornos de Maud",
+    "Vieilles-Souches": "Velhos Tocos",
+    "Ruisseau Brun": "Riacho Pardo",
+    "Venu couper du hêtre. Précis au pas près. Fiable.": "Veio cortar faia. Preciso no passo. Confiável.",
+    "Le Ruisseau Brun part de la Source du Cerf et passe sous le Pont Moussu. Là-dessus, Orlan a dessiné juste.": "O Riacho Pardo nasce na Nascente do Cervo e passa sob a Ponte Musgosa. Nisso, Orlan desenhou certo.",
+    "Vieilles-Souches est à l’ouest du Pont Moussu, à une journée et demie. Plus une souche qui tienne debout.": "Velhos Tocos fica a oeste da Ponte Musgosa, a um dia e meio. Não sobrou um toco de pé.",
+    "Le Refuge ? Je l’ai vu hier : au nord du Pont Moussu, à une journée et demie. Pas là où c’est dessiné.": "O Refúgio? Eu o vi ontem: ao norte da Ponte Musgosa, a um dia e meio. Não onde está desenhado.",
+    "Pèlerin": "Peregrino",
+    "S’est déjà perdu trois fois avec le brouillon. Ne croit plus que ses pieds. Fiable.": "Já se perdeu três vezes com o rascunho. Agora só confia nos próprios pés. Confiável.",
+    "Le Refuge du Hêtre est au sud-ouest de la Chapelle des Brumes, à deux journées. J’y suis arrivé par hasard, en me perdant.": "O Refúgio da Faia fica a sudoeste da Capela das Brumas, a dois dias. Cheguei lá por acaso, perdido.",
+    "La Chapelle des Brumes est au nord de la Source du Cerf, à deux journées. Celle-là, je l’ai trouvée du premier coup.": "A Capela das Brumas fica ao norte da Nascente do Cervo, a dois dias. Essa eu achei de primeira.",
+    "Les Pierres du Guet sont à l’ouest de la Chapelle, à une journée et demie. On s’y assoit, c’est l’essentiel.": "As Pedras da Vigia ficam a oeste da Capela, a um dia e meio. Dá para sentar nelas, é o que importa.",
+    "Charbonnière": "Carvoeira",
+    "Vit seule dans la forêt. Parle aux arbres, rarement aux gens. Fiable.": "Vive sozinha na floresta. Fala com as árvores, raramente com gente. Confiável.",
+    "Les Pierres du Guet sont à l’est de mes Meules, à une journée trois quarts. Elles ne parlent pas. Ça me va.": "As Pedras da Vigia ficam a leste dos meus Fornos, a um dia e três quartos. Elas não falam. Por mim, ótimo.",
+    "Vieilles-Souches est au sud de mes Meules, à deux journées et demie. Bien assez loin.": "Velhos Tocos fica ao sul dos meus Fornos, a dois dias e meio. Longe o bastante.",
+    "L’homme aux cartes ? Son Refuge est au sud-est de mes Meules, à une journée trois quarts. Il m’achetait du charbon pour dessiner.": "O homem dos mapas? O Refúgio dele fica a sudeste dos meus Fornos, a um dia e três quartos. Ele me comprava carvão para desenhar.",
+    "Le Refuge du Hêtre est au sud des Pierres du Guet, à une journée et demie. J’ai grimpé dans l’arbre pour voir !": "O Refúgio da Faia fica ao sul das Pedras da Vigia, a um dia e meio. Subi na árvore para ver!",
+    "Du Pont Moussu aux Meules de Maud : trois journées, au nord-ouest. J’ai compté deux fois !": "Da Ponte Musgosa aos Fornos de Maud: três dias, a noroeste. Contei duas vezes!",
+    "Le Refuge du Hêtre est à deux journées de la Source du Cerf.": "O Refúgio da Faia fica a dois dias da Nascente do Cervo.",
+    "Les Meules de Maud sont au nord-ouest du Refuge du Hêtre.": "Os Fornos de Maud ficam a noroeste do Refúgio da Faia.",
+    "Dans le Refuge, un lit défait, du charbon taillé en pointe, et un mot sur la table : « Un. »": "No Refúgio, uma cama desfeita, carvão apontado e uma palavra sobre a mesa: “Um.”",
+    "Qui ne veut pas être trouvé commence par déplacer sa porte.": "Quem não quer ser encontrado começa mudando a porta de lugar.",
+    "Les Mines de Sel Gris": "As Minas de Sal Cinza",
+    "« Sous la montagne, mes mineurs connaissent chaque galerie. Dessus, ils se fient au brouillon, comme tout le monde. Une équipe entière a creusé devant la mauvaise porte. »\n\nIl y a de nouveau une erreur d’Orlan. Mais cette fois, quelqu’un la défend : une voix qui répète le brouillon ne prouve rien.": "“Sob a montanha, meus mineiros conhecem cada galeria. Em cima, confiam no rascunho, como todo mundo. Uma equipe inteira cavou diante da porta errada.”\n\nHá de novo um erro de Orlan. Mas desta vez alguém o defende: uma voz que repete o rascunho não prova nada.",
+    "Orlan n’a pas tracé le Chemin des Wagonnets. Il va d’ouest en est : les Cuves, le Puits Gris, la Grande Entrée, puis la Tour d’Aérage.": "Orlan não traçou o Caminho dos Vagonetes. Ele vai de oeste para leste: as Cubas, o Poço Cinza, a Grande Entrada e depois a Torre de Ventilação.",
+    "Grande Entrée": "Grande Entrada",
+    "Puits Gris": "Poço Cinza",
+    "Hameau des Lampes": "Aldeia das Lâmpadas",
+    "Tour d’Aérage": "Torre de Ventilação",
+    "Lac Aveugle": "Lago Cego",
+    "Auberge de la Pioche": "Estalagem da Picareta",
+    "Cuves à Sel": "Cubas de Sal",
+    "Chapelle Sainte-Barbe": "Capela de Santa Bárbara",
+    "Chemin des Wagonnets": "Caminho dos Vagonetes",
+    "Contremaître": "Capataz",
+    "Commande cinquante mineurs. N’est plus descendu depuis dix ans.": "Comanda cinquenta mineiros. Não desce há dez anos.",
+    "La Grande Entrée est au nord-ouest de la Tour d’Aérage, à une journée et quart. C’est écrit sur la carte, non ?": "A Grande Entrada fica a noroeste da Torre de Ventilação, a um dia e um quarto. Está no mapa, não está?",
+    "Le Puits Gris est au nord du Hameau des Lampes, à deux journées et quart. Mes gars font le trajet chaque lundi.": "O Poço Cinza fica ao norte da Aldeia das Lâmpadas, a dois dias e um quarto. Meus rapazes fazem o trajeto toda segunda.",
+    "De la Grande Entrée, on voit presque le Lac Aveugle : elle est au sud-est du Lac, à trois quarts de journée.": "Da Grande Entrada quase se vê o Lago Cego: ela fica a sudeste do Lago, a três quartos de dia.",
+    "Bon. La vraie Grande Entrée est au sud-ouest de la Tour, à une journée et demie. Ne le dites pas à l’équipe du matin.": "Está bem. A verdadeira Grande Entrada fica a sudoeste da Torre, a um dia e meio. Não conte à equipe da manhã.",
+    "Garin a fait creuser cinquante hommes au mauvais endroit, brouillon en main. Il préfère défendre l’erreur d’Orlan que reconnaître la sienne.": "Garin fez cinquenta homens cavarem no lugar errado, com o rascunho na mão. Prefere defender o erro de Orlan a reconhecer o seu.",
+    "Mineuse": "Mineira",
+    "Passe par la Grande Entrée tous les matins. Fiable.": "Passa pela Grande Entrada todas as manhãs. Confiável.",
+    "La Grande Entrée est au nord-est de l’Auberge de la Pioche, à une journée et demie. Je le sais, je rentre à pied.": "A Grande Entrada fica a nordeste da Estalagem da Picareta, a um dia e meio. Eu sei, volto a pé.",
+    "Le Chemin des Wagonnets relie les Cuves à Sel, le Puits Gris, la Grande Entrée et la Tour d’Aérage.": "O Caminho dos Vagonetes liga as Cubas de Sal, o Poço Cinza, a Grande Entrada e a Torre de Ventilação.",
+    "Du Puits Gris à la Grande Entrée : deux journées et quart, au sud-est. Sous terre, ça paraît le double.": "Do Poço Cinza à Grande Entrada: dois dias e um quarto, a sudeste. Debaixo da terra, parece o dobro.",
+    "Le Lac Aveugle ? Rien à voir ! La Grande Entrée est au sud du Lac, à deux journées et demie.": "O Lago Cego? Nada a ver! A Grande Entrada fica ao sul do Lago, a dois dias e meio.",
+    "Moine copiste": "Monge copista",
+    "Vœu de silence : il t’écrit ses réponses. Fiable.": "Voto de silêncio: ele escreve as respostas para você. Confiável.",
+    "Il écrit : « Le Lac Aveugle est au nord-est du Puits Gris, à une journée et demie. »": "Ele escreve: “O Lago Cego fica a nordeste do Poço Cinza, a um dia e meio.”",
+    "Il écrit : « La Chapelle Sainte-Barbe est à l’est du Lac Aveugle, à une journée et demie. » Puis il souligne.": "Ele escreve: “A Capela de Santa Bárbara fica a leste do Lago Cego, a um dia e meio.” Depois sublinha.",
+    "Il écrit, en tout petit : « La Chapelle est au nord de la Tour, à une journée trois quarts. »": "Ele escreve, bem miudinho: “A Capela fica ao norte da Torre, a um dia e três quartos.”",
+    "Frère Aubin": "Irmão Aubin",
+    "La Grande Entrée est à l’est du Hameau des Lampes, à deux journées. J’ai chaîné toute la route.": "A Grande Entrada fica a leste da Aldeia das Lâmpadas, a dois dias. Medi a estrada toda com a corrente.",
+    "La Tour d’Aérage est au nord-est de l’Auberge, à trois journées.": "A Torre de Ventilação fica a nordeste da Estalagem, a três dias.",
+    "Les Cuves à Sel sont au sud-ouest du Puits Gris, à une journée et demie. Au pas près.": "As Cubas de Sal ficam a sudoeste do Poço Cinza, a um dia e meio. No passo exato.",
+    "Les Cuves à Sel sont au nord-ouest du Hameau des Lampes, à une journée et demie. J’y ai trempé mes ampoules. Mauvaise idée.": "As Cubas de Sal ficam a noroeste da Aldeia das Lâmpadas, a um dia e meio. Mergulhei minhas bolhas lá. Má ideia.",
+    "D’ouest en est, mon pèlerinage : les Cuves, le Puits Gris, le Lac Aveugle, la Chapelle Sainte-Barbe.": "De oeste para leste, minha peregrinação: as Cubas, o Poço Cinza, o Lago Cego, a Capela de Santa Bárbara.",
+    "De l’Auberge au Lac Aveugle : trois journées trois quarts, au nord. Mes genoux s’en souviennent.": "Da Estalagem ao Lago Cego: três dias e três quartos, ao norte. Meus joelhos se lembram.",
+    "La Grande Entrée est au sud du Lac Aveugle.": "A Grande Entrada fica ao sul do Lago Cego.",
+    "La Chapelle Sainte-Barbe est au nord de la Tour d’Aérage, à une journée trois quarts.": "A Capela de Santa Bárbara fica ao norte da Torre de Ventilação, a um dia e três quartos.",
+    "Sur le linteau de la vraie porte, gravé au couteau : « Deux. » Garin jure qu’il l’avait toujours su.": "No lintel da porta verdadeira, gravado a faca: “Dois.” Garin jura que sempre soube.",
+    "Une erreur répétée par deux voix reste une seule erreur.": "Um erro repetido por duas vozes continua sendo um só erro.",
     /* contrées 11 à 16 */
     "Le Marais des Deux Langues": "O Pântano das Duas Línguas",
     "« Une rivière lente, une langue sur chaque rive, et personne qui s’écoute. Je vous prête Nadia, mon interprète. Elle est vive. Parfois trop. »\n\nNadia traduit ceux qui ne parlent pas ta langue. Un mot mal compris suffit à retourner une carte.": "“Um rio lento, uma língua em cada margem e ninguém que se escute. Empresto-lhe Nadia, minha intérprete. Ela é rápida. Às vezes, até demais.”\n\nNadia traduz quem não fala a sua língua. Basta uma palavra mal-entendida para virar um mapa do avesso.",
@@ -6800,7 +7344,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
 
 ;
 /* Le Cartographe — les feuilles de l'atlas, une par acte : place de chaque contrée sur la feuille peinte
-   (assets/relief/royaume.webp, karsa.webp ; 100 unités de large, y vers le nord) et découpes de papier du décor.
+   (assets/relief/royaume.webp, karsa.webp, sylvane.webp ; 100 unités de large, y vers le nord) et découpes de papier du décor.
    Une contrée listée ici mais absente des niveaux reste sous les nuages, « à venir ».
    Nouvelle contrée ou nouvel acte : compléter ici puis repeindre (python3 assets/relief/peindre.py). */
 (function (root) {
@@ -6830,6 +7374,18 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
         ['marais', 88, 52, 11], ['pont', 60, 50, 10], ['marais', 58, 70, 9], ['bois_clair', 90, 70, 9], ['mesa', 89, 84, 12], ['mine', 60, 84, 10], ['dunes', 88, 104, 12], ['dunes', 62, 103, 11],
         ['marche', 46, 82, 11], ['tour', 14, 92, 9], ['prairie', 16, 76, 9], ['port', 40, 101, 10], ['ferme', 12, 112, 11], ['pressoir', 42, 116, 9], ['bois_clair', 11, 128, 9], ['colline', 38, 132, 10],
         ['port', 90, 116, 10], ['chapelle', 84, 132, 9], ['village', 90, 148, 10], ['colline', 62, 150, 10], ['montagne', 16, 150, 13], ['montagne', 26, 164, 14], ['montagne', 60, 166, 14], ['montagne', 78, 168, 13], ['ruines', 74, 155, 10]
+      ] },
+    { act: 3, image: 'sylvane', mer: 'brume', W: 100, H: 180,
+      contrees: [
+        { id: 17, x: 34, y: 22, mark: 'refuge' }, { id: 18, x: 70, y: 38, mark: 'mine' }, { id: 19, x: 32, y: 58, mark: 'abbaye' }, { id: 20, x: 72, y: 78, mark: 'marais' },
+        { id: 21, x: 34, y: 98, mark: 'moulin' }, { id: 22, x: 72, y: 116, mark: 'foret_sombre' }, { id: 23, x: 34, y: 136, mark: 'col' }, { id: 24, x: 62, y: 158, mark: 'pierres' }
+      ],
+      decor: [
+        ['foret_sombre', 20, 12, 10], ['foret_sombre', 50, 14, 10], ['chene', 52, 30, 9], ['bois_clair', 19, 32, 9], ['cabane_bucheron', 66, 18, 8], ['foret_sombre', 82, 22, 10],
+        ['montagne', 86, 42, 12], ['montagne', 84, 52, 11], ['village', 54, 42, 9], ['carriere', 62, 54, 8], ['chapelle', 18, 48, 8], ['foret_sombre', 18, 68, 10], ['ferme', 46, 68, 9], ['croisee', 46, 54, 8],
+        ['marais', 86, 68, 9], ['marais', 58, 86, 9], ['mare', 84, 90, 8], ['village', 56, 70, 8], ['foret_sombre', 88, 100, 10], ['moulin', 20, 90, 9], ['moulin', 48, 104, 9], ['ferme', 22, 108, 9], ['colline', 46, 90, 9],
+        ['foret_sombre', 56, 122, 10], ['foret_sombre', 86, 124, 10], ['foret_sombre', 66, 130, 10], ['tour', 18, 122, 9], ['montagne', 18, 138, 12], ['montagne', 20, 150, 13], ['montagne', 48, 142, 11], ['source', 52, 132, 8],
+        ['montagne', 38, 160, 13], ['foret_sombre', 78, 150, 10], ['foret_sombre', 82, 162, 10], ['cabane_sorciere', 48, 168, 9], ['ruines', 78, 138, 9]
       ] }
   ] };
   /* la carte du monde, entre l'accueil et l'atlas : un territoire par acte (x, y : son cœur, où s'accroche son nom).
@@ -6854,7 +7410,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
 ;
 /* Le Cartographe — la page d'histoire qui ouvre chaque acte : qui commande la carte, pourquoi, et où en est la piste d'Orlan.
    chef : portraits de celui qui commande, selon son humeur (src/assets.js) ;
-   tant qu'ils manquent, son emoji. Nouvel acte : ajouter une entrée ici, une feuille
+   tant qu'ils manquent, son emoji. secours : vignette du royaume montrée tant que « scene » manque. Nouvel acte : ajouter une entrée ici, une feuille
    dans royaume.js, et les textes « …3 » (kingWord3, confirm3…) dans les fichiers de langue. */
 (function (root) {
   'use strict';
@@ -6920,6 +7476,38 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
             es: 'Cruzó el paso en primavera, con prisa y sin equipaje. La Jatún sabe qué camino tomó. Te lo dirá cuando su mapa esté terminado.',
             de: 'Im Frühling kam er über den Pass, in Eile und ohne Gepäck. Die Khatun weiß, welchen Weg er nahm. Sie verrät es dir, sobald ihre Karte fertig ist.',
             pt: 'Ele cruzou o desfiladeiro na primavera, com pressa e sem bagagem. A Khatun sabe que estrada ele tomou. Ela vai lhe contar quando o mapa estiver pronto.'
+          } }
+      ]
+    },
+    3: {
+      scene: 'contree17', secours: 'foret_nuit', musique: 'fin-secret',
+      emoji: '🕯️', chef: { calme: 'abbesse', content: 'abbesse_contente', ravi: 'abbesse_ravie', severe: 'abbesse_severe', furieux: 'abbesse_severe' },
+      titre: { fr: 'Les Brouillons d’Orlan', en: 'Orlan’s Drafts', es: 'Los Borradores de Orlan', de: 'Orlans Entwürfe', pt: 'Os Rascunhos de Orlan' },
+      intro: {
+        fr: 'À l’est de Karsa, la route s’enfonce dans Sylvane : des forêts noires, des tourbières, et une abbaye où personne ne parle. Orlan y est passé l’an dernier. De refuge en refuge, il a laissé ses cartes derrière lui.',
+        en: 'East of Karsa, the road sinks into Sylvane: black forests, peat bogs, and an abbey where nobody speaks. Orlan came through last year. From refuge to refuge, he left his maps behind him.',
+        es: 'Al este de Karsa, el camino se adentra en Sylvane: bosques negros, turberas y una abadía donde nadie habla. Orlan pasó por allí el año pasado. De refugio en refugio, fue dejando atrás sus mapas.',
+        de: 'Östlich von Karsa führt die Straße tief nach Sylvane hinein: schwarze Wälder, Moore und eine Abtei, in der niemand spricht. Orlan kam im letzten Jahr hier durch. Von Zuflucht zu Zuflucht ließ er seine Karten zurück.',
+        pt: 'A leste de Karsa, a estrada mergulha em Sylvane: florestas negras, turfeiras e uma abadia onde ninguém fala. Orlan passou por lá no ano passado. De refúgio em refúgio, foi deixando seus mapas para trás.'
+      },
+      parts: [
+        { portrait: 'abbesse', emoji: '🕯️',
+          t: { fr: 'L’Abbesse t’engage.', en: 'The Abbess hires you.', es: 'La Abadesa te contrata.', de: 'Die Äbtissin stellt dich ein.', pt: 'A Abadessa contrata você.' },
+          x: {
+            fr: 'Isaure a fait vœu de silence : elle écrit sur une ardoise. Ses moines ont recopié les brouillons d’Orlan sans y changer un trait, et ses pèlerins se perdent. Elle te les confie : presque tout y est juste. Presque.',
+            en: 'Isaure has taken a vow of silence: she writes on a slate. Her monks copied Orlan’s drafts without changing a stroke, and her pilgrims get lost. She hands them to you: almost everything in them is right. Almost.',
+            es: 'Isaure ha hecho voto de silencio: escribe en una pizarra. Sus monjes copiaron los borradores de Orlan sin cambiar un trazo, y sus peregrinos se pierden. Te los confía: casi todo es correcto. Casi.',
+            de: 'Isaure hat ein Schweigegelübde abgelegt: Sie schreibt auf eine Schiefertafel. Ihre Mönche haben Orlans Entwürfe Strich für Strich abgezeichnet, und ihre Pilger verirren sich. Sie vertraut sie dir an: Fast alles darin stimmt. Fast.',
+            pt: 'Isaure fez voto de silêncio: ela escreve numa lousa. Seus monges copiaram os rascunhos de Orlan sem mudar um traço, e seus peregrinos se perdem. Ela os confia a você: quase tudo está certo. Quase.'
+          } },
+        { portrait: 'orlan_dos',
+          t: { fr: 'Sur la trace d’Orlan.', en: 'On Orlan’s trail.', es: 'Tras la pista de Orlan.', de: 'Auf Orlans Spur.', pt: 'Na pista de Orlan.' },
+          x: {
+            fr: 'Ses erreurs sont voulues : sa lettre le dit. Mises bout à bout, elles montrent où il est allé. Retiens vers où penche chacune. L’Abbesse garde le dernier brouillon, scellé, pour qui aura corrigé les sept autres.',
+            en: 'His mistakes are deliberate: his letter says so. Put end to end, they show where he went. Remember which way each one leans. The Abbess keeps the last draft, sealed, for whoever corrects the other seven.',
+            es: 'Sus errores son deliberados: lo dice su carta. Puestos uno tras otro, muestran adónde fue. Recuerda hacia dónde se inclina cada uno. La Abadesa guarda el último borrador, sellado, para quien corrija los otros siete.',
+            de: 'Seine Fehler sind gewollt: So steht es in seinem Brief. Aneinandergereiht zeigen sie, wohin er ging. Merk dir, in welche Richtung jeder weist. Die Äbtissin verwahrt den letzten Entwurf, versiegelt, für den, der die anderen sieben berichtigt.',
+            pt: 'Os erros dele são propositais: a carta diz isso. Um após o outro, mostram para onde ele foi. Guarde para que lado cada um pende. A Abadessa conserva o último rascunho, lacrado, para quem corrigir os outros sete.'
           } }
       ]
     }
@@ -7832,8 +8420,13 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
   }
 
   /* ───────────── notes de mise à jour (la plus récente en premier) ───────────── */
-  var VERSION = '2.6';
+  var VERSION = '2.7';
   var PATCH_NOTES = [
+    {
+      v: '2.7', d: ['2 janvier 2027', '2 January 2027'],
+      fr: ['L’acte III commence : « Les Brouillons d’Orlan ». Sylvane, ses forêts noires, et une Abbesse qui ne parle pas.', 'Nouvelle règle : la carte est déjà dessinée, au crayon rouge, et Orlan y a glissé des erreurs. À toi de voir lesquelles.', 'Deux premières contrées : Le Refuge du Hêtre (gratuite) et Les Mines de Sel Gris. Les six autres suivront.', 'L’acte III a sa contrée du jour, avec un brouillon à corriger.'],
+      en: ['Act III begins: “Orlan’s Drafts”. Sylvane, its black forests, and an Abbess who does not speak.', 'New rule: the map is already drawn, in red pencil, and Orlan slipped mistakes into it. It is up to you to find them.', 'First two regions: The Beech Refuge (free) and The Grey Salt Mines. The other six will follow.', 'Act III has its own daily region, with a draft to correct.']
+    },
     {
       v: '2.6', d: ['2 janvier 2027', '2 January 2027'],
       fr: ['Chaque acte que tu possèdes a sa contrée du jour. Depuis l’accueil ou la carte du monde, une fenêtre te laisse choisir laquelle relever ; dans un acte, tu vas droit à la sienne.', '« Mes contrées du jour » est rangé par acte : un onglet pour chacun.', 'Les vignettes des cartes passées ne sont plus coupées en deux.'],
@@ -8095,7 +8688,7 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
   /* une carte est « en cours » dès qu'on y a fait quelque chose : lieu posé, tracé, doute, question ou éclaireur */
   function entamee(ip) {
     if (!ip) return false; var plein = function (o) { return Object.keys(o || {}).some(function (k) { return o[k]; }); };
-    return plein(ip.placed) || Object.keys(ip.drawn || {}).some(function (k) { return ip.drawn[k] && ip.drawn[k].length > 1; }) || plein(ip.asked) || ip.scoutsUsed > 0 || plein(ip.suspects) || plein(ip.pins);
+    return !ip.intact && (plein(ip.placed) || Object.keys(ip.drawn || {}).some(function (k) { return ip.drawn[k] && ip.drawn[k].length > 1; })) || plein(ip.asked) || ip.scoutsUsed > 0 || plein(ip.suspects) || plein(ip.pins);
   }
   function carteEnCours() {
     var best = null; function voir(id, idx, nom) { var ip = save.inprogress[id]; if (entamee(ip) && (!best || (ip.t || 0) > best.t)) best = { idx: idx, nom: nom, t: ip.t || 0 }; }
@@ -8142,8 +8735,9 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
   function vIcon(verdict, cls) { return ico(verdict === 'ok' ? 'verdict_ok' : (verdict === 'near' ? 'verdict_presque' : 'verdict_rate'), cls); }
   function starsText(n) { var s = h('span', { class: 'starsrow', 'aria-label': t('stars', { n: n }) }); starImgs(n).forEach(function (x) { s.appendChild(x); }); return s; }
   var ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
-  var HISTOIRES = window.Histoires, FONDS = { 1: '#21807a', 2: '#8a4e30' };
+  var HISTOIRES = window.Histoires, FONDS = { 1: '#21807a', 2: '#8a4e30', 3: '#40566f' };
   function acteDe(L) { return L && L.act || 1; }
+  function vignette(H) { return Art.src('scenes.' + H.scene) || Art.src('scenes.' + H.secours); }
   function nomActe(a) { return HISTOIRES[a] ? loc(HISTOIRES[a].titre) : ''; }
   /* celui ou celle qui commande la carte : le roi dans l'acte 1, la Khatoun de Karsa dans l'acte 2. Un texte d'interface
      peut avoir sa version par acte : « kingWord2 » remplace « kingWord » dans l'acte 2. */
@@ -8273,7 +8867,7 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
     var H = HISTOIRES[a], i = premiere(a), p = i >= 0 && save.progress[LEVELS[i].id], deja = [2, 3, 4].some(possede), fait = p && p.stars >= 1;
     function offre(id, nom, sous, cls) { return h('button', { class: 'btn offre' + cls, id: 'achat-' + id, onclick: function () { achete(id, a); } }, [h('span', {}, [h('b', { text: nom }), h('small', { text: sous })]), h('span', { class: 'prix', text: Achats.prix(id, I.locale()) })]); }
     modal([
-      H ? h('img', { class: 'vue', src: Art.src('scenes.' + H.scene), alt: '' }) : null, h('small', { text: t('actN', { n: ROMAN[a] }) }), h('h2', { text: nomActe(a) || t('actN', { n: ROMAN[a] }) }),
+      H ? h('img', { class: 'vue', src: vignette(H), alt: '' }) : null, h('small', { text: t('actN', { n: ROMAN[a] }) }), h('h2', { text: nomActe(a) || t('actN', { n: ROMAN[a] }) }),
       h('p', { text: t('buyAct' + a) }), h('p', { class: 'help', text: t('buyDaily') }),
       offre(Achats.produit(a), t('actN', { n: ROMAN[a] }), t('buyOne'), ' primary'),
       deja ? null : offre(Achats.PACK, t('buyAll'), t('buyAllSub'), ''),
@@ -8341,7 +8935,10 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
   }
   function openOrlan() {
     var ns = [];
-    LEVELS.forEach(function (L) { if (save.notes[L.id]) ns.push(h('div', { class: 'note' }, [h('small', { text: t('orlanNote', { n: L.id }) }), I.q(loc(L.note))])); });
+    LEVELS.forEach(function (L) {
+      if (!save.notes[L.id]) return; var m = save.progress[L.id] && save.progress[L.id].map, E = L.draft && m ? Core.erreurs(L, finalFor(L, m).sc.items).filter(function (e) { return e.ok; }) : [];
+      ns.push(h('div', { class: 'note' }, [h('small', { text: t('orlanNote', { n: L.id }) }), I.q(loc(L.note))].concat(E.map(function (e) { return h('small', { class: 'err', text: phraseErreur(L, e) }); }))));
+    });
     modal([h('div', { class: 'kingmodal' }, [portraitKey('orlan', 'md'), h('h2', { text: t('orlanNotes') })]), h('div', { class: 'notes' }, ns.length ? ns : [h('p', { class: 'help', text: t('noNotes') })]), h('button', { class: 'btn primary', id: 'btn-close', text: t('close'), onclick: closeModal })]);
   }
   /* bandeau du haut, commun à tous les écrans */
@@ -8361,7 +8958,7 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
     el.style.backgroundImage = 'url("' + Art.src('monde.' + window.Royaume.feuille(a).mer) + '")';
     el.appendChild(barre(t('actN', { n: ROMAN[a] }), function () { musicStopOnce(); if (relire) go('atlas'); else if (a > 1) go('monde'); else { buildTitle(); go('title'); } }));
     el.appendChild(h('article', { class: 'papier' }, [h('div', { class: 'corps' }, [
-      h('img', { class: 'vue', src: Art.src('scenes.' + H.scene), alt: '' }), h('h2', { text: loc(H.titre) }), h('p', { class: 'intro', text: loc(H.intro) })
+      h('img', { class: 'vue', src: vignette(H), alt: '' }), h('h2', { text: loc(H.titre) }), h('p', { class: 'intro', text: loc(H.intro) })
     ].concat(H.parts.map(function (q) { return h('div', { class: 'men' }, [portraitKey(q.portrait) || h('span', { class: 'em', 'aria-hidden': 'true', text: q.emoji }), h('p', {}, [h('b', { text: loc(q.t) + ' ' }), loc(q.x)])]); }))),
       h('button', { class: 'btn primary', id: 'h-go', text: t(relire ? 'close' : 'setOut'), onclick: part })]));
     montreEcran('histoire'); ambiance(); if (W3) W3.derive = 0; sfx('rustle'); playOnce(H.musique, { excl: true, vol: .7 });
@@ -8403,7 +9000,7 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
     if (!G && !histoireLue(acteDe(L))) { openHistoire(acteDe(L), function () { openBriefing(idx); }); return; }
     ecranLettre(loc(L.title), lettreRoi(L).concat([h('button', { class: 'btn primary', id: 'btn-start', text: t('unfold'), onclick: function () { sfx('rustle'); startLevel(idx, false, G); } }),
       G && G.gen && G.gen.daily && Object.keys(save.explore.daily).length ? h('button', { class: 'btn', id: 'btn-jours', text: t('dailyPast'), onclick: function () { sfx('pick'); go('jours'); } }) : null]));
-    VIT = { level: L, placed: {}, drawn: {}, fini: false }; montreEcran('briefing'); sfx('rustle'); vaVue(0);
+    var br = Core.brouillon(L); VIT = { level: L, placed: br.placed, drawn: br.drawn, fini: false }; montreEcran('briefing'); sfx('rustle'); vaVue(0);
   }
 
   /* ───────────── niveau ───────────── */
@@ -8415,7 +9012,7 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
     var L = G0 || LEVELS[idx], depuis = S.screen === 'briefing' ? 1300 : 0; remise(); S.free = null; S.levelIdx = G0 ? -2 : idx; S.level = L;
     var ip = resume ? save.inprogress[L.id] : null;
     if (!resume) delete save.inprogress[L.id];
-    S.placed = ip ? ip.placed || {} : {}; S.drawn = ip ? ip.drawn || {} : {};
+    var br = Core.brouillon(L); S.placed = ip ? ip.placed || {} : br.placed; S.drawn = ip ? ip.drawn || {} : br.drawn;
     S.asked = ip ? ip.asked || {} : {}; S.scoutsUsed = ip ? ip.scoutsUsed || 0 : 0;
     S.suspects = ip ? doutesDe(L, ip.suspects) : {}; S.pins = ip ? ip.pins || {} : {};
     S.cur = 1; save.started = true; persist();
@@ -8430,10 +9027,19 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
   }
   /* un témoin est soupçonné dès qu'on doute d'une de ses phrases */
   function soupcons() { var o = {}; Object.keys(S.suspects).forEach(function (k) { o[k.split(':')[0]] = true; }); return o; }
+  /* un élément est « au brouillon » tant qu'il est exactement là où Orlan l'a dessiné */
+  function auBrouillon(L, V, id) {
+    var d = L.draft; if (!d) return false; if (d.places[id]) { var p = V.placed[id]; return !!p && p.x === d.places[id][0] && p.y === d.places[id][1]; }
+    var q = (d.paths || {})[id], t0 = V.drawn[id]; return !!q && !!t0 && t0.length === q.length && q.every(function (c, i) { return c[0] === t0[i].x && c[1] === t0[i].y; });
+  }
+  function brouillonIntact() {
+    var L = S.level, d = L.draft; if (!d) return false; var n = Object.keys(S.placed).length + Object.keys(S.drawn).filter(trace).length;
+    return n === Object.keys(d.places).length + Object.keys(d.paths || {}).length && L.places.concat(L.paths).every(function (o) { return !(S.placed[o.id] || trace(o.id)) || auBrouillon(L, S, o.id); });
+  }
   function persistProgress() {
     if (S.free) { S.free.cur.t = Date.now(); persist(); return; }
     if (S.phase !== 'play' || !S.level || S.level.tuto) return;
-    save.inprogress[S.level.id] = { placed: S.placed, drawn: S.drawn, asked: S.asked, scoutsUsed: S.scoutsUsed, suspects: S.suspects, pins: S.pins, t: Date.now(), gen: S.level.gen || undefined };
+    save.inprogress[S.level.id] = { placed: S.placed, drawn: S.drawn, asked: S.asked, scoutsUsed: S.scoutsUsed, suspects: S.suspects, pins: S.pins, t: Date.now(), gen: S.level.gen || undefined, intact: brouillonIntact() || undefined };
     persist();
   }
   function snap() {
@@ -8601,7 +9207,7 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
   }
   function pied(kids) { return h('footer', {}, kids); }
   function carteRoi() {
-    var L = S.level, reste = L.places.filter(function (p) { return !S.placed[p.id]; }).concat(L.paths.filter(function (p) { return !trace(p.id); })), regles = L.night || L.single || L.fog || L.leagues;
+    var L = S.level, reste = L.places.filter(function (p) { return !S.placed[p.id]; }).concat(L.paths.filter(function (p) { return !trace(p.id); })), regles = aRegles(L);
     return [
       h('header', {}, [h('b', { text: tc('kingWord', L) }), h('span', { text: S.inv ? t('toSurvey') : tc('kingHint', L) })]),
       S.inv ? (reste.length ? h('div', { class: 'inv' }, reste.map(function (o) { return jeton(o.id); })) : h('div', { class: 'dit', text: t('completeSure') })) : phrase(loc(L.hint), null, false),
@@ -8696,8 +9302,10 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
     modal([h('h2', { text: loc(L.title) })].concat(lettreRoi(L), [h('button', { class: 'btn primary', id: 'btn-king-close', text: t('close'), onclick: closeModal })]));
   }
   /* Règles propres à la contrée, ouvertes une fois d'office */
+  function aRegles(L) { return L.night || L.single || L.fog || L.leagues || L.draft; }
   function openNbHelp() {
     var L = S.level, kids = [h('h2', { text: t('rulesHere') })];
+    if (L.draft) kids.push(h('p', { text: t('draftRule', { n: L.draft.faux.length }) }), h('p', { text: t('draftStars') }));
     if (L.leagues) kids.push(h('p', { text: t('leaguesRule') }));
     if (L.night) kids.push(h('p', { text: t('nightRule') }));
     if (L.single) kids.push(h('p', { text: t('singleHint') }));
@@ -8707,7 +9315,7 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
     modal(kids);
   }
   function maybeAutoHelp() {
-    var L = S.level; if (!L || L.tuto || S.free || !(L.night || L.single || L.fog || L.leagues)) return;
+    var L = S.level; if (!L || L.tuto || S.free || !aRegles(L)) return;
     save.helpSeen = save.helpSeen || {};
     if (save.helpSeen[L.id]) return;
     save.helpSeen[L.id] = true; persist();
@@ -8827,7 +9435,7 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
   function doSubmit() {
     var L = S.level;
     var sc = Core.score(L, S.placed, S.drawn);
-    var stars = Core.stars(sc.score, L, soupcons());
+    var stars = Core.stars(sc.score, L, soupcons(), sc.items);
     var newMap = { placed: clone(S.placed), drawn: clone(S.drawn), score: sc.score, stars: stars, t: Date.now() };
     if (L.gen) {
       genRecord(L, sc, stars, newMap); delete save.inprogress[L.id]; persist();
@@ -8888,10 +9496,15 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
   function corriger() {
     var R = S.result; if (!R) return; oteMarques(); S.result = null; S.phase = 'play'; S.tournee = false; VIT = null; persistProgress(); sfx('pick'); renderAll(); versCarte(S.cur, false); vaVue(900);
   }
+  /* « Refuge du Hêtre : erreur d’une journée et demie, cap ouest. » : ces caps, mis bout à bout, serviront à la contrée 24 */
+  function phraseErreur(L, e) {
+    var o = L.places.concat(L.paths).filter(function (q) { return q.id === e.id; })[0];
+    return e.cap ? t('draftErr', { name: nom(o), d: I.days(Math.round(e.j * 4) / 4), c: I.sub('capNames', e.cap) }) : t('draftErrPath', { name: nom(o) });
+  }
   function renderResult() {
     var p = $('#result'), haut = p.scrollTop; clear(p); if (S.tournee) { p.classList.remove('on'); return; } p.classList.add('on');
     var L = S.level, R = S.result, sc = R.sc, anim = !R.shown, i; R.shown = true;
-    var liarCase = sc.score >= 88 && R.stars < 3, okCount = 0;
+    var liarCase = sc.score >= 88 && R.stars === 2, okCount = 0;
     var mine = R.stars >= 3 ? 'ravi' : (liarCase ? 'severe' : (R.stars === 2 ? 'content' : (R.stars === 1 ? 'calme' : (sc.score < 25 ? 'furieux' : 'severe'))));
     sc.items.forEach(function (it) { if (it.verdict === 'ok') okCount++; });
     var st = h('div', { class: 'stars', role: 'img', 'aria-label': t('stars', { n: R.stars }) }); starImgs(R.stars, '', anim).forEach(function (x) { st.appendChild(x); });
@@ -8899,6 +9512,9 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
     if (anim) for (i = 0; i < R.stars; i++) (function (k) { setTimeout(function () { if (S.result === R) { sfx('star'); buzz(14); } }, 600 + k * 420); })(i);
     p.appendChild(h('blockquote', { text: tc(liarCase ? 'kingSayLiar' : 'kingSay' + R.stars, L) }));
     if (liarCase) p.appendChild(h('p', { class: 'help', text: t('thirdStarNeed') }));
+    var ER = Core.erreurs(L, sc.items), reste = ER.filter(function (e) { return !e.ok; }).length;
+    if (reste) p.appendChild(h('p', { class: 'help', id: 'reste-erreurs', text: t('draftLeft', { n: reste }) }));
+    if (ER.length > reste) p.appendChild(h('div', { class: 'men', id: 'erreurs' }, [portraitKey('orlan_clin'), h('p', {}, [h('b', { text: t('draftFound') + '. ' }), ER.filter(function (e) { return e.ok; }).map(function (e) { return phraseErreur(L, e); }).join(' ')])]));
     var suite = !L.gen && LEVELS[S.levelIdx + 1] && R.stars >= 1, fin = !L.gen && !LEVELS[S.levelIdx + 1] && R.stars >= 1, autre = suite && acteDe(LEVELS[S.levelIdx + 1]) !== acteDe(L), plat = S.resultView === 'diff';
     p.appendChild(h('div', { class: 'act' }, [
       suite ? h('button', { class: 'btn primary', id: 'btn-next', text: autre ? t('toAct', { n: ROMAN[acteDe(L) + 1] }) : (unlocked(S.levelIdx + 1) ? t('next') : t('unlockAct', { n: ROMAN[acteDe(L)] })), onclick: function () { sfx('pick'); if (autre) go('monde'); else if (unlocked(S.levelIdx + 1)) openBriefing(S.levelIdx + 1); else openAchat(acteDe(L)); } })
@@ -9176,7 +9792,7 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
     }
     o.push(pts[pts.length - 1]); return o;
   }
-  var hachures = {};
+  var hachures = {}, SANGUINE = '#9c4a24';
   function hachure(c, s) {
     var n = Math.max(6, Math.round(1.7 * s)); if (hachures[n]) return hachures[n]; var q = document.createElement('canvas'); q.width = q.height = n; var x = q.getContext('2d');
     x.strokeStyle = 'rgba(196,52,34,.62)'; x.lineWidth = n * .13; x.beginPath(); x.moveTo(-1, n + 1); x.lineTo(n + 1, -1); x.moveTo(-1, 1); x.lineTo(1, -1); x.moveTo(n - 1, n + 1); x.lineTo(n + 1, n - 1); x.stroke(); return hachures[n] = c.createPattern(q, 'repeat');
@@ -9199,7 +9815,10 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
       var cur = CARTES[S.cur], st = enJeu && !S.relief && cur && cur.e ? cur.e.st : null, D = vif && G && G.trait ? G : null;
       if (st) zone(c, X, Y, s, cur.e, trait);
       if (vif && G && G.pinceau) { var K = window.Terrain.KINDS[G.pinceau.k] || {}, pp = G.pinceau.pts.map(function (q) { return { x: q[0], y: q[1] }; }); if (pp.length === 1) pp.push({ x: pp[0].x + .01, y: pp[0].y }); trait(pp, G.pinceau.w, G.pinceau.erase ? 'rgba(248,243,230,.9)' : 'rgba(' + (K.col || [0, 0, 0]).join(',') + ',.75)'); }
-      L.paths.forEach(function (pa) { var pts = D && D.path === pa.id ? D.pts : V.drawn[pa.id]; if (pts && pts.length > 1) chemin(pts, pa.type); });
+      /* ce qui vient encore du brouillon : tracé voilé, lieu cerné d'un rond de crayon sanguine */
+      var croquis = L.draft && !V.fini && !verdict;
+      L.paths.forEach(function (pa) { var pts = D && D.path === pa.id ? D.pts : V.drawn[pa.id]; if (!pts || pts.length < 2) return; chemin(pts, pa.type); if (croquis && auBrouillon(L, V, pa.id) && !(D && D.path === pa.id)) { trait(lisse(pts), 2.4, 'rgba(250,244,226,.5)'); trait(lisse(pts), .7, SANGUINE, 1.5); } });
+      if (croquis) L.places.forEach(function (pl) { if (!auBrouillon(L, V, pl.id)) return; var q = V.placed[pl.id]; c.beginPath(); c.arc(X(q.x), Y(q.y), tailleTampon(L) * .53 * s, 0, 7); c.fillStyle = 'rgba(250,236,206,.55)'; c.fill(); c.lineWidth = .55 * s; c.strokeStyle = SANGUINE; c.setLineDash([1.7 * s, 1.1 * s]); c.stroke(); c.setLineDash([]); });
       if (D && D.path === '__new' && D.pts.length > 1) chemin(D.pts, S.freePath);
       if (st && st.k === 'rel' && S.placed[st.a] && S.placed[st.b]) trait([S.placed[st.b], S.placed[st.a]], .8, accord(cur.e) === 'ok' ? COL.ok : COL.ko, 1.8);
       if (vif && verdict && S.result && S.resultView === 'diff' && !S.tournee) S.result.sc.items.forEach(function (it) {
@@ -9230,7 +9849,7 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
     }
     L.places.forEach(function (pl) {
       var p = V.placed[pl.id], n = p && nom(pl); if (!n) return; var d = plat ? T * .47 : 2.2;
-      pose(pl.id, n, p, function (w) { return plat ? [{ x: p.x - w / 2, y: p.y - d - fs }, { x: p.x - w / 2, y: p.y + d }, { x: p.x + d, y: p.y - fs / 2 }, { x: p.x - d - w, y: p.y - fs / 2 }] : [{ x: p.x - w / 2, y: p.y - d - fs }, { x: p.x + T * .4, y: p.y - fs }, { x: p.x - T * .4 - w, y: p.y - fs }]; }, '#2a284e');
+      pose(pl.id, n, p, function (w) { return plat ? [{ x: p.x - w / 2, y: p.y - d - fs }, { x: p.x - w / 2, y: p.y + d }, { x: p.x + d, y: p.y - fs / 2 }, { x: p.x - d - w, y: p.y - fs / 2 }] : [{ x: p.x - w / 2, y: p.y - d - fs }, { x: p.x + T * .4, y: p.y - fs }, { x: p.x - T * .4 - w, y: p.y - fs }]; }, L.draft && !V.fini && !(S.screen === 'game' && S.phase === 'result') && auBrouillon(L, V, pl.id) ? SANGUINE : '#2a284e');
     });
     if (vif && G && G.trait) return;
     L.paths.forEach(function (pa) {

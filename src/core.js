@@ -222,9 +222,32 @@
     return { score: pct, ok: ok, near: near, total: total, items: items, align: al };
   }
 
-  /* étoiles : 1 ≥ 50, 2 ≥ 72, 3 ≥ 88 ET menteurs/fautifs soupçonnés */
-  function stars(pct, level, suspects) {
-    var s = 0;
+  /* acte 3 : la carte s'ouvre sur un brouillon d'Orlan. level.draft = { places: { id: [x, y] }, paths: { id: [[x, y]…] }, faux: [ids] } :
+     ce qu'il a déjà dessiné, et ce qu'il a mis exprès au mauvais endroit. Ce qui manque au brouillon reste à placer. */
+  function brouillon(level) {
+    var d = level.draft || {}, o = { placed: {}, drawn: {} }, k;
+    for (k in d.places || {}) o.placed[k] = { x: d.places[k][0], y: d.places[k][1] };
+    for (k in d.paths || {}) o.drawn[k] = toPts(d.paths[k]);
+    return o;
+  }
+  /* ses erreurs, une par une : de combien et vers où (lieux), et si la carte rendue les corrige */
+  function erreurs(level, items) {
+    return ((level.draft || {}).faux || []).map(function (id) {
+      var it = (items || []).filter(function (q) { return q.id === id; })[0], pl = level.places.filter(function (p) { return p.id === id; })[0], e = { id: id, ok: !!it && it.verdict !== 'ko' };
+      if (pl) {
+        var q = level.draft.places[id], v = { x: pl.truth[0], y: pl.truth[1] }, w = { x: q[0], y: q[1] }, br = bearing(v, w), m = 999;
+        for (var c in CAPS) { var d = angDiff(br, CAPS[c]); if (d < m) { m = d; e.cap = c; } }
+        e.j = dist(v, w) / level.scale;
+      }
+      return e;
+    });
+  }
+
+  /* étoiles : 1 ≥ 50, 2 ≥ 72, 3 ≥ 88 ET menteurs/fautifs soupçonnés. Avec un brouillon : aucune tant qu'aucune erreur d'Orlan
+     n'est corrigée (le rendre tel quel ne vaut rien), une au plus tant qu'il en reste. */
+  function stars(pct, level, suspects, items) {
+    var s = 0, E = items ? erreurs(level, items) : [], reste = E.filter(function (e) { return !e.ok; }).length;
+    if (reste) return reste < E.length && pct >= 50 ? 1 : 0;
     if (pct >= 50) s = 1;
     if (pct >= 72) s = 2;
     if (pct >= 88) {
@@ -239,7 +262,7 @@
     CAPS: CAPS, effCap: effCap, angDiff: angDiff, dist: dist, bearing: bearing, toPts: toPts,
     polyClosest: polyClosest, sideSign: sideSign, resample: resample, chamfer: chamfer,
     simplify: simplify, needs: needs, evalStatement: evalStatement,
-    align: align, applyAlign: applyAlign, score: score, stars: stars
+    align: align, applyAlign: applyAlign, brouillon: brouillon, erreurs: erreurs, score: score, stars: stars
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = Core;
   else root.Core = Core;

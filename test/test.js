@@ -68,6 +68,20 @@ Levels.forEach(function (L) {
   var sw = Core.score(L, {}, {});
   ok(sw.score === 0, 'score carte vide = ' + sw.score);
 
+  /* acte 3 : le brouillon rendu tel quel laisse chaque erreur d'Orlan ratée, le reste juste, et ne vaut aucune étoile ;
+     chaque erreur est contredite par deux témoins honnêtes au moins, sans jeton */
+  if (L.draft) {
+    var br = Core.brouillon(L), pb = {}, db = {}; L.places.forEach(function (p) { pb[p.id] = br.placed[p.id] || placed[p.id]; }); L.paths.forEach(function (p) { db[p.id] = br.drawn[p.id] || drawn[p.id]; });
+    var sb = Core.score(L, pb, db); sb.items.forEach(function (it) { var f = L.draft.faux.indexOf(it.id) >= 0; ok(f ? it.verdict === 'ko' : it.verdict === 'ok', 'brouillon : ' + it.id + ' ' + it.verdict + ' (écart ' + it.err.toFixed(1) + ')'); });
+    ok(Core.stars(sb.score, L, {}, sb.items) === 0 && Core.stars(100, L, {}, s0.items) >= 2, 'brouillon : étoiles');
+    L.draft.faux.forEach(function (id) {
+      var voix = {}; honest.forEach(function (h) { if (!h.w.id || h.w.ask && h.w.ask.st === h.st) return; var n = Core.needs(h.st); if (n.places.concat(n.paths).indexOf(id) < 0) return;
+        if (Core.evalStatement(h.st, { pos: function (k) { return pb[k]; }, path: function (k) { return db[k]; }, scale: L.scale, witness: h.w }).status === 'ko') voix[h.w.id] = 1; });
+      ok(Object.keys(voix).length >= 2, 'erreur contredite par trop peu de témoins : ' + id + ' ' + Object.keys(voix));
+    });
+    console.log('  brouillon : ' + sb.score + ' % tel quel ; erreurs ' + Core.erreurs(L, sb.items).map(function (e) { return e.id + ' ' + (e.cap || 'tracé') + ' ' + (e.j || 0).toFixed(2) + ' j'; }).join(', '));
+  }
+
   /* les erreurs fautives doivent être « piégeuses » : placer selon la phrase fausse doit baisser le score */
 
   if (QUICK) return;
