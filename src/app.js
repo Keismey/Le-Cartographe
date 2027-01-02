@@ -1344,7 +1344,8 @@
       h('button', { class: 'btn' + (R.stars ? '' : ' primary'), id: 'btn-fix', text: t('fix'), onclick: corriger }),
       h('button', { class: 'btn', id: 'btn-vue', text: plat ? t('seeRelief') : t('viewDiff'), onclick: function () { S.resultView = plat ? 'final' : 'diff'; vueMarques(); sfx('rustle'); renderResult(); draw(); vaVue(900); } })
     ]));
-    if (fin) p.appendChild(h('p', { class: 'help', id: 'suite-bientot', text: t('soonText') }));
+    if (fin) p.appendChild(h('p', { class: 'help', id: 'suite-bientot', text: acteFini(acteDe(L)) ? t('soonAct', { n: ROMAN[acteDe(L) + 1] }) : t('soonText') }));
+    if (L.letter && R.stars >= 1) p.appendChild(h('div', { class: 'men', id: 'lettre-orlan' }, [portraitKey('orlan_dos'), h('p', {}, [h('b', { text: t('orlanLetter') + '. ' }), I.q(loc(L.letter))])]));
     if (plat) p.appendChild(h('p', { class: 'help leg' }, [h('i'), t('legendTruth')]));
     L.faulty.forEach(function (id) {
       var w = L.witnesses.filter(function (x) { return x.id === id; })[0];
