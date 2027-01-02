@@ -1,8 +1,8 @@
-"""Découpe les planches propres à un acte (assets/raw/k-*.png ou .jpg) et les range dans assets/actes/, d'où build.js les publie.
+"""Découpe les planches propres à un acte (assets/raw/k-*, y-*.png ou .jpg) et les range dans assets/actes/, d'où build.js les publie.
    python3 assets/actes.py            découpe toutes les planches présentes (les absentes sont ignorées : le jeu garde alors
                                       les tampons du royaume et les emojis)
    python3 assets/actes.py --voir F   écrit en plus une image de contrôle F, avec tout sur fond de parchemin
-Les noms suivent l'ordre des prompts (assets/data.js). Nouvel acte : ajouter ses planches avec le préfixe « stamps3 »."""
+Les noms suivent l'ordre des prompts (assets/data.js). Nouvel acte : ajouter ses planches avec le préfixe « stamps4 »."""
 import base64, io, os, sys
 from PIL import Image, ImageDraw
 import decoupe
@@ -14,15 +14,25 @@ TAMPONS = {
     'k-fleuve': ('stamps2', ['pilotis', 'pont', 'marais', 'cite_pont', 'port', 'marche']),
     'k-refuge': ('stamps2', ['vignes', 'pressoir', 'ferme', 'peche', 'chapelle', 'refuge']),
     'k-decors': ('stamps2', ['bois_clair', 'prairie', 'dunes', 'mesa', 'colline', 'montagne']),
+    'y-foret': ('stamps3', ['village', 'cabane_bucheron', 'refuge', 'chene', 'source', 'pierres']),
+    'y-mines': ('stamps3', ['mine', 'salines', 'tour', 'auberge', 'chapelle', 'abbaye']),
+    'y-eau': ('stamps3', ['marais', 'mare', 'lac', 'pont', 'gue', 'moulin']),
+    'y-ruines': ('stamps3', ['ruines', 'pont_casse', 'carriere', 'croisee', 'ferme', 'cabane_sorciere']),
+    'y-decors': ('stamps3', ['foret_sombre', 'bois_clair', 'petrifie', 'colline', 'montagne', 'col']),
 }
 # dessins ajourés : le fond blanc s'y voit au travers et doit partir aussi
 AJOURES = ('bois_clair', 'pressoir', 'source', 'village', 'pont', 'port', 'pilotis', 'peche', 'prairie')
+AJOURES3 = AJOURES + ('abbaye', 'ruines', 'pont_casse', 'refuge', 'chene', 'foret_sombre', 'moulin', 'chapelle', 'auberge', 'croisee', 'ferme', 'lac', 'mare')
 PORTRAITS = {
     'k-khatoun': ['khatoun', 'khatoun_contente', 'khatoun_ravie', 'khatoun_severe'],
     'k-portraits-1': ['saina', 'ostrik', 'kesh', 'oumak'],
     'k-portraits-2': ['nadia', 'saunier', 'bateliere', 'vigneron'],
+    'y-abbesse': ['abbesse', 'abbesse_contente', 'abbesse_ravie', 'abbesse_severe'],
+    'y-portraits-1': ['maud', 'aubin', 'colin', 'garin'],
+    'y-portraits-2': ['lisbeth', 'sorel', 'tourbiere', 'meunier'],
 }
-SCENES = {'vignette-%d' % n: 'contree%d' % n for n in range(9, 17)}
+SCENES = {'vignette-%d' % n: 'contree%d' % n for n in range(9, 25)}
+CADREES = {'vignette-%d' % n for n in range(21, 25)}   # livrées avec un cadre de parchemin : on n'en garde que l'intérieur, comme les 17 à 20
 
 def planche(nom):
     for ext in ('.png', '.jpg', '.jpeg', '.webp'):
@@ -42,7 +52,7 @@ if __name__ == '__main__':
     for nom, (groupe, types) in TAMPONS.items():
         f = planche(nom)
         if not f: absentes.append(nom); continue
-        for k, v in decoupe.sprites(f, types, 3, 2, 200, holes=('bois_clair',), trous=AJOURES).items(): range_(groupe + '-' + k, v['src'])
+        for k, v in decoupe.sprites(f, types, 3, 2, 200, holes=('bois_clair', 'abbaye', 'refuge', 'moulin', 'pont_casse', 'foret_sombre', 'chene', 'chapelle') if groupe == 'stamps3' else ('bois_clair',), trous=AJOURES3 if groupe == 'stamps3' else AJOURES).items(): range_(groupe + '-' + k, v['src'])
     for nom, qui in PORTRAITS.items():
         f = planche(nom)
         if not f: absentes.append(nom); continue
@@ -50,7 +60,9 @@ if __name__ == '__main__':
     for nom, scene in SCENES.items():
         f = planche(nom)
         if not f: absentes.append(nom); continue
-        im = Image.open(f).convert('RGB'); range_('scenes-' + scene, decoupe.b64(im.resize((720, round(im.height * 720 / im.width)), Image.LANCZOS), 76))
+        im = Image.open(f).convert('RGB')
+        if nom in CADREES: w, h = im.size; im = im.crop((round(w * .09), round(h * .09), round(w * .91), round(h * .91)))
+        range_('scenes-' + scene, decoupe.b64(im.resize((720, round(im.height * 720 / im.width)), Image.LANCZOS), 76))
     for nom, im, n in faits: print('%-28s %4d x %-4d %3d Ko' % (nom, im.width, im.height, round(n / 1024)))
     print(len(faits), 'images ; planches absentes :', ', '.join(absentes) or 'aucune')
     if '--voir' in sys.argv and faits:

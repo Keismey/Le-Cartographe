@@ -2,16 +2,32 @@
 
 Règles : fond blanc pur (les images sont posées en mode « multiplication »), aucun texte dans les images, joindre à chaque demande l’image de référence indiquée (assets/raw/).
 
-## L’accueil : à faire en premier
+## Acte 3 : à faire en premier
 
-Une seule image suffit. Commence par la première idée ; la seconde est là au cas où.
+Les portraits et les tampons de Sylvane, pays de forêts noires et de brume. En attendant, le jeu affiche les tampons du royaume et des emojis.
 
-## Ensuite
+## Acte 3 : les quatre dernières vignettes
 
-Les trois dernières vignettes de l’acte 2. Rien n’est bloqué sans elles.
+Tampons, portraits et vignettes 17 à 20 sont reçus. Il ne reste que ces quatre images pour finir l’acte 3.
 
 ## Déjà reçus et intégrés
 
+- Y1 · Tampons acte 3 : la forêt
+- Y2 · Tampons acte 3 : mines et abbaye
+- Y3 · Tampons acte 3 : tourbières et eau
+- Y4 · Tampons acte 3 : ruines et chemins
+- Y5 · Décors acte 3 : arbres et reliefs
+- YP1 · L’Abbesse Isaure : 4 expressions
+- YP2 · Portraits acte 3 : forêt et mines
+- YP3 · Portraits acte 3 : la suite
+- V17 · Vignette : Le Refuge du Hêtre
+- V18 · Vignette : Les Mines de Sel Gris
+- V19 · Vignette : L’Abbaye Muette
+- V20 · Vignette : Les Tourbières
+- V21 · Vignette : Le Pays des Moulins à Vent
+- V22 · Vignette : La Forêt Pétrifiée
+- V23 · Vignette : Les Gorges du Sorel
+- V24 · Vignette : Le Dernier Brouillon
 - K1 · Tampons acte 2 : steppe
 - K2 · Tampons acte 2 : désert et salines
 - K3 · Tampons acte 2 : marais et fleuve

@@ -280,6 +280,21 @@
     T('« Les caravanes partent demain. Il me faut cette carte avant elles. »', '"The caravans leave tomorrow. I need this map before they do."', '«Las caravanas salen mañana. Necesito este mapa antes que ellas.»', '„Die Karawanen ziehen morgen los. Ich brauche diese Karte vorher.“', '“As caravanas partem amanhã. Preciso deste mapa antes delas.”'),
     T('« Ici, chacun compte à sa façon. Remettez-moi tout cela d’accord. »', '"Everyone here counts in their own way. Make it all agree for me."', '«Aquí cada cual cuenta a su manera. Póngalo todo de acuerdo.»', '„Hier rechnet jeder auf seine Weise. Bringen Sie das für mich in Einklang.“', '“Aqui cada um conta do seu jeito. Ponha tudo de acordo para mim.”')
   ];
+  /* acte 3 : Sylvane, ses gens (ils parlent en journées) et le brouillon d'Orlan */
+  var ROOTS3 = ['Ombrelaine', 'Noirmousse', 'Hautefutaie', 'Brumeval', 'Morteau', 'Aulnaie', 'Vieilbois', 'Ronceval', 'Tourbelle', 'Sapinière', 'Corneval', 'Griselune', 'Malefontaine', 'Sylvaines', 'Houx', 'Fougeraie', 'Landemer', 'Chênaie', 'Silencieux', 'Écorce', 'Valmousse', 'Bruyères', 'Loupierre', 'Charmille', 'Sombrelac'];
+  var LAND3 = ['village', 'village', 'village', 'abbaye', 'chapelle', 'cabane_bucheron', 'chene', 'mine', 'tour', 'ruines', 'source', 'carriere', 'pierres', 'croisee', 'mare', 'lac'];
+  var RIVERT3 = ['pont', 'moulin', 'gue', 'pont_casse'];
+  var WIT3 = [['maud', '🔥', 'Maud', 'Charbonnière', 'Charcoal burner', 'Carbonera', 'Köhlerin', 'Carvoeira'], ['aubin', '📿', 'Aubin', 'Moine copiste', 'Copyist monk', 'Monje copista', 'Kopistenmönch', 'Monge copista'],
+    ['colin', '🥾', 'Colin', 'Pèlerin', 'Pilgrim', 'Peregrino', 'Pilger', 'Peregrino'], ['lisbeth', '👷‍♀️', 'Lisbeth', 'Mineuse', 'Miner', 'Minera', 'Bergfrau', 'Mineira'], ['garin', '⛏️', 'Garin', 'Contremaître', 'Foreman', 'Capataz', 'Vorarbeiter', 'Capataz']
+  ].concat(WIT.filter(function (w) { return ['hugo', 'gil', 'tom', 'pip', 'morgane'].indexOf(w[0]) >= 0; }));
+  var KING3 = [
+    T('« Encore un brouillon, retrouvé entre deux psautiers. Dites-moi ce qu’il a faussé. »', '"Another draft, found between two psalters. Tell me what he falsified."', '«Otro borrador, hallado entre dos salterios. Dígame qué falseó.»', '„Noch ein Entwurf, gefunden zwischen zwei Psaltern. Sagen Sie mir, was er gefälscht hat.“', '“Mais um rascunho, achado entre dois saltérios. Diga-me o que ele falseou.”'),
+    T('« Trois pèlerins sont partis avec cette carte. Un seul est revenu, et il est fâché. »', '"Three pilgrims set out with this map. Only one came back, and he is angry."', '«Tres peregrinos partieron con este mapa. Solo volvió uno, y está enfadado.»', '„Drei Pilger sind mit dieser Karte aufgebrochen. Nur einer kam zurück, und er ist verärgert.“', '“Três peregrinos partiram com este mapa. Só um voltou, e está zangado.”'),
+    T('« Presque tout y est juste. C’est bien ce qui m’inquiète. »', '"Almost everything in it is right. That is what worries me."', '«Casi todo es correcto. Eso es lo que me inquieta.»', '„Fast alles darin stimmt. Genau das beunruhigt mich.“', '“Quase tudo está certo. É isso que me preocupa.”')
+  ];
+  var OUTRO3 = [T('L’Abbesse efface son ardoise. C’est sa façon de dire merci.', 'The Abbess wipes her slate clean. That is her way of saying thank you.', 'La Abadesa borra su pizarra. Es su manera de dar las gracias.', 'Die Äbtissin wischt ihre Schiefertafel ab. Das ist ihre Art, Danke zu sagen.', 'A Abadessa apaga a lousa. É o jeito dela de agradecer.'),
+    T('Les moines recopient ta carte. Cette fois, ils recopient juste.', 'The monks copy your map. This time, they copy it right.', 'Los monjes copian tu mapa. Esta vez copian bien.', 'Die Mönche zeichnen deine Karte ab. Diesmal stimmt sie.', 'Os monges copiam seu mapa. Desta vez, copiam certo.')];
+  var SCENES3 = ['foret_nuit', 'ruines', 'riviere'];
   var OUTRO2 = [T('La Khatoun roule ta carte dans son étui de cuir.', 'The Khatun rolls your map into her leather case.', 'La Jatún enrolla tu mapa en su estuche de cuero.', 'Die Khatun rollt deine Karte in ihr Lederfutteral.', 'A Khatun enrola seu mapa no estojo de couro.'),
     T('Les caravanes ne se perdront plus.', 'The caravans will no longer get lost.', 'Las caravanas ya no se perderán.', 'Die Karawanen werden sich nicht mehr verirren.', 'As caravanas não vão mais se perder.')];
   var SCENES2 = ['contree9', 'contree10', 'contree11', 'contree12'];
@@ -299,7 +314,7 @@
   }
 
   function make(seed, diff, acte) {
-    acte = acte || 1; var K2 = acte === 2, D = DIFF[diff], R = rng(K2 ? seed ^ 0x4b617273 : seed), i, j;
+    acte = acte || 1; var K2 = acte === 2, K3 = acte === 3, D = DIFF[diff], R = rng(K2 ? seed ^ 0x4b617273 : (K3 ? seed ^ 0x53796c76 : seed)), i, j;
     function pick(a) { return a[Math.floor(R() * a.length)]; }
     function shuffle(a) { for (var k = a.length - 1; k > 0; k--) { var m = Math.floor(R() * (k + 1)), x = a[k]; a[k] = a[m]; a[m] = x; } return a; }
     var scale = 20;
@@ -320,7 +335,7 @@
     var rpoly = river ? Core.toPts(river) : null;
 
     /* lieux : 2 sur la rivière (moyen et plus : 2, facile : 1-2), le reste à terre, loin de l'eau */
-    var places = [], used = {}, roots = shuffle((K2 ? ROOTS2 : ROOTS).slice()), ri = 0, saints = shuffle(SAINTS.slice());
+    var places = [], used = {}, roots = shuffle((K2 ? ROOTS2 : (K3 ? ROOTS3 : ROOTS)).slice()), ri = 0, saints = shuffle(SAINTS.slice());
     function okPos(x, y, minD) { for (var k = 0; k < places.length; k++) if (Math.hypot(places[k].x - x, places[k].y - y) < minD) return false; return true; }
     function mkName(type) {
       var tp = TYPES[type], fr = tp.fr, en = tp.en, es = tp.es, pt = tp.pt, dn = tp.de[0], dd = tp.de[1];
@@ -330,7 +345,7 @@
       var o = T(fr, en, es, dn, pt); o.gd = dd; return o;
     }
     var nOnRiver = river ? (diff === 0 ? 1 + (R() < .5 ? 1 : 0) : 2) : 0;
-    var rtypes = shuffle((K2 ? RIVERT2 : RIVERT).slice()), seen = {};
+    var rtypes = shuffle((K2 ? RIVERT2 : (K3 ? RIVERT3 : RIVERT)).slice()), seen = {};
     for (i = 0; i < nOnRiver; i++) {
       for (var tries = 0; tries < 50; tries++) {
         var seg = 1 + Math.floor(R() * 2), tt = .2 + R() * .6, A = rpoly[seg], B = rpoly[seg + 1];
@@ -340,7 +355,7 @@
         places.push({ x: Math.round(x), y: Math.round(y), type: ty, onRiver: true }); break;
       }
     }
-    var lt = shuffle((K2 ? LAND2 : LAND).slice());
+    var lt = shuffle((K2 ? LAND2 : (K3 ? LAND3 : LAND)).slice());
     for (var guard = 0; places.length < D.n && guard < 4000; guard++) {
       var px = 10 + R() * 80, py = 10 + R() * 80;
       if (!okPos(px, py, D.minD)) continue;
@@ -433,7 +448,7 @@
     }
 
     /* ───── répartition entre témoins ───── */
-    var who = shuffle((K2 ? WIT2 : WIT).slice()).slice(0, D.wit + Math.min(wrongs.length, 1) - (wrongs.length ? 1 : 0) + (diff === 2 ? 1 : 0));
+    var who = shuffle((K2 ? WIT2 : (K3 ? WIT3 : WIT)).slice()).slice(0, D.wit + Math.min(wrongs.length, 1) - (wrongs.length ? 1 : 0) + (diff === 2 ? 1 : 0));
     who = who.slice(0, Math.max(D.wit, wrongs.length + 2));
     var W = who.map(function (w) { return { id: w[0], emoji: w[1], name: T(w[2], w[2], w[2], w[2], w[2]), job: T(w[3], w[4], w[5], w[6], w[7]), statements: [], trait: pick(TRAIT_OK) }; });
     honest = shuffle(honest);
@@ -462,7 +477,7 @@
       var d = Core.dist(pos(src.a), pos(src.b)) / scale, jj = Math.max(.25, Math.round(d * 4) / 4);
       var ex = { k: 'rel', a: src.a, b: src.b, j: jj, exact: true, tolRel: .2 };
       if (!holds(ex)) ex = relFull(src.a, src.b) || ex;
-      if (K2) {   /* la précision apprend toujours quelque chose : deux lieux dont personne n'a encore donné l'écart */
+      if (K2 || K3) {   /* la précision apprend toujours quelque chose : deux lieux dont personne n'a encore donné l'écart */
         var siens = []; w.statements.forEach(function (s) { Core.needs(s).places.forEach(function (x) { if (siens.indexOf(x) < 0) siens.push(x); }); });
         var neuf = null; siens.forEach(function (x) { ids.forEach(function (o) { if (neuf || o === x) return; var st = relDist(x, o); if (st && holds(st) && !usedKey[pairKey(st)]) neuf = st; }); });
         if (neuf) { usedKey[pairKey(neuf)] = 1; ex = { k: 'rel', a: neuf.a, b: neuf.b, j: neuf.j, exact: true, tolRel: .2 }; }
@@ -504,15 +519,16 @@
     }
     var tr = roots[ri++ % roots.length];
     var L = {
-      id: 'g' + diff + '-' + seed, gen: { seed: seed, diff: diff }, scene: pick(K2 ? SCENES2 : SCENES),
+      id: 'g' + diff + '-' + seed, gen: { seed: seed, diff: diff }, scene: pick(K2 ? SCENES2 : (K3 ? SCENES3 : SCENES)),
       title: pick([T('Les Terres de ' + tr, 'The Lands of ' + tr, 'Las Tierras de ' + tr, 'Die Lande von ' + tr, 'As Terras de ' + tr), T('La Marche de ' + tr, 'The March of ' + tr, 'La Marca de ' + tr, 'Die Mark ' + tr, 'A Marca de ' + tr),
         T('Le Pays de ' + tr, 'The Country of ' + tr, 'El País de ' + tr, 'Das Land ' + tr, 'O País de ' + tr), T('Le Val de ' + tr, 'The Vale of ' + tr, 'El Valle de ' + tr, 'Das Tal von ' + tr, 'O Vale de ' + tr)]),
       scale: scale, tol: D.tol, tokens: { ask: D.tokens.ask, scout: D.tokens.scout },
-      king: pick(K2 ? KING2 : KING), hint: hint, terrain: terrain,
+      king: pick(K2 ? KING2 : (K3 ? KING3 : KING)), hint: hint, terrain: terrain,
       places: places.map(function (p) { return { id: p.id, type: p.type, name: T(p.name.fr, p.name.en, p.name.es, p.name.de, p.name.pt), truth: [p.x, p.y] }; }),
       paths: river ? [{ id: 'riviere', type: 'river', name: T(cap1(rName.fr), cap1(rName.en), cap1(rName.es), cap1(rName.de), cap1(rName.pt)), truth: river.map(function (q) { return [Math.round(q[0]), Math.round(q[1])]; }) }] : [],
-      witnesses: W, faulty: faulty, scouts: scouts, outro: pick(K2 ? OUTRO2 : OUTRO), note: pick(NOTE)
+      witnesses: W, faulty: faulty, scouts: scouts, outro: pick(K2 ? OUTRO2 : (K3 ? OUTRO3 : OUTRO)), note: pick(NOTE)
     };
+    if (K3) { L.act = 3; L.id = 's' + diff + '-' + seed; }
     if (K2) { L.act = 2; L.leagues = true; L.id = 'k' + diff + '-' + seed; }
     /* contrôle au solveur : si une carte qui respecte tous les indices vrais peut encore être loin de la vérité,
        on ajoute un témoignage de plus (pris dans la réserve) et on recommence */
@@ -528,8 +544,37 @@
       add = enLieues(JSON.parse(JSON.stringify(add)), tgt); add.text = textOf(add, P, RF); tgt.statements.push(add);
     }
     var vrai = { pos: pos, path: function () { return Core.toPts(L.paths[0].truth); }, scale: scale, witness: {} };   /* rivière arrondie, telle que le jeu la connaît */
-    if (K2 && W.some(function (w) { return w.statements.concat([w.ask.st]).some(function (st) { return (Core.evalStatement(st, vrai).status === 'ok') === !!st.wrong; }); })) return make(seed + 7919, diff, acte);   /* un indice ambigu : on retire une autre carte */
+    if ((K2 || K3) && W.some(function (w) { return w.statements.concat([w.ask.st]).some(function (st) { return (Core.evalStatement(st, vrai).status === 'ok') === !!st.wrong; }); })) return make(seed + 7919, diff, acte);   /* un indice ambigu : on retire une autre carte */
+    if (K3 && !(L.draft = brouillon(L, diff, R))) return make(seed + 7919, diff, acte);
     return L;
+  }
+
+  /* acte 3 : le brouillon d'Orlan. La rivière et la plupart des lieux y sont, justes ; 1 lieu (2 en difficile) est posé ailleurs,
+     assez loin pour compter et contredit par deux témoins fiables au moins ; 1 à 3 lieux manquent. */
+  function brouillon(L, diff, R) {
+    var P = {}, nF = diff === 2 ? 2 : 1, nV = diff + 1, riv = L.paths[0] && Core.toPts(L.paths[0].truth), k;
+    L.places.forEach(function (p) { P[p.id] = { x: p.truth[0], y: p.truth[1] }; });
+    function contredit(pos, id) {
+      var v = {}; L.witnesses.forEach(function (w) { if (L.faulty.indexOf(w.id) < 0) w.statements.forEach(function (st) { if (Core.needs(st).places.indexOf(id) >= 0 && Core.evalStatement(st, { pos: function (q) { return pos[q]; }, path: function () { return riv; }, scale: L.scale, witness: w }).status === 'ko') v[w.id] = 1; }); });
+      return Object.keys(v).length >= 2;
+    }
+    for (var essai = 0; essai < 400; essai++) {
+      var ids = L.places.map(function (p) { return p.id; }), pos = {}, faux = [], ok = true; for (k in P) pos[k] = P[k];
+      for (k = ids.length - 1; k > 0; k--) { var m = Math.floor(R() * (k + 1)), x = ids[k]; ids[k] = ids[m]; ids[m] = x; }
+      for (k = 0; k < nF; k++) {
+        var a = R() * Math.PI * 2, d = 28 + R() * 16, v = P[ids[k]], q = { x: Math.round(v.x + Math.cos(a) * d), y: Math.round(v.y + Math.sin(a) * d) };
+        if (q.x < 9 || q.x > 91 || q.y < 9 || q.y > 91 || riv && Core.polyClosest(q, riv).d < 9) ok = false;
+        for (var o in pos) if (o !== ids[k] && (Math.hypot(pos[o].x - q.x, pos[o].y - q.y) < 15 || Math.hypot(P[o].x - q.x, P[o].y - q.y) < 15)) ok = false;
+        pos[ids[k]] = q; faux.push(ids[k]);
+      }
+      if (!ok || !faux.every(function (id) { return contredit(pos, id); })) continue;
+      var tr = {}; if (riv) tr[L.paths[0].id] = riv;
+      if (!Core.score(L, pos, tr).items.every(function (it) { return faux.indexOf(it.id) >= 0 ? it.verdict === 'ko' : it.verdict === 'ok'; })) continue;
+      var vides = ids.slice(nF, nF + nV), dr = { places: {}, paths: {}, faux: faux };
+      L.places.forEach(function (p) { if (vides.indexOf(p.id) < 0) dr.places[p.id] = [pos[p.id].x, pos[p.id].y]; }); if (riv) dr.paths[L.paths[0].id] = L.paths[0].truth;
+      return dr;
+    }
+    return null;
   }
 
   /* pire score (sur n essais) d'une carte qui satisfait tous les indices vrais — tracés supposés justes */

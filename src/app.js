@@ -295,8 +295,13 @@
   }
 
   /* ───────────── notes de mise à jour (la plus récente en premier) ───────────── */
-  var VERSION = '2.6';
+  var VERSION = '2.7';
   var PATCH_NOTES = [
+    {
+      v: '2.7', d: ['2 janvier 2027', '2 January 2027'],
+      fr: ['L’acte III commence : « Les Brouillons d’Orlan ». Sylvane, ses forêts noires, et une Abbesse qui ne parle pas.', 'Nouvelle règle : la carte est déjà dessinée, au crayon rouge, et Orlan y a glissé des erreurs. À toi de voir lesquelles.', 'Deux premières contrées : Le Refuge du Hêtre (gratuite) et Les Mines de Sel Gris. Les six autres suivront.', 'L’acte III a sa contrée du jour, avec un brouillon à corriger.'],
+      en: ['Act III begins: “Orlan’s Drafts”. Sylvane, its black forests, and an Abbess who does not speak.', 'New rule: the map is already drawn, in red pencil, and Orlan slipped mistakes into it. It is up to you to find them.', 'First two regions: The Beech Refuge (free) and The Grey Salt Mines. The other six will follow.', 'Act III has its own daily region, with a draft to correct.']
+    },
     {
       v: '2.6', d: ['2 janvier 2027', '2 January 2027'],
       fr: ['Chaque acte que tu possèdes a sa contrée du jour. Depuis l’accueil ou la carte du monde, une fenêtre te laisse choisir laquelle relever ; dans un acte, tu vas droit à la sienne.', '« Mes contrées du jour » est rangé par acte : un onglet pour chacun.', 'Les vignettes des cartes passées ne sont plus coupées en deux.'],
@@ -558,7 +563,7 @@
   /* une carte est « en cours » dès qu'on y a fait quelque chose : lieu posé, tracé, doute, question ou éclaireur */
   function entamee(ip) {
     if (!ip) return false; var plein = function (o) { return Object.keys(o || {}).some(function (k) { return o[k]; }); };
-    return plein(ip.placed) || Object.keys(ip.drawn || {}).some(function (k) { return ip.drawn[k] && ip.drawn[k].length > 1; }) || plein(ip.asked) || ip.scoutsUsed > 0 || plein(ip.suspects) || plein(ip.pins);
+    return !ip.intact && (plein(ip.placed) || Object.keys(ip.drawn || {}).some(function (k) { return ip.drawn[k] && ip.drawn[k].length > 1; })) || plein(ip.asked) || ip.scoutsUsed > 0 || plein(ip.suspects) || plein(ip.pins);
   }
   function carteEnCours() {
     var best = null; function voir(id, idx, nom) { var ip = save.inprogress[id]; if (entamee(ip) && (!best || (ip.t || 0) > best.t)) best = { idx: idx, nom: nom, t: ip.t || 0 }; }
@@ -605,8 +610,9 @@
   function vIcon(verdict, cls) { return ico(verdict === 'ok' ? 'verdict_ok' : (verdict === 'near' ? 'verdict_presque' : 'verdict_rate'), cls); }
   function starsText(n) { var s = h('span', { class: 'starsrow', 'aria-label': t('stars', { n: n }) }); starImgs(n).forEach(function (x) { s.appendChild(x); }); return s; }
   var ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
-  var HISTOIRES = window.Histoires, FONDS = { 1: '#21807a', 2: '#8a4e30' };
+  var HISTOIRES = window.Histoires, FONDS = { 1: '#21807a', 2: '#8a4e30', 3: '#40566f' };
   function acteDe(L) { return L && L.act || 1; }
+  function vignette(H) { return Art.src('scenes.' + H.scene) || Art.src('scenes.' + H.secours); }
   function nomActe(a) { return HISTOIRES[a] ? loc(HISTOIRES[a].titre) : ''; }
   /* celui ou celle qui commande la carte : le roi dans l'acte 1, la Khatoun de Karsa dans l'acte 2. Un texte d'interface
      peut avoir sa version par acte : « kingWord2 » remplace « kingWord » dans l'acte 2. */
@@ -736,7 +742,7 @@
     var H = HISTOIRES[a], i = premiere(a), p = i >= 0 && save.progress[LEVELS[i].id], deja = [2, 3, 4].some(possede), fait = p && p.stars >= 1;
     function offre(id, nom, sous, cls) { return h('button', { class: 'btn offre' + cls, id: 'achat-' + id, onclick: function () { achete(id, a); } }, [h('span', {}, [h('b', { text: nom }), h('small', { text: sous })]), h('span', { class: 'prix', text: Achats.prix(id, I.locale()) })]); }
     modal([
-      H ? h('img', { class: 'vue', src: Art.src('scenes.' + H.scene), alt: '' }) : null, h('small', { text: t('actN', { n: ROMAN[a] }) }), h('h2', { text: nomActe(a) || t('actN', { n: ROMAN[a] }) }),
+      H ? h('img', { class: 'vue', src: vignette(H), alt: '' }) : null, h('small', { text: t('actN', { n: ROMAN[a] }) }), h('h2', { text: nomActe(a) || t('actN', { n: ROMAN[a] }) }),
       h('p', { text: t('buyAct' + a) }), h('p', { class: 'help', text: t('buyDaily') }),
       offre(Achats.produit(a), t('actN', { n: ROMAN[a] }), t('buyOne'), ' primary'),
       deja ? null : offre(Achats.PACK, t('buyAll'), t('buyAllSub'), ''),
@@ -804,7 +810,10 @@
   }
   function openOrlan() {
     var ns = [];
-    LEVELS.forEach(function (L) { if (save.notes[L.id]) ns.push(h('div', { class: 'note' }, [h('small', { text: t('orlanNote', { n: L.id }) }), I.q(loc(L.note))])); });
+    LEVELS.forEach(function (L) {
+      if (!save.notes[L.id]) return; var m = save.progress[L.id] && save.progress[L.id].map, E = L.draft && m ? Core.erreurs(L, finalFor(L, m).sc.items).filter(function (e) { return e.ok; }) : [];
+      ns.push(h('div', { class: 'note' }, [h('small', { text: t('orlanNote', { n: L.id }) }), I.q(loc(L.note))].concat(E.map(function (e) { return h('small', { class: 'err', text: phraseErreur(L, e) }); }))));
+    });
     modal([h('div', { class: 'kingmodal' }, [portraitKey('orlan', 'md'), h('h2', { text: t('orlanNotes') })]), h('div', { class: 'notes' }, ns.length ? ns : [h('p', { class: 'help', text: t('noNotes') })]), h('button', { class: 'btn primary', id: 'btn-close', text: t('close'), onclick: closeModal })]);
   }
   /* bandeau du haut, commun à tous les écrans */
@@ -824,7 +833,7 @@
     el.style.backgroundImage = 'url("' + Art.src('monde.' + window.Royaume.feuille(a).mer) + '")';
     el.appendChild(barre(t('actN', { n: ROMAN[a] }), function () { musicStopOnce(); if (relire) go('atlas'); else if (a > 1) go('monde'); else { buildTitle(); go('title'); } }));
     el.appendChild(h('article', { class: 'papier' }, [h('div', { class: 'corps' }, [
-      h('img', { class: 'vue', src: Art.src('scenes.' + H.scene), alt: '' }), h('h2', { text: loc(H.titre) }), h('p', { class: 'intro', text: loc(H.intro) })
+      h('img', { class: 'vue', src: vignette(H), alt: '' }), h('h2', { text: loc(H.titre) }), h('p', { class: 'intro', text: loc(H.intro) })
     ].concat(H.parts.map(function (q) { return h('div', { class: 'men' }, [portraitKey(q.portrait) || h('span', { class: 'em', 'aria-hidden': 'true', text: q.emoji }), h('p', {}, [h('b', { text: loc(q.t) + ' ' }), loc(q.x)])]); }))),
       h('button', { class: 'btn primary', id: 'h-go', text: t(relire ? 'close' : 'setOut'), onclick: part })]));
     montreEcran('histoire'); ambiance(); if (W3) W3.derive = 0; sfx('rustle'); playOnce(H.musique, { excl: true, vol: .7 });
@@ -866,7 +875,7 @@
     if (!G && !histoireLue(acteDe(L))) { openHistoire(acteDe(L), function () { openBriefing(idx); }); return; }
     ecranLettre(loc(L.title), lettreRoi(L).concat([h('button', { class: 'btn primary', id: 'btn-start', text: t('unfold'), onclick: function () { sfx('rustle'); startLevel(idx, false, G); } }),
       G && G.gen && G.gen.daily && Object.keys(save.explore.daily).length ? h('button', { class: 'btn', id: 'btn-jours', text: t('dailyPast'), onclick: function () { sfx('pick'); go('jours'); } }) : null]));
-    VIT = { level: L, placed: {}, drawn: {}, fini: false }; montreEcran('briefing'); sfx('rustle'); vaVue(0);
+    var br = Core.brouillon(L); VIT = { level: L, placed: br.placed, drawn: br.drawn, fini: false }; montreEcran('briefing'); sfx('rustle'); vaVue(0);
   }
 
   /* ───────────── niveau ───────────── */
@@ -878,7 +887,7 @@
     var L = G0 || LEVELS[idx], depuis = S.screen === 'briefing' ? 1300 : 0; remise(); S.free = null; S.levelIdx = G0 ? -2 : idx; S.level = L;
     var ip = resume ? save.inprogress[L.id] : null;
     if (!resume) delete save.inprogress[L.id];
-    S.placed = ip ? ip.placed || {} : {}; S.drawn = ip ? ip.drawn || {} : {};
+    var br = Core.brouillon(L); S.placed = ip ? ip.placed || {} : br.placed; S.drawn = ip ? ip.drawn || {} : br.drawn;
     S.asked = ip ? ip.asked || {} : {}; S.scoutsUsed = ip ? ip.scoutsUsed || 0 : 0;
     S.suspects = ip ? doutesDe(L, ip.suspects) : {}; S.pins = ip ? ip.pins || {} : {};
     S.cur = 1; save.started = true; persist();
@@ -893,10 +902,19 @@
   }
   /* un témoin est soupçonné dès qu'on doute d'une de ses phrases */
   function soupcons() { var o = {}; Object.keys(S.suspects).forEach(function (k) { o[k.split(':')[0]] = true; }); return o; }
+  /* un élément est « au brouillon » tant qu'il est exactement là où Orlan l'a dessiné */
+  function auBrouillon(L, V, id) {
+    var d = L.draft; if (!d) return false; if (d.places[id]) { var p = V.placed[id]; return !!p && p.x === d.places[id][0] && p.y === d.places[id][1]; }
+    var q = (d.paths || {})[id], t0 = V.drawn[id]; return !!q && !!t0 && t0.length === q.length && q.every(function (c, i) { return c[0] === t0[i].x && c[1] === t0[i].y; });
+  }
+  function brouillonIntact() {
+    var L = S.level, d = L.draft; if (!d) return false; var n = Object.keys(S.placed).length + Object.keys(S.drawn).filter(trace).length;
+    return n === Object.keys(d.places).length + Object.keys(d.paths || {}).length && L.places.concat(L.paths).every(function (o) { return !(S.placed[o.id] || trace(o.id)) || auBrouillon(L, S, o.id); });
+  }
   function persistProgress() {
     if (S.free) { S.free.cur.t = Date.now(); persist(); return; }
     if (S.phase !== 'play' || !S.level || S.level.tuto) return;
-    save.inprogress[S.level.id] = { placed: S.placed, drawn: S.drawn, asked: S.asked, scoutsUsed: S.scoutsUsed, suspects: S.suspects, pins: S.pins, t: Date.now(), gen: S.level.gen || undefined };
+    save.inprogress[S.level.id] = { placed: S.placed, drawn: S.drawn, asked: S.asked, scoutsUsed: S.scoutsUsed, suspects: S.suspects, pins: S.pins, t: Date.now(), gen: S.level.gen || undefined, intact: brouillonIntact() || undefined };
     persist();
   }
   function snap() {
@@ -1064,7 +1082,7 @@
   }
   function pied(kids) { return h('footer', {}, kids); }
   function carteRoi() {
-    var L = S.level, reste = L.places.filter(function (p) { return !S.placed[p.id]; }).concat(L.paths.filter(function (p) { return !trace(p.id); })), regles = L.night || L.single || L.fog || L.leagues;
+    var L = S.level, reste = L.places.filter(function (p) { return !S.placed[p.id]; }).concat(L.paths.filter(function (p) { return !trace(p.id); })), regles = aRegles(L);
     return [
       h('header', {}, [h('b', { text: tc('kingWord', L) }), h('span', { text: S.inv ? t('toSurvey') : tc('kingHint', L) })]),
       S.inv ? (reste.length ? h('div', { class: 'inv' }, reste.map(function (o) { return jeton(o.id); })) : h('div', { class: 'dit', text: t('completeSure') })) : phrase(loc(L.hint), null, false),
@@ -1159,8 +1177,10 @@
     modal([h('h2', { text: loc(L.title) })].concat(lettreRoi(L), [h('button', { class: 'btn primary', id: 'btn-king-close', text: t('close'), onclick: closeModal })]));
   }
   /* Règles propres à la contrée, ouvertes une fois d'office */
+  function aRegles(L) { return L.night || L.single || L.fog || L.leagues || L.draft; }
   function openNbHelp() {
     var L = S.level, kids = [h('h2', { text: t('rulesHere') })];
+    if (L.draft) kids.push(h('p', { text: t('draftRule', { n: L.draft.faux.length }) }), h('p', { text: t('draftStars') }));
     if (L.leagues) kids.push(h('p', { text: t('leaguesRule') }));
     if (L.night) kids.push(h('p', { text: t('nightRule') }));
     if (L.single) kids.push(h('p', { text: t('singleHint') }));
@@ -1170,7 +1190,7 @@
     modal(kids);
   }
   function maybeAutoHelp() {
-    var L = S.level; if (!L || L.tuto || S.free || !(L.night || L.single || L.fog || L.leagues)) return;
+    var L = S.level; if (!L || L.tuto || S.free || !aRegles(L)) return;
     save.helpSeen = save.helpSeen || {};
     if (save.helpSeen[L.id]) return;
     save.helpSeen[L.id] = true; persist();
@@ -1290,7 +1310,7 @@
   function doSubmit() {
     var L = S.level;
     var sc = Core.score(L, S.placed, S.drawn);
-    var stars = Core.stars(sc.score, L, soupcons());
+    var stars = Core.stars(sc.score, L, soupcons(), sc.items);
     var newMap = { placed: clone(S.placed), drawn: clone(S.drawn), score: sc.score, stars: stars, t: Date.now() };
     if (L.gen) {
       genRecord(L, sc, stars, newMap); delete save.inprogress[L.id]; persist();
@@ -1351,10 +1371,15 @@
   function corriger() {
     var R = S.result; if (!R) return; oteMarques(); S.result = null; S.phase = 'play'; S.tournee = false; VIT = null; persistProgress(); sfx('pick'); renderAll(); versCarte(S.cur, false); vaVue(900);
   }
+  /* « Refuge du Hêtre : erreur d’une journée et demie, cap ouest. » : ces caps, mis bout à bout, serviront à la contrée 24 */
+  function phraseErreur(L, e) {
+    var o = L.places.concat(L.paths).filter(function (q) { return q.id === e.id; })[0];
+    return e.cap ? t('draftErr', { name: nom(o), d: I.days(Math.round(e.j * 4) / 4), c: I.sub('capNames', e.cap) }) : t('draftErrPath', { name: nom(o) });
+  }
   function renderResult() {
     var p = $('#result'), haut = p.scrollTop; clear(p); if (S.tournee) { p.classList.remove('on'); return; } p.classList.add('on');
     var L = S.level, R = S.result, sc = R.sc, anim = !R.shown, i; R.shown = true;
-    var liarCase = sc.score >= 88 && R.stars < 3, okCount = 0;
+    var liarCase = sc.score >= 88 && R.stars === 2, okCount = 0;
     var mine = R.stars >= 3 ? 'ravi' : (liarCase ? 'severe' : (R.stars === 2 ? 'content' : (R.stars === 1 ? 'calme' : (sc.score < 25 ? 'furieux' : 'severe'))));
     sc.items.forEach(function (it) { if (it.verdict === 'ok') okCount++; });
     var st = h('div', { class: 'stars', role: 'img', 'aria-label': t('stars', { n: R.stars }) }); starImgs(R.stars, '', anim).forEach(function (x) { st.appendChild(x); });
@@ -1362,6 +1387,9 @@
     if (anim) for (i = 0; i < R.stars; i++) (function (k) { setTimeout(function () { if (S.result === R) { sfx('star'); buzz(14); } }, 600 + k * 420); })(i);
     p.appendChild(h('blockquote', { text: tc(liarCase ? 'kingSayLiar' : 'kingSay' + R.stars, L) }));
     if (liarCase) p.appendChild(h('p', { class: 'help', text: t('thirdStarNeed') }));
+    var ER = Core.erreurs(L, sc.items), reste = ER.filter(function (e) { return !e.ok; }).length;
+    if (reste) p.appendChild(h('p', { class: 'help', id: 'reste-erreurs', text: t('draftLeft', { n: reste }) }));
+    if (ER.length > reste) p.appendChild(h('div', { class: 'men', id: 'erreurs' }, [portraitKey('orlan_clin'), h('p', {}, [h('b', { text: t('draftFound') + '. ' }), ER.filter(function (e) { return e.ok; }).map(function (e) { return phraseErreur(L, e); }).join(' ')])]));
     var suite = !L.gen && LEVELS[S.levelIdx + 1] && R.stars >= 1, fin = !L.gen && !LEVELS[S.levelIdx + 1] && R.stars >= 1, autre = suite && acteDe(LEVELS[S.levelIdx + 1]) !== acteDe(L), plat = S.resultView === 'diff';
     p.appendChild(h('div', { class: 'act' }, [
       suite ? h('button', { class: 'btn primary', id: 'btn-next', text: autre ? t('toAct', { n: ROMAN[acteDe(L) + 1] }) : (unlocked(S.levelIdx + 1) ? t('next') : t('unlockAct', { n: ROMAN[acteDe(L)] })), onclick: function () { sfx('pick'); if (autre) go('monde'); else if (unlocked(S.levelIdx + 1)) openBriefing(S.levelIdx + 1); else openAchat(acteDe(L)); } })
@@ -1639,7 +1667,7 @@
     }
     o.push(pts[pts.length - 1]); return o;
   }
-  var hachures = {};
+  var hachures = {}, SANGUINE = '#9c4a24';
   function hachure(c, s) {
     var n = Math.max(6, Math.round(1.7 * s)); if (hachures[n]) return hachures[n]; var q = document.createElement('canvas'); q.width = q.height = n; var x = q.getContext('2d');
     x.strokeStyle = 'rgba(196,52,34,.62)'; x.lineWidth = n * .13; x.beginPath(); x.moveTo(-1, n + 1); x.lineTo(n + 1, -1); x.moveTo(-1, 1); x.lineTo(1, -1); x.moveTo(n - 1, n + 1); x.lineTo(n + 1, n - 1); x.stroke(); return hachures[n] = c.createPattern(q, 'repeat');
@@ -1662,7 +1690,10 @@
       var cur = CARTES[S.cur], st = enJeu && !S.relief && cur && cur.e ? cur.e.st : null, D = vif && G && G.trait ? G : null;
       if (st) zone(c, X, Y, s, cur.e, trait);
       if (vif && G && G.pinceau) { var K = window.Terrain.KINDS[G.pinceau.k] || {}, pp = G.pinceau.pts.map(function (q) { return { x: q[0], y: q[1] }; }); if (pp.length === 1) pp.push({ x: pp[0].x + .01, y: pp[0].y }); trait(pp, G.pinceau.w, G.pinceau.erase ? 'rgba(248,243,230,.9)' : 'rgba(' + (K.col || [0, 0, 0]).join(',') + ',.75)'); }
-      L.paths.forEach(function (pa) { var pts = D && D.path === pa.id ? D.pts : V.drawn[pa.id]; if (pts && pts.length > 1) chemin(pts, pa.type); });
+      /* ce qui vient encore du brouillon : tracé voilé, lieu cerné d'un rond de crayon sanguine */
+      var croquis = L.draft && !V.fini && !verdict;
+      L.paths.forEach(function (pa) { var pts = D && D.path === pa.id ? D.pts : V.drawn[pa.id]; if (!pts || pts.length < 2) return; chemin(pts, pa.type); if (croquis && auBrouillon(L, V, pa.id) && !(D && D.path === pa.id)) { trait(lisse(pts), 2.4, 'rgba(250,244,226,.5)'); trait(lisse(pts), .7, SANGUINE, 1.5); } });
+      if (croquis) L.places.forEach(function (pl) { if (!auBrouillon(L, V, pl.id)) return; var q = V.placed[pl.id]; c.beginPath(); c.arc(X(q.x), Y(q.y), tailleTampon(L) * .53 * s, 0, 7); c.fillStyle = 'rgba(250,236,206,.55)'; c.fill(); c.lineWidth = .55 * s; c.strokeStyle = SANGUINE; c.setLineDash([1.7 * s, 1.1 * s]); c.stroke(); c.setLineDash([]); });
       if (D && D.path === '__new' && D.pts.length > 1) chemin(D.pts, S.freePath);
       if (st && st.k === 'rel' && S.placed[st.a] && S.placed[st.b]) trait([S.placed[st.b], S.placed[st.a]], .8, accord(cur.e) === 'ok' ? COL.ok : COL.ko, 1.8);
       if (vif && verdict && S.result && S.resultView === 'diff' && !S.tournee) S.result.sc.items.forEach(function (it) {
@@ -1693,7 +1724,7 @@
     }
     L.places.forEach(function (pl) {
       var p = V.placed[pl.id], n = p && nom(pl); if (!n) return; var d = plat ? T * .47 : 2.2;
-      pose(pl.id, n, p, function (w) { return plat ? [{ x: p.x - w / 2, y: p.y - d - fs }, { x: p.x - w / 2, y: p.y + d }, { x: p.x + d, y: p.y - fs / 2 }, { x: p.x - d - w, y: p.y - fs / 2 }] : [{ x: p.x - w / 2, y: p.y - d - fs }, { x: p.x + T * .4, y: p.y - fs }, { x: p.x - T * .4 - w, y: p.y - fs }]; }, '#2a284e');
+      pose(pl.id, n, p, function (w) { return plat ? [{ x: p.x - w / 2, y: p.y - d - fs }, { x: p.x - w / 2, y: p.y + d }, { x: p.x + d, y: p.y - fs / 2 }, { x: p.x - d - w, y: p.y - fs / 2 }] : [{ x: p.x - w / 2, y: p.y - d - fs }, { x: p.x + T * .4, y: p.y - fs }, { x: p.x - T * .4 - w, y: p.y - fs }]; }, L.draft && !V.fini && !(S.screen === 'game' && S.phase === 'result') && auBrouillon(L, V, pl.id) ? SANGUINE : '#2a284e');
     });
     if (vif && G && G.trait) return;
     L.paths.forEach(function (pa) {

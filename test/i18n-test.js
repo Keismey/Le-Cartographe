@@ -47,7 +47,7 @@ LANGS.forEach(function (l) {
 
 /* 3. contrée du jour : tous les textes dans les cinq langues */
 for (var d = 0; d < 3; d++) for (var i = 0; i < 25; i++) {
-  var L = Gen.make(20260000 + i * 37 + d, d), bad = [];
+  var L = Gen.make(20260000 + i * 37 + d, d, 1 + i % 3), bad = [];
   (function chk(o, p) {
     if (!o || typeof o !== 'object') return;
     if (typeof o.fr === 'string') { ['en', 'es', 'de', 'pt'].forEach(function (l) { if (typeof o[l] !== 'string' || !o[l] || /undefined|\{[A-Z]+\}/.test(o[l])) bad.push(p + '.' + l + ' = ' + o[l]); }); return; }

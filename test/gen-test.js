@@ -1,4 +1,4 @@
-/* Contrôle du générateur : node test/gen-test.js [nombre par difficulté] [--solveur] [--acte 1|2]
+/* Contrôle du générateur : node test/gen-test.js [nombre par difficulté] [--solveur] [--acte 1|2|3]
    Vérifie sur de nombreuses graines que chaque contrée générée est cohérente (indices vrais vrais, erreurs fausses,
    chaque lieu couvert), et avec --solveur qu'elle est assez déterminée (une carte qui respecte tous les indices vrais
    obtient un bon score). */
@@ -28,7 +28,7 @@ function feasibleScore(L, honest, R) {
   return { feasible: best.c <= 1e-9, score: Core.score(L, best.pos, drawn).score };
 }
 var ACTE = process.argv.indexOf('--acte') >= 0 ? +process.argv[process.argv.indexOf('--acte') + 1] : 0;
-[[0, 1], [1, 1], [2, 1], [0, 2], [1, 2], [2, 2]].filter(function (c) { return !ACTE || c[1] === ACTE; }).forEach(function (cas) {
+[[0, 1], [1, 1], [2, 1], [0, 2], [1, 2], [2, 2], [0, 3], [1, 3], [2, 3]].filter(function (c) { return !ACTE || c[1] === ACTE; }).forEach(function (cas) {
   var diff = cas[0], acte = cas[1];
   var scores = [], infeas = 0, texts = 0, nSt = 0;
   for (var k = 0; k < N; k++) {
@@ -44,6 +44,11 @@ var ACTE = process.argv.indexOf('--acte') >= 0 ? +process.argv[process.argv.inde
     L.scouts.forEach(function (st) { ok(Core.evalStatement(st, truthCtx(L, {})).status === 'ok', L.id + ' éclaireur faux'); });
     L.places.forEach(function (p) { ok(seenP[p.id], L.id + ' lieu sans indice : ' + p.name.fr); });
     ok(L.faulty.length === Gen.DIFF[diff].faulty, L.id + ' nombre de fautifs ' + L.faulty.length);
+    if (acte === 3) {
+      var b = Core.brouillon(L); L.places.forEach(function (p) { if (!b.placed[p.id]) b.placed[p.id] = { x: p.truth[0], y: p.truth[1] }; });
+      Core.score(L, b.placed, b.drawn).items.forEach(function (it) { ok((L.draft.faux.indexOf(it.id) >= 0) === (it.verdict === 'ko'), L.id + ' brouillon : ' + it.id + ' ' + it.verdict); });
+      ok(L.draft.faux.length === (diff === 2 ? 2 : 1), L.id + ' erreurs du brouillon');
+    }
     if (k < 1) { console.log('\n--- exemple ' + L.id + ' · ' + L.title.fr + ' ---\nRoi : ' + L.hint.fr); L.witnesses.forEach(function (w) { console.log(w.name.fr + ' (' + w.job.fr + ')' + (L.faulty.indexOf(w.id) >= 0 ? ' [FAUTIF]' : '')); w.statements.forEach(function (s) { console.log('   · ' + s.text.fr); }); console.log('   ? ' + w.ask.reply.fr); }); }
     if (SOLVE) { var f = feasibleScore(L, honest, Gen.rng(seed * 13)); if (!f.feasible) infeas++; scores.push(f.score); }
   }

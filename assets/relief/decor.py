@@ -7,9 +7,10 @@ ICI = os.path.dirname(os.path.abspath(__file__)); RAC = os.path.join(ICI, '..', 
 R = json.loads(subprocess.check_output(['node', '-e', 'const R=require(process.argv[1]);console.log(JSON.stringify({f:R.feuilles,m:R.monde}))', RAC + '/src/royaume.js']))
 RIVAGE = {'phare', 'port', 'peche', 'pont', 'ile', 'rochers', 'gue', 'chapelle', 'marais', 'cite_pont', 'pilotis', 'crique', 'epave'}   # au bord de l'eau par nature
 ILE = {'ile', 'peche', 'chapelle'}                   # dans l'eau par nature
+PROCHE = {'refuge': 'cabane_bucheron'}   # comme Art.tampon, tant que l'image de l'acte manque
 
 def image(t, a):
-    for n in ([t.replace('.', '-')] if t.startswith('monde.') else ['stamps%d-%s' % (a, t), 'stamps-' + t]):
+    for n in ([t.replace('.', '-')] if t.startswith('monde.') else ['stamps%d-%s' % (a, t), 'stamps-' + t, 'stamps-' + PROCHE.get(t, t)]):
         f = os.path.join(RAC, 'img', n + '.webp')
         if os.path.exists(f): return np.asarray(Image.open(f).convert('RGBA'))[..., 3] > 90
     raise SystemExit('image absente : ' + t)
