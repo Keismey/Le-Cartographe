@@ -45,6 +45,11 @@ def save(img, name, alpha=None, q=88):
         im.putalpha(Image.fromarray((np.clip(alpha, 0, 1) * 255).astype(np.uint8)))
     im.save(OUT + name, quality=q, method=5)
 
+def masque(nom, land, W, H):
+    """terre ou mer, pour decor.py : 2 points par unité, du nord au sud"""
+    k = S / 2; i = ((np.arange(H * 2) + .5) * k + M * S).astype(int); j = ((np.arange(W * 2) + .5) * k + M * S).astype(int)
+    Image.fromarray((land[np.ix_(i, j)] * 255).astype(np.uint8)).save(os.path.join(ICI, '../../dist', nom + '-terre.png'))
+
 def deckle(h, w, seed, m=10):
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
     d = np.minimum(np.minimum(xx, w - 1 - xx), np.minimum(yy, h - 1 - yy))
@@ -162,7 +167,7 @@ def royaume(f):
     img = semis(img, land & inside, inn, pays(R, X, Y, big, mid), ['herbe', 'roseau', 'butte', 'butte', 'sapin', 'herbe', 'herbe', 'mont'], [(c['x'], c['y'], 9) for c in R], 7)
     curve, fin = plume(img, H)
     for rv in ([[12, 34], [28, 27], [42, 16], [50, 2]], [[52, 66], [58, 50], [58, 38], [74, 24], [92, 20]]): riviere(curve, rv)
-    chemin(curve, R); save(frame(fin(), S, M, W, H), 'royaume.webp', deckle(h, w, 78), 86)
+    chemin(curve, R); masque('royaume', land, W, H); save(frame(fin(), S, M, W, H), 'royaume.webp', deckle(h, w, 78), 86)
 
 def karsa(f):
     """acte 2 : des terres sans rivage, steppe puis désert, autour d'une mer intérieure"""
@@ -185,16 +190,15 @@ def karsa(f):
     img = semis(img, land & inside & (sel < .05), inn, pays(R, X, Y, big, mid), ['mont', 'herbe', 'roseau', 'dune', 'dune', 'arbre', 'herbe', 'mont'], [(c['x'], c['y'], 9) for c in R], 8)
     curve, fin = plume(img, H)
     for rv in ([[55, 120], [47, 109], [34, 90], [16, 84], [-.6, 78]],): riviere(curve, rv)
-    chemin(curve, R); save(frame(fin(), S, M, W, H), 'karsa.webp', deckle(h, w, 88), 86)
+    chemin(curve, R); masque('karsa', land, W, H); save(frame(fin(), S, M, W, H), 'karsa.webp', deckle(h, w, 88), 86)
 
 def mappemonde(f):
     """la carte du monde : un territoire par acte, séparés par des bras de mer, et du blanc pour la suite"""
     W, H, w, h, X, Y, inside = grille(f); img = paper(h, w, 25)
     big = fbm(h, w, 130, 261); mid = fbm(h, w, 40, 271); gran = noise(h, w, 1.4, 281)
     def terre(ovales): return np.max([r - np.hypot((X - x) / a, (Y - y) / b) for x, y, a, b, r in ovales], axis=0) + big * 1.5 + mid * 1.3
-    T = [terre([(32, 26, 1.4, 1.08, 20), (52, 28, 1.1, 1, 15)]), terre([(28, 76, 1.2, 1.25, 21.5), (43, 74, 1, 1.25, 14), (32, 54, 1.3, 1, 8)]),
-         terre([(80, 82, .85, 1.5, 17), (78, 66, .95, .9, 13)]), terre([(50, 133, 2.0, .98, 18), (33, 138, 1.1, .95, 15), (71, 138, 1.1, .9, 14)])]
-    for ix, iy, ir in ((62, 102, 2.2), (94, 9, 3.2), (6, 156, 3)): T.append(ir - np.hypot(X - ix, (Y - iy) * 1.15) + mid * .8)
+    T = [terre([(33, 27, 1.5, 1.12, 20), (54, 29, 1.15, 1.08, 16)]), terre([(28, 80, 1.25, 1.3, 22), (43, 76, 1.05, 1.25, 15), (32, 54, 1.3, 1, 8)]),
+         terre([(81, 82, 1.0, 1.42, 17.5), (79, 66, 1.1, .9, 13)]), terre([(50, 135, 2.1, 1.12, 19), (33, 141, 1.15, 1.05, 16), (71, 141, 1.15, 1.05, 15)])]
     for i in range(4):                                     # un chenal entre deux territoires, sauf au col du Nord (actes 1 et 2)
         autres = np.max([T[j] for j in range(4) if j != i and i + j != 1], axis=0); T[i] = np.minimum(T[i], (T[i] - autres) * .7 - .9)
     g = np.max(T, axis=0); land = g > 0; quoi = np.argmax(np.stack(T), 0)
@@ -215,7 +219,7 @@ def mappemonde(f):
     curve, fin = plume(img, H)                              # la route d'Orlan, d'un acte à l'autre
     for a, b in (([36, 24], [30, 70]), ([32, 70], [78, 74]), ([79, 76], [54, 124])):
         curve([a, [(a[0] + b[0]) / 2 + (b[1] - a[1]) * .14, (a[1] + b[1]) / 2 - (b[0] - a[0]) * .14], b], 6, (200, 50, 32), 27)
-    save(frame(fin(), S, M, W, H), 'mappemonde.webp', deckle(h, w, 98), 86)
+    masque('mappemonde', land, W, H); save(frame(fin(), S, M, W, H), 'mappemonde.webp', deckle(h, w, 98), 86)
 
 def cloud():
     w, h = 520, 270; yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); f = np.full((h, w), -1e3, np.float32)

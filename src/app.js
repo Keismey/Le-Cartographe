@@ -295,8 +295,13 @@
   }
 
   /* ───────────── notes de mise à jour (la plus récente en premier) ───────────── */
-  var VERSION = '2.4.1';
+  var VERSION = '2.4.2';
   var PATCH_NOTES = [
+    {
+      v: '2.4.2', d: ['2 janvier 2027', '2 January 2027'],
+      fr: ['Carte du monde : montagnes et forêts restent sur leur terre, le navire reste en mer et retrouve une taille raisonnable.', 'Les noms sont au milieu de leur ruban, d’un bout à l’autre.', 'Les tampons sont là dès l’arrivée sur la carte.'],
+      en: ['World map: mountains and forests stay on their land, and the ship stays at sea at a sensible size.', 'Names sit in the middle of their ribbon from end to end.', 'Stamps are there as soon as the map opens.']
+    },
     {
       v: '2.4.1', d: ['2 janvier 2027', '2 January 2027'],
       fr: ['Carte du monde : les noms suivent la courbe des rubans, et le navire est détouré proprement.'],
@@ -696,13 +701,27 @@
     setTimeout(function () { sfx('rustle'); }, 700);
     W3.anim(2200, function (q) { partis.forEach(function (c) { c.P.x0 = c.x + c.s * q * q * 42; c.P.scale = 1 - q * q; }); }, 700).then(function () { partis.forEach(function (c) { W3.ote(f, c.P); }); });
   }
-  /* un nom écrit sur l'arc du ruban ; tout est en em, il suit donc la taille du texte */
+  /* pendant l'écran titre : les tampons de la carte du monde, puis ceux de l'acte en cours, pour qu'ils soient là dès l'arrivée */
+  var gardees = [];
+  function chargeCartes() {
+    var l = [], vu = {}, M = window.Royaume.monde, F = window.Royaume.feuille(acteDe(LEVELS[prochaine()]));
+    function met(n, a, sol) { var u = Art.src(n.indexOf('monde.') ? Art.tampon(n, a) : n); if (!vu[u]) { vu[u] = 1; l.push({ src: u, sol: sol }); } }
+    met('monde.nuage', 1); M.actes.forEach(function (m) { m.decor.forEach(function (d) { met(d[0], m.act, SOL[d[0]]); }); }); M.large.forEach(function (d) { met(d[0], 1, true); });
+    F.contrees.forEach(function (c) { met(c.mark, F.act, SOL[c.mark]); }); F.decor.forEach(function (d) { met(d[0], F.act, SOL[d[0]]); });
+    if (W3) W3.charge(l);
+    ['ruban', 'cadenas', 'cadenas_gris'].forEach(function (n) { var i = new Image(); i.src = Art.src('monde.' + n); gardees.push(i); if (i.decode) i.decode().catch(function () {}); });
+  }
+  /* un ruban et son nom. Le dessin (460 × 99) garde ses deux bouts et n'étire que son milieu ; le texte suit la ligne médiane
+     de la bande, relevée sur le dessin, et reste donc à mi-hauteur d'un bout à l'autre, quelle que soit sa longueur. */
   var regle = null, arcs = 0;
-  function courbe(txt) {
-    regle = regle || document.createElement('canvas').getContext('2d'); regle.font = '600 100px "Grenze Gotisch", serif';
-    var w = Math.ceil(regle.measureText(txt).width) + 6, id = 'arc' + (++arcs), b = h('b', { class: 'arc' });
-    b.innerHTML = '<svg viewBox="0 0 ' + w + ' 120" style="width:' + w / 100 + 'em" aria-hidden="true"><path id="' + id + '" fill="none" d="M0 98Q' + w / 2 + ' 62 ' + w + ' 98"/><text text-anchor="middle"><textPath href="#' + id + '" startOffset="50%"></textPath></text></svg>';
-    b.querySelector('textPath').textContent = txt; b.appendChild(h('span', { class: 'sr', text: txt })); return b;
+  function ruban(txt) {
+    regle = regle || document.createElement('canvas').getContext('2d'); regle.font = '600 44px "Grenze Gotisch", serif';
+    var mt = regle.measureText(txt), w = mt.width, L = Math.round(Math.max(340, w + 158)), m = L - 184, haut = regle.measureText('A').actualBoundingBoxAscent || 30, src = Art.src('monde.ruban'), id = 'arc' + (++arcs), d = '';
+    function bout(x, l, x0, l0) { return '<svg x="' + x + '" width="' + l + '" height="99" viewBox="' + x0 + ' 0 ' + l0 + ' 99" preserveAspectRatio="none"><image href="' + src + '" width="460" height="99"/></svg>'; }
+    for (var i = 0; i <= 48; i++) { var x = 64 + (L - 128) * i / 48, s = x < 92 ? x : x > L - 92 ? x - L + 460 : 92 + (x - 92) * 276 / m, q = (s - 230) / 135; d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + (33.5 + 7 * q * q + haut / 2).toFixed(2); }
+    var b = h('span', { class: 'ruban' });
+    b.innerHTML = '<svg viewBox="0 0 ' + L + ' 99" style="aspect-ratio:' + L + '/99" aria-hidden="true">' + bout(91.5, m + 1, 92, 276) + bout(0, 92, 0, 92) + bout(L - 92, 92, 368, 92) + '<path id="' + id + '" fill="none" d="' + d + '"/><text text-anchor="middle"><textPath href="#' + id + '" startOffset="50%"></textPath></text></svg>';
+    b.querySelector('textPath').textContent = txt; b.appendChild(h('b', { class: 'sr', text: txt })); return b;
   }
   function renderMonde() {
     var el = $('#monde'); clear(el);
@@ -711,7 +730,7 @@
       var a = m.act, e = etatActe(a), got = 0, tot = 0; LEVELS.forEach(function (L) { if (acteDe(L) === a) { tot += 3; var p = save.progress[L.id]; got += p && p.stars || 0; } });
       return h('button', { class: e, id: 'acte-' + a, 'data-act': a, onclick: function () { choisitActe(a); } }, [
         e === 'ouvert' ? null : h('img', { class: 'cad', src: Art.src('monde.cadenas' + (e === 'nuages' ? '_gris' : '')), alt: t('locked'), draggable: 'false' }),
-        h('span', { class: 'ruban' }, [courbe(e === 'nuages' ? t('actN', { n: ROMAN[a] }) : nomActe(a))]),
+        ruban(e === 'nuages' ? t('actN', { n: ROMAN[a] }) : nomActe(a)),
         e === 'nuages' ? null : h('span', { class: 'score' }, [h('small', { text: t('actN', { n: ROMAN[a] }) }), e === 'ouvert' || got ? ico('etoile', 'xs') : null, e === 'ouvert' || got ? got + ' / ' + tot : null])]);
     }));
     var st = h('div', { id: 'm-stage' }, [lab]); el.appendChild(st);
@@ -2100,8 +2119,7 @@
     Art.preload(); Achats.lire();
     applySettings(); buildTitle(); buildGame();
     try { W3 = window.Monde($('#gl'), { nuage: Art.src('monde.nuage'), feuilles: Royaume.feuilles.concat(Royaume.monde).map(function (F) { return { act: F.act, src: Art.src('monde.' + F.image), mer: Art.src('monde.' + F.mer), fond: parseInt((FONDS[F.act] || FONDS[1]).slice(1), 16), W: F.W, H: F.H }; }) }); W3.image = suitAtlas; } catch (e) { console.error(e); }
-    document.documentElement.style.setProperty('--ruban', 'url("' + new URL(Art.src('monde.ruban'), location.href).href + '")');
-    go('title');
+    go('title'); setTimeout(chargeCartes, 250);
     /* les noms et les lettres du cadre attendent les polices */
     try { Promise.all(['600 20px "Grenze Gotisch"', '700 20px "Grenze Gotisch"', 'italic 20px Grenze', '600 20px Grenze'].map(function (f) { return document.fonts.load(f); })).then(function () { feuilles = {}; papierCle = ''; if (S.screen === 'monde') renderMonde(); ajuste(); draw(); }, function () {}); } catch (e) {}
     window.addEventListener('resize', function () { setTimeout(function () { recadre(); ambiance(); }, 60); });

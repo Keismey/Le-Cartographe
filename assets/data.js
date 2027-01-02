@@ -132,10 +132,14 @@ var ASSETS = [
     use: "Image de la contrée 16, dans l’atlas.",
     checks: ["Format 3:2, comme les vignettes 1 à 8", "Aucun texte"],
     prompt: "Landscape 3:2 illustration: a hidden wooden cabin built against a mountain cliff at dusk, a lantern on the porch, maps pinned to the wall seen through the open door, footprints in the first snow leading away." },
-  { id: 'ACC', group: 8, title: "Image d’accueil (facultatif)", file: 'accueil.png', fmt: '9:16', style: true,
-    use: "Seulement si l’accueil actuel ne te plaît toujours pas : cette image le remplacerait, et j’y ferais flotter nuages, oiseaux et bateaux.",
-    checks: ["Le tiers haut et le quart bas restent calmes (titre et boutons)", "Ni nuage ni oiseau : je les ajoute, animés", "Aucun texte"],
-    prompt: "Portrait 9:16 illustration for a game title screen, bright daylight. A huge unrolled antique map floats like an island on a calm teal sea (#21807a) with fine engraved wave lines. The landscape rises out of the paper like a pop-up book: green hills, a winding river, a castle, a windmill and a lighthouse on the near side, and toward the far edge the land turns into golden steppe with tiny yurts and ochre mountains. Keep the top third of the image almost empty, only calm teal sea, and keep the bottom quarter simple and uncluttered. Do not paint any clouds, birds or ships." },
+  { id: 'ACC', group: 7, title: "Image d’accueil : la carte qui devient paysage", file: 'accueil.png', fmt: '9:16', style: true,
+    use: "Ma préférée. Elle remplace tout l’accueil actuel : le titre va dans le ciel, les boutons sur le parchemin, et j’y fais bouger nuages, oiseaux et navires.",
+    checks: ["Le tiers haut est un ciel clair et vide (place du titre)", "Le quart bas est du parchemin presque nu (place des boutons)", "Le passage du papier au vrai paysage se voit bien", "Ni nuage, ni oiseau, ni bateau : je les ajoute, animés", "Aucun texte"],
+    prompt: "Portrait 9:16 key art for a cozy medieval-fantasy mapmaking game, warm golden morning light, rich and detailed like a storybook cover. Concept: a hand-drawn map coming to life. In the foreground, a large unrolled parchment map lies on the stone parapet of a high tower and fills the bottom of the picture, seen from just behind it. Following the parchment upward, its flat sepia ink drawing (a winding river, a dotted road, small hills) gradually rises, gains volume and watercolor color, and becomes the real landscape beyond: the same river flows on through green hills past a windmill, a village and an arched stone bridge, up to a fairytale castle on a rock in the middle distance, with a teal bay and a lighthouse on the left and blue-violet mountains on the right; far away, a thin strip of golden steppe with tiny yurts. Along the left and right edges of the parchment only: a quill in an inkwell on one side, an open brass compass on the other. Composition: strong depth, the castle and the river are the focal point, placed just above the center. The top third is only a soft pale cream-to-light-blue sky, completely empty. The bottom quarter is plain warm parchment with only very faint ink lines, calm enough to put buttons on it. Keep the important subjects within the central 70% of the width. Do not paint any clouds, birds, ships, people or hands." },
+  { id: 'ACC2', group: 7, title: "Image d’accueil, autre idée : l’atelier d’Orlan", file: 'accueil-2.png', fmt: '9:16', style: true,
+    use: "Seulement si la première ne donne rien de bon. Ambiance plus intime, autour du mystère d’Orlan. Une seule des deux suffit.",
+    checks: ["Le tiers haut reste calme (place du titre)", "Le quart bas est une table presque nue (place des boutons)", "Aucun texte, aucun personnage"],
+    prompt: "Portrait 9:16 key art for a cozy medieval-fantasy mapmaking game, rich and detailed like a storybook cover. The abandoned workshop of a vanished mapmaker at golden hour: a large round-arched window in the center opens onto a winding river, green hills, a distant castle and a teal sea; warm light falls across a big wooden desk where a half-finished map lies unrolled, its red dotted road stopping abruptly in a blank area; rolled maps in baskets, a brass compass, a quill, a candle just blown out with a thin wisp of smoke, an empty chair pushed aside. The top third is a plain warm plaster wall above the window arch, simple and empty. The bottom quarter is bare desk wood, simple and uncluttered. Keep the important subjects within the central 70% of the width. Do not paint any people, birds or ships." },
 
   /* ───────── NOUVEAU (18 oct.) : habillage, récompenses, personnages de l'histoire ───────── */
   /* ───────── NOUVEAU (19 oct.) : icônes d'interface restées dessinées en traits simples ───────── */
@@ -487,8 +491,8 @@ var ASSETS = [
 ];
 
 var GROUPS = {
-  7: { name: 'Acte 2 : à faire en premier', note: 'Cinq planches de tampons et trois de portraits. Avec elles, les terres de Karsa auront leur propre style.' },
-  8: { name: 'Ensuite', note: 'Une image par contrée, et une image d’accueil facultative. Rien n’est bloqué sans elles.' },
+  7: { name: 'L’accueil : à faire en premier', note: 'Une seule image suffit. Commence par la première idée ; la seconde est là au cas où.' },
+  8: { name: 'Ensuite', note: 'Les trois dernières vignettes de l’acte 2. Rien n’est bloqué sans elles.' },
   6: { name: 'Nouveau : icônes d’interface', note: 'Le tour du jeu du 19 oct. : tout le reste est maintenant dessiné. Il ne reste que ces deux planches de boutons, qui sont encore de simples traits faits par code.' },
   5: { name: 'Nouveau : habillage et personnages', note: 'Ce qui me manque pour passer la partie 1–2 de « correcte » à « excellente » : le roi qui réagit, Orlan, les sceaux de verdict et les ornements d’interface.' },
   1: { name: 'Pour la prochaine version', note: 'Reçu et intégré.' },

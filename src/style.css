@@ -55,7 +55,7 @@ h1, h2, h3 { font-family: "Grenze Gotisch", Grenze, serif; font-weight: 600; lin
 /* carte du monde */
 #m-stage { flex: 1; position: relative; overflow: hidden; }
 #m-lab button { position: absolute; left: 0; top: 0; min-width: 96px; min-height: 48px; padding: 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; line-height: 1; color: var(--ink); }
-.ruban { border: solid transparent; border-width: 11px 42px 15px; border-image: var(--ruban) 27 92 34 92 fill / 12px 44px 15px / 0 stretch; white-space: nowrap; } .ruban b { display: block; margin: 0 -9px; font: 600 calc(21px * var(--fs))/1 "Grenze Gotisch", serif; } .arc svg { display: block; height: 1.2em; margin: -.16em auto -.04em; overflow: visible; } .arc text { font-size: 100px; fill: currentColor; }
+.ruban { display: block; } .ruban > svg { display: block; height: calc(47px * var(--fs)); width: auto; } .ruban text { font: 600 44px "Grenze Gotisch", serif; fill: currentColor; }
 #m-lab .score { white-space: nowrap; font-weight: 600; font-size: calc(16px * var(--fs)); display: flex; align-items: center; gap: 4px; margin-top: -3px; padding: 2px 10px 3px; border-radius: 99px; background: #fbf4dee8; box-shadow: 0 0 0 1.5px var(--ink); } #m-lab small { font-size: inherit; } .score .ico { width: 15px; height: 15px; }
 .cad { width: 52px; height: 57px; margin-bottom: -9px; position: relative; z-index: 1; filter: drop-shadow(0 3px 2px #2a284e66); transform-origin: 50% 20%; }
 .cad.non { animation: non .4s; } @keyframes non { 20%, 60% { transform: rotate(-14deg); } 40%, 80% { transform: rotate(14deg); } }
@@ -267,9 +267,10 @@ input[type=text], textarea { width: 100%; min-height: 50px; font: inherit; color
   #title nav { grid-template-columns: 1fr 1fr; gap: 6px; } #title nav .btn:not(.big) { min-height: 46px; font-size: 16px; } #title header p { display: none; } #title .btn.big { min-height: 52px; }
   #title { padding-top: 38px; } #title nav { width: min(46vw, 400px); margin-bottom: 8px; } #title h1 { margin-top: 8px; font-size: min(12vw, 22vh); } #title header p { margin-top: 8px; } .btn.big { min-height: 56px; }
   .top h2 br { display: none; } #monde.on { grid-template-rows: 48px 1fr; }
-  #m-lab button { min-height: 44px; } #m-lab .ruban { border-width: 6px 24px 9px; border-image-width: 7px 26px 10px; } #m-lab .ruban b { font-size: calc(15px * var(--fs)); } #m-lab .score { font-size: calc(12px * var(--fs)); padding: 1px 7px 2px; } .cad { width: 34px; height: 37px; margin-bottom: -6px; }
+  #m-lab button { min-height: 44px; } .ruban > svg { height: calc(33px * var(--fs)); } #m-lab .score { font-size: calc(12px * var(--fs)); padding: 1px 7px 2px; } .cad { width: 34px; height: 37px; margin-bottom: -6px; }
   #game.on { grid-template-rows: 48px auto 1fr; } #bas { padding-bottom: 0; } #cartes { --carte: calc(100vh - 196px); --carte: calc(100dvh - 196px); max-height: 232px; }
   #tem .file { flex-wrap: nowrap; } #tutbub { margin: 0 8px; }
   #result { right: 10px; bottom: 8px; max-height: calc(100% - 60px); } #atlas.on, #briefing.on { grid-template-rows: 48px 1fr auto; } #a-fiche > img { height: 72px; } #l-corps { grid-row: 2/4; max-height: 100%; margin-bottom: 8px; } #l-stage { grid-row: 2/4; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+@media (max-width: 360px) { .ruban > svg { height: calc(37px * var(--fs)); } }
