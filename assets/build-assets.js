@@ -1,7 +1,7 @@
 var fs = require('fs');
 var D = require('./data.js'), A = D.ASSETS, G = D.GROUPS;
 function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-var DEL = {}; 'N5 N6 N1 N2 N3 N4 T2 ROSE ICONE S3 S4 T1 S1 S2 PO1 PO2 TITRE U1 U2 S5 S6 S7 PO3 PO4 PO5 MER TER1 TER2 TER3 FIN1 FIN2 V1 V2 V3 V4 V5 V6 V7 V8 K1 K2 K3 K4 K5 KP1 KP2 KP3 V9 V10 V11 V12 V13 V14 V15 V16 ACC ACC2 Y1 Y2 Y3 Y4 Y5 YP1 YP2 YP3 V17 V18 V19 V20'.split(' ').forEach(function (i) { DEL[i] = 1; });
+var DEL = {}; 'N5 N6 N1 N2 N3 N4 T2 ROSE ICONE S3 S4 T1 S1 S2 PO1 PO2 TITRE U1 U2 S5 S6 S7 PO3 PO4 PO5 MER TER1 TER2 TER3 FIN1 FIN2 V1 V2 V3 V4 V5 V6 V7 V8 K1 K2 K3 K4 K5 KP1 KP2 KP3 V9 V10 V11 V12 V13 V14 V15 V16 ACC ACC2 Y1 Y2 Y3 Y4 Y5 YP1 YP2 YP3 V17 V18 V19 V20 V21 V22 V23 V24'.split(' ').forEach(function (i) { DEL[i] = 1; });
 var REFS = { S1: 'tampons-habitat.jpg', PO1: 'portraits-1.jpg', N1: 'portraits-roi.jpg' };
 var byId = {}; A.forEach(function (a) { byId[a.id] = a; });
 function count(a) { var n = a.sheet ? a.sheet[0] : (a.portrait ? a.portrait[0] : 1); return a.sheet ? n + ' icônes' : (a.portrait ? n + ' portraits' : 'image seule'); }
@@ -60,7 +60,7 @@ var chips = [['all', 'Tout'], ['7', 'À faire en premier'], ['8', 'Ensuite'], ['
 var page = '<!DOCTYPE html>\n<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Assets du Cartographe</title>\n<meta name="claude:search" content="Liste de prompts à copier pour dessiner les images de l’acte 3 du jeu Le Cartographe : tampons, portraits, vignettes. Chaque carte a un bouton Copier, une case Fait et l’image de référence à joindre.">\n' +
   '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=IM+Fell+English:ital@0;1&display=swap">\n' +
   '<style>' + css + '.ref img{display:block;width:100%;max-width:260px;margin-top:8px;border-radius:6px}</style></head><body>\n<div class="wrap"><h1>Assets du Cartographe</h1>' +
-  '<p class="lead">' + A.filter(function (x) { return !DEL[x.id]; }).length + ' prompts pour Gemini, classés par ordre d’utilité. Chacun contient déjà le style commun : tu copies, tu colles, c’est tout.</p>' +
+  '<p class="lead">' + (A.some(function (x) { return !DEL[x.id]; }) ? A.filter(function (x) { return !DEL[x.id]; }).length + ' prompts pour Gemini, classés par ordre d’utilité. Chacun contient déjà le style commun : tu copies, tu colles, c’est tout.' : 'Tout est reçu et dans le jeu : rien à générer pour l’instant. Les prompts de l’acte 4 viendront ici.') + '</p>' +
   '<div class="how"><h2>Comment faire</h2><ol>' +
   '<li><b>L’image de référence.</b> Quand une carte en montre une, joins-la au prompt : c’est elle qui donne le trait.</li>' +
   '<li><b>Le format.</b> Tampons et vignettes en 3:2 (couché), portraits en 1:1 (carré). Tampons et portraits sur fond blanc, vignettes en plein cadre. Si Gemini se trompe, redemande « same image, 3:2 landscape ».</li>' +

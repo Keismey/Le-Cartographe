@@ -10,62 +10,6 @@ Les portraits et les tampons de Sylvane, pays de forêts noires et de brume. En 
 
 Tampons, portraits et vignettes 17 à 20 sont reçus. Il ne reste que ces quatre images pour finir l’acte 3.
 
-### V21 · Vignette : Le Pays des Moulins à Vent
-
-- Fichier : `vignette-21.png` · format 3:2 · image seule
-- Usage : Image de la contrée 21, dans l’atlas.
-- Je vérifie : Format 3:2, comme les vignettes 1 à 16 ; Aucun texte
-
-```
-Hand-painted antique map illustration in a storybook style: warm sepia-brown ink outlines (#3a2c1c) of steady medium weight, soft translucent watercolor washes in muted earthy colors (ochre, moss green, faded teal-blue, brick red, warm cream), light hatching for shading, slightly naive and charming, cozy medieval-fantasy mood. Flat 2D painting, no photorealism, no 3D render, no glossy effects. Absolutely no text, letters, numbers, runes, captions, signatures or watermarks.
-
-Landscape 3:2 illustration: a dozen black timber windmills on windy green hills, sails turning, clouds racing, a young man in a long coat holding a map that the wind tries to tear away.
-
-Reminder: absolutely no text, letters or numbers anywhere in the image.
-```
-
-### V22 · Vignette : La Forêt Pétrifiée
-
-- Fichier : `vignette-22.png` · format 3:2 · image seule
-- Usage : Image de la contrée 22, dans l’atlas.
-- Je vérifie : Format 3:2, comme les vignettes 1 à 16 ; Aucun texte
-
-```
-Hand-painted antique map illustration in a storybook style: warm sepia-brown ink outlines (#3a2c1c) of steady medium weight, soft translucent watercolor washes in muted earthy colors (ochre, moss green, faded teal-blue, brick red, warm cream), light hatching for shading, slightly naive and charming, cozy medieval-fantasy mood. Flat 2D painting, no photorealism, no 3D render, no glossy effects. Absolutely no text, letters, numbers, runes, captions, signatures or watermarks.
-
-Landscape 3:2 illustration: a forest whose trees have all turned to grey stone, broken stone branches, pale light shafts, purple heather on the ground, a lone traveler touching a trunk.
-
-Reminder: absolutely no text, letters or numbers anywhere in the image.
-```
-
-### V23 · Vignette : Les Gorges du Sorel
-
-- Fichier : `vignette-23.png` · format 3:2 · image seule
-- Usage : Image de la contrée 23, dans l’atlas.
-- Je vérifie : Format 3:2, comme les vignettes 1 à 16 ; Aucun texte
-
-```
-Hand-painted antique map illustration in a storybook style: warm sepia-brown ink outlines (#3a2c1c) of steady medium weight, soft translucent watercolor washes in muted earthy colors (ochre, moss green, faded teal-blue, brick red, warm cream), light hatching for shading, slightly naive and charming, cozy medieval-fantasy mood. Flat 2D painting, no photorealism, no 3D render, no glossy effects. Absolutely no text, letters, numbers, runes, captions, signatures or watermarks.
-
-Landscape 3:2 illustration: a deep slate gorge with a roaring torrent at the bottom, a narrow road carved into the cliff, a broken stone bridge, mist rising.
-
-Reminder: absolutely no text, letters or numbers anywhere in the image.
-```
-
-### V24 · Vignette : Le Dernier Brouillon
-
-- Fichier : `vignette-24.png` · format 3:2 · image seule
-- Usage : Image de la contrée 24, dans l’atlas.
-- Je vérifie : Format 3:2, comme les vignettes 1 à 16 ; Aucun texte
-
-```
-Hand-painted antique map illustration in a storybook style: warm sepia-brown ink outlines (#3a2c1c) of steady medium weight, soft translucent watercolor washes in muted earthy colors (ochre, moss green, faded teal-blue, brick red, warm cream), light hatching for shading, slightly naive and charming, cozy medieval-fantasy mood. Flat 2D painting, no photorealism, no 3D render, no glossy effects. Absolutely no text, letters, numbers, runes, captions, signatures or watermarks.
-
-Landscape 3:2 illustration: a round stone table in the middle of a ring of mossy standing stones at night, seven blank parchment maps laid end to end on it, lit by a single candle, and beyond the trees a faint golden glow over distant mountains to the north-west.
-
-Reminder: absolutely no text, letters or numbers anywhere in the image.
-```
-
 ## Déjà reçus et intégrés
 
 - Y1 · Tampons acte 3 : la forêt
@@ -80,6 +24,10 @@ Reminder: absolutely no text, letters or numbers anywhere in the image.
 - V18 · Vignette : Les Mines de Sel Gris
 - V19 · Vignette : L’Abbaye Muette
 - V20 · Vignette : Les Tourbières
+- V21 · Vignette : Le Pays des Moulins à Vent
+- V22 · Vignette : La Forêt Pétrifiée
+- V23 · Vignette : Les Gorges du Sorel
+- V24 · Vignette : Le Dernier Brouillon
 - K1 · Tampons acte 2 : steppe
 - K2 · Tampons acte 2 : désert et salines
 - K3 · Tampons acte 2 : marais et fleuve

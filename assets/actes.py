@@ -32,6 +32,7 @@ PORTRAITS = {
     'y-portraits-2': ['lisbeth', 'sorel', 'tourbiere', 'meunier'],
 }
 SCENES = {'vignette-%d' % n: 'contree%d' % n for n in range(9, 25)}
+CADREES = {'vignette-%d' % n for n in range(21, 25)}   # livrées avec un cadre de parchemin : on n'en garde que l'intérieur, comme les 17 à 20
 
 def planche(nom):
     for ext in ('.png', '.jpg', '.jpeg', '.webp'):
@@ -59,7 +60,9 @@ if __name__ == '__main__':
     for nom, scene in SCENES.items():
         f = planche(nom)
         if not f: absentes.append(nom); continue
-        im = Image.open(f).convert('RGB'); range_('scenes-' + scene, decoupe.b64(im.resize((720, round(im.height * 720 / im.width)), Image.LANCZOS), 76))
+        im = Image.open(f).convert('RGB')
+        if nom in CADREES: w, h = im.size; im = im.crop((round(w * .09), round(h * .09), round(w * .91), round(h * .91)))
+        range_('scenes-' + scene, decoupe.b64(im.resize((720, round(im.height * 720 / im.width)), Image.LANCZOS), 76))
     for nom, im, n in faits: print('%-28s %4d x %-4d %3d Ko' % (nom, im.width, im.height, round(n / 1024)))
     print(len(faits), 'images ; planches absentes :', ', '.join(absentes) or 'aucune')
     if '--voir' in sys.argv and faits:
