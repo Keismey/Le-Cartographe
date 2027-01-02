@@ -56,8 +56,21 @@ h1, h2, h3 { font-family: "Grenze Gotisch", Grenze, serif; font-weight: 600; lin
 .ver { grid-column: 1/-1; font-size: 15px; text-shadow: 0 1px 2px var(--deep); }
 .langchip { position: absolute; right: 8px; top: calc(env(safe-area-inset-top, 0px) + 6px); min-width: 48px; min-height: 48px; color: var(--paper); font-size: 18px; }
 
+/* carte du monde */
+#m-stage { flex: 1; position: relative; overflow: hidden; }
+#m-lab button { position: absolute; left: 0; top: 0; min-width: 96px; min-height: 64px; padding: 4px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; line-height: 1; color: var(--ink); text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 6px #fff, 0 0 9px #fff; }
+#m-lab small { font-weight: 600; font-size: calc(18px * var(--fs)); } #m-lab b { font: 600 calc(25px * var(--fs))/1 "Grenze Gotisch", serif; max-width: 6em; text-wrap: balance; }
+#m-lab .pts { white-space: nowrap; line-height: 1.2; font-weight: 600; font-size: calc(17px * var(--fs)); display: flex; align-items: center; gap: 2px; margin-top: 2px; }
+.cad { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: var(--sun); margin-bottom: 4px; box-shadow: 0 2px 0 #fff8; } .nuages .cad { color: var(--paper); background: var(--soft); }
+.cad.non { animation: non .4s; } @keyframes non { 20%, 60% { transform: rotate(-14deg); } 40%, 80% { transform: rotate(14deg); } }
+@media (prefers-reduced-motion: reduce) { .cad.non { animation: none; } }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#modal .vue { width: 100%; height: min(150px, 19vh); object-fit: cover; display: block; margin-bottom: 8px; }
+#modal .offre { justify-content: space-between; text-align: left; margin-top: 10px; } .offre b { display: block; font-size: 1.1em; } .offre small { font-weight: 400; } .offre .prix { font: 600 1.4em/1 "Grenze Gotisch", serif; white-space: nowrap; }
+#modal > .box > .offre + .btn:not(.offre) { margin-top: 10px; }
+
 /* atlas */
-#atlas .top { background: var(--sea); margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px); }
+#atlas .top, #monde .top { background: var(--sea); margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px); }
 :root[data-acte="2"] { --sea: #8a4e30; } :root[data-acte="2"] #modal { background: #3d1f12d9; }
 #a-acte { flex: 1; display: flex; align-items: center; justify-content: center; min-width: 0; }
 #a-acte h2 { flex: 0 1 13em; font-size: calc(24px * var(--fs)); line-height: 1; } #a-acte h2 span { display: block; } #a-acte small { display: block; font: 600 calc(15px * var(--fs))/1 Grenze, Georgia, serif; }
@@ -85,9 +98,9 @@ h1, h2, h3 { font-family: "Grenze Gotisch", Grenze, serif; font-weight: 600; lin
 #a-fiche small { color: var(--soft); font-size: 15px; line-height: 1.1; display: block; }
 #a-fiche p { line-height: 1.2; }
 #a-fiche .act { grid-column: 1/-1; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; align-self: end; }
-#a-nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 10px 12px 12px; flex: none; }
-#a-nav .btn { font-size: calc(17px * var(--fs)); border-width: 5px 8px; flex-direction: column; gap: 2px; }
-#a-nav .et img { width: 15px; height: 15px; }
+.trio, #a-nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 10px 12px 12px; flex: none; }
+:is(.trio, #a-nav) .btn { font-size: calc(17px * var(--fs)); border-width: 5px 8px; flex-direction: column; gap: 2px; }
+:is(.trio, #a-nav) .et img { width: 15px; height: 15px; }
 
 /* lettre du roi, carte finie */
 #l-stage { flex: 1; min-height: 130px; }
@@ -251,12 +264,14 @@ input[type=text], textarea { width: 100%; min-height: 50px; font: inherit; color
   #game.res #bas { left: auto; width: var(--col); }
   #result { left: auto; right: 24px; width: calc(var(--col) - 20px); max-height: 84%; }
   #atlas.on { display: grid; grid-template: 56px 1fr auto/1fr min(420px, 50vw); } #atlas .top { grid-column: 1/-1; } #a-stage { grid-row: 2/4; grid-column: 1; } #a-fiche { align-self: end; grid-column: 2; grid-row: 2; } #a-nav { grid-column: 2; grid-row: 3; }
+  #monde.on { display: grid; grid-template: 56px 1fr/1fr min(260px, 30vw); } #monde .top { grid-column: 1/-1; } #m-nav { grid-template-columns: 1fr; align-self: end; } #m-nav .btn { min-height: 52px; }
   #briefing.on { display: grid; grid-template: 56px 1fr/1fr min(460px, 54vw); } #briefing .top { grid-column: 1/-1; } #l-corps { align-self: center; max-height: 90%; }
 }
 @media (orientation: landscape) and (max-height: 560px) {
   #title nav { grid-template-columns: 1fr 1fr; gap: 6px; } #title nav .btn:not(.big) { min-height: 46px; font-size: 16px; } #title header p { display: none; } #title .btn.big { min-height: 52px; }
   #title { padding-top: 38px; } #title nav { width: min(46vw, 400px); margin-bottom: 8px; } #title h1 { margin-top: 8px; font-size: min(12vw, 22vh); } #title header p { margin-top: 8px; } .btn.big { min-height: 56px; }
-  .top h2 br { display: none; }
+  .top h2 br { display: none; } #monde.on { grid-template-rows: 48px 1fr; }
+  #m-lab button { min-height: 44px; } #m-lab b { font-size: calc(17px * var(--fs)); max-width: none; white-space: nowrap; } #m-lab small, #m-lab .pts { font-size: calc(14px * var(--fs)); } .cad { width: 30px; height: 30px; margin-bottom: 1px; }
   #game.on { grid-template-rows: 48px auto 1fr; } #bas { padding-bottom: 0; } #cartes { --carte: calc(100vh - 196px); --carte: calc(100dvh - 196px); max-height: 232px; }
   #tem .file { flex-wrap: nowrap; } #tutbub { margin: 0 8px; }
   #result { right: 10px; bottom: 8px; max-height: calc(100% - 60px); } #atlas.on, #briefing.on { grid-template-rows: 48px 1fr auto; } #a-fiche > img { height: 72px; } #l-corps { grid-row: 2/4; max-height: 100%; margin-bottom: 8px; } #l-stage { grid-row: 2/4; }
@@ -934,7 +949,7 @@ input[type=text], textarea { width: 100%; min-height: 50px; font: inherit; color
 })();
 </script><script src="js/three.min.js?v=8d767ddf"></script><script>window.STUDIO_LOGO="data:image/webp;base64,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";
 ;
-window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3","w":180,"h":127},"ferme":{"src":"img/stamps-ferme.webp?v=67c4fbbf","w":200,"h":118},"auberge":{"src":"img/stamps-auberge.webp?v=9cdfc677","w":156,"h":174},"chapelle":{"src":"img/stamps-chapelle.webp?v=279d202e","w":143,"h":152},"abbaye":{"src":"img/stamps-abbaye.webp?v=3316a5f8","w":196,"h":178},"tannerie":{"src":"img/stamps-tannerie.webp?v=090dec3d","w":178,"h":119},"moulin":{"src":"img/stamps-moulin.webp?v=0bcf7097","w":133,"h":176},"pont":{"src":"img/stamps-pont.webp?v=a146084f","w":185,"h":112},"pont_casse":{"src":"img/stamps-pont_casse.webp?v=df5f014f","w":189,"h":116},"gue":{"src":"img/stamps-gue.webp?v=ce4ddf06","w":200,"h":117},"source":{"src":"img/stamps-source.webp?v=cec080ac","w":161,"h":118},"lac":{"src":"img/stamps-lac.webp?v=575ed7e5","w":177,"h":114},"montagne":{"src":"img/stamps-montagne.webp?v=dc4f6a8f","w":194,"h":146},"colline":{"src":"img/stamps-colline.webp?v=83cd312c","w":197,"h":93},"col":{"src":"img/stamps-col.webp?v=f1420396","w":199,"h":117},"falaise":{"src":"img/stamps-falaise.webp?v=0a6ea548","w":192,"h":155},"marais":{"src":"img/stamps-marais.webp?v=15d55ce3","w":200,"h":139},"rochers":{"src":"img/stamps-rochers.webp?v=5e0680a0","w":195,"h":110},"tour":{"src":"img/stamps-tour.webp?v=81db3dae","w":61,"h":177},"fort":{"src":"img/stamps-fort.webp?v=3e99aa71","w":169,"h":138},"ville_fortifiee":{"src":"img/stamps-ville_fortifiee.webp?v=ae8e9a13","w":200,"h":127},"chateau":{"src":"img/stamps-chateau.webp?v=56f092ef","w":193,"h":199},"mine":{"src":"img/stamps-mine.webp?v=0bc065b9","w":168,"h":141},"ruines":{"src":"img/stamps-ruines.webp?v=f0b954e4","w":178,"h":155},"phare":{"src":"img/stamps-phare.webp?v=9e40f4a2","w":71,"h":186},"port":{"src":"img/stamps-port.webp?v=60985d7b","w":188,"h":165},"crique":{"src":"img/stamps-crique.webp?v=9ccf8cfe","w":197,"h":155},"epave":{"src":"img/stamps-epave.webp?v=56b5de3f","w":200,"h":171},"ile":{"src":"img/stamps-ile.webp?v=99a66e53","w":183,"h":174},"plage_noire":{"src":"img/stamps-plage_noire.webp?v=f05dd13e","w":196,"h":149},"carriere":{"src":"img/stamps-carriere.webp?v=e0b04ed3","w":200,"h":162},"val_perdu":{"src":"img/stamps-val_perdu.webp?v=dd142bdd","w":197,"h":155},"croisee":{"src":"img/stamps-croisee.webp?v=b32c0202","w":186,"h":149},"fin_route":{"src":"img/stamps-fin_route.webp?v=fc741802","w":177,"h":132},"prairie":{"src":"img/stamps-prairie.webp?v=4c1936e5","w":195,"h":111},"pierres":{"src":"img/stamps-pierres.webp?v=1f4d9810","w":177,"h":134},"bois_clair":{"src":"img/stamps-bois_clair.webp?v=af1823ca","w":170,"h":155},"foret_sombre":{"src":"img/stamps-foret_sombre.webp?v=d69bf5b9","w":179,"h":152},"chene":{"src":"img/stamps-chene.webp?v=977420fa","w":200,"h":178},"cabane_bucheron":{"src":"img/stamps-cabane_bucheron.webp?v=93938e15","w":176,"h":128},"cabane_sorciere":{"src":"img/stamps-cabane_sorciere.webp?v=c90b2caf","w":132,"h":152},"mare":{"src":"img/stamps-mare.webp?v=0cf5b2f1","w":170,"h":114}},"ui":{"plume":{"src":"img/ui-plume.webp?v=d5a32858","w":116,"h":139},"jeton_eclaireur":{"src":"img/ui-jeton_eclaireur.webp?v=867703fe","w":138,"h":139},"etoile":{"src":"img/ui-etoile.webp?v=a82b359f","w":137,"h":132},"etoile_vide":{"src":"img/ui-etoile_vide.webp?v=90ef307e","w":132,"h":127},"fanion":{"src":"img/ui-fanion.webp?v=86b9d673","w":118,"h":138},"sceau_rubans":{"src":"img/ui-sceau_rubans.webp?v=58e15619","w":135,"h":160},"verdict_ok":"img/ui-verdict_ok.webp?v=9e562048","verdict_presque":"img/ui-verdict_presque.webp?v=a5a7559d","verdict_rate":"img/ui-verdict_rate.webp?v=96f6cf41"},"portraits":{"odo":"img/portraits-odo.webp?v=976191e7","bartolo":"img/portraits-bartolo.webp?v=66a957d8","pip":"img/portraits-pip.webp?v=b7d1614c","odile":"img/portraits-odile.webp?v=0313c8da","gaspard":"img/portraits-gaspard.webp?v=0482e730","rufus":"img/portraits-rufus.webp?v=5c1e14d9","hermance":"img/portraits-hermance.webp?v=7eba4a18","roi":"img/portraits-roi.webp?v=ac4eb3e5","roi_furieux":"img/portraits-roi_furieux.webp?v=d2fec7c4","roi_severe":"img/portraits-roi_severe.webp?v=98a774d0","roi_content":"img/portraits-roi_content.webp?v=8532de16","roi_ravi":"img/portraits-roi_ravi.webp?v=71c788f7","orlan":"img/portraits-orlan.webp?v=db5360b2","orlan_triste":"img/portraits-orlan_triste.webp?v=21363827","orlan_clin":"img/portraits-orlan_clin.webp?v=3e01f147","orlan_dos":"img/portraits-orlan_dos.webp?v=2652693a","morgane":"img/portraits-morgane.webp?v=d783e82c","valmont":"img/portraits-valmont.webp?v=a8455f88","barbedouce":"img/portraits-barbedouce.webp?v=1ddeaf3a","orlan_sage":"img/portraits-orlan_sage.webp?v=c758668f","yann":"img/portraits-yann.webp?v=5827c525","lise":"img/portraits-lise.webp?v=3c76e213","marcos":"img/portraits-marcos.webp?v=75d53083","brigitte":"img/portraits-brigitte.webp?v=d560924a","tom":"img/portraits-tom.webp?v=c5e9f04f","hugo":"img/portraits-hugo.webp?v=49454d50","gil":"img/portraits-gil.webp?v=567d9a0e","fee":"img/portraits-fee.webp?v=8a4c3992","carte_roi":"img/portraits-carte_roi.webp?v=e5fca1c9"},"scenes":{"moulins":"img/scenes-moulins.webp?v=e7e94cb5","riviere":"img/scenes-riviere.webp?v=bd786558","chateau":"img/scenes-chateau.webp?v=5912b100","falaise":"img/scenes-falaise.webp?v=34240065","paturage":"img/scenes-paturage.webp?v=d5bd0e5c","foret_nuit":"img/scenes-foret_nuit.webp?v=bdf8de97","iles":"img/scenes-iles.webp?v=510eb791","ruines":"img/scenes-ruines.webp?v=bf8faa74","voyageurs":"img/scenes-voyageurs.webp?v=f37cb5db","enveloppe":"img/scenes-enveloppe.webp?v=a0f0e1b9"},"icon":"img/icon.webp?v=f712f7e3","monde":{"bateau":"img/monde-bateau.webp?v=9c2b317a","karsa":"img/monde-karsa.webp?v=289e3c8c","mer":"img/monde-mer.webp?v=fd5fc7b7","nuage":"img/monde-nuage.webp?v=768d33d5","oiseaux":"img/monde-oiseaux.webp?v=5c32e647","portulan":"img/monde-portulan.webp?v=c3410987","royaume":"img/monde-royaume.webp?v=cf9a2a83","sable":"img/monde-sable.webp?v=e1b69821","serpent":"img/monde-serpent.webp?v=267db8f0","yourte":"img/monde-yourte.webp?v=64b66a79"}};
+window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3","w":180,"h":127},"ferme":{"src":"img/stamps-ferme.webp?v=67c4fbbf","w":200,"h":118},"auberge":{"src":"img/stamps-auberge.webp?v=9cdfc677","w":156,"h":174},"chapelle":{"src":"img/stamps-chapelle.webp?v=279d202e","w":143,"h":152},"abbaye":{"src":"img/stamps-abbaye.webp?v=3316a5f8","w":196,"h":178},"tannerie":{"src":"img/stamps-tannerie.webp?v=090dec3d","w":178,"h":119},"moulin":{"src":"img/stamps-moulin.webp?v=0bcf7097","w":133,"h":176},"pont":{"src":"img/stamps-pont.webp?v=a146084f","w":185,"h":112},"pont_casse":{"src":"img/stamps-pont_casse.webp?v=df5f014f","w":189,"h":116},"gue":{"src":"img/stamps-gue.webp?v=ce4ddf06","w":200,"h":117},"source":{"src":"img/stamps-source.webp?v=cec080ac","w":161,"h":118},"lac":{"src":"img/stamps-lac.webp?v=575ed7e5","w":177,"h":114},"montagne":{"src":"img/stamps-montagne.webp?v=dc4f6a8f","w":194,"h":146},"colline":{"src":"img/stamps-colline.webp?v=83cd312c","w":197,"h":93},"col":{"src":"img/stamps-col.webp?v=f1420396","w":199,"h":117},"falaise":{"src":"img/stamps-falaise.webp?v=0a6ea548","w":192,"h":155},"marais":{"src":"img/stamps-marais.webp?v=15d55ce3","w":200,"h":139},"rochers":{"src":"img/stamps-rochers.webp?v=5e0680a0","w":195,"h":110},"tour":{"src":"img/stamps-tour.webp?v=81db3dae","w":61,"h":177},"fort":{"src":"img/stamps-fort.webp?v=3e99aa71","w":169,"h":138},"ville_fortifiee":{"src":"img/stamps-ville_fortifiee.webp?v=ae8e9a13","w":200,"h":127},"chateau":{"src":"img/stamps-chateau.webp?v=56f092ef","w":193,"h":199},"mine":{"src":"img/stamps-mine.webp?v=0bc065b9","w":168,"h":141},"ruines":{"src":"img/stamps-ruines.webp?v=f0b954e4","w":178,"h":155},"phare":{"src":"img/stamps-phare.webp?v=9e40f4a2","w":71,"h":186},"port":{"src":"img/stamps-port.webp?v=60985d7b","w":188,"h":165},"crique":{"src":"img/stamps-crique.webp?v=9ccf8cfe","w":197,"h":155},"epave":{"src":"img/stamps-epave.webp?v=56b5de3f","w":200,"h":171},"ile":{"src":"img/stamps-ile.webp?v=99a66e53","w":183,"h":174},"plage_noire":{"src":"img/stamps-plage_noire.webp?v=f05dd13e","w":196,"h":149},"carriere":{"src":"img/stamps-carriere.webp?v=e0b04ed3","w":200,"h":162},"val_perdu":{"src":"img/stamps-val_perdu.webp?v=dd142bdd","w":197,"h":155},"croisee":{"src":"img/stamps-croisee.webp?v=b32c0202","w":186,"h":149},"fin_route":{"src":"img/stamps-fin_route.webp?v=fc741802","w":177,"h":132},"prairie":{"src":"img/stamps-prairie.webp?v=4c1936e5","w":195,"h":111},"pierres":{"src":"img/stamps-pierres.webp?v=1f4d9810","w":177,"h":134},"bois_clair":{"src":"img/stamps-bois_clair.webp?v=af1823ca","w":170,"h":155},"foret_sombre":{"src":"img/stamps-foret_sombre.webp?v=d69bf5b9","w":179,"h":152},"chene":{"src":"img/stamps-chene.webp?v=977420fa","w":200,"h":178},"cabane_bucheron":{"src":"img/stamps-cabane_bucheron.webp?v=93938e15","w":176,"h":128},"cabane_sorciere":{"src":"img/stamps-cabane_sorciere.webp?v=c90b2caf","w":132,"h":152},"mare":{"src":"img/stamps-mare.webp?v=0cf5b2f1","w":170,"h":114}},"ui":{"plume":{"src":"img/ui-plume.webp?v=d5a32858","w":116,"h":139},"jeton_eclaireur":{"src":"img/ui-jeton_eclaireur.webp?v=867703fe","w":138,"h":139},"etoile":{"src":"img/ui-etoile.webp?v=a82b359f","w":137,"h":132},"etoile_vide":{"src":"img/ui-etoile_vide.webp?v=90ef307e","w":132,"h":127},"fanion":{"src":"img/ui-fanion.webp?v=86b9d673","w":118,"h":138},"sceau_rubans":{"src":"img/ui-sceau_rubans.webp?v=58e15619","w":135,"h":160},"verdict_ok":"img/ui-verdict_ok.webp?v=9e562048","verdict_presque":"img/ui-verdict_presque.webp?v=a5a7559d","verdict_rate":"img/ui-verdict_rate.webp?v=96f6cf41"},"portraits":{"odo":"img/portraits-odo.webp?v=976191e7","bartolo":"img/portraits-bartolo.webp?v=66a957d8","pip":"img/portraits-pip.webp?v=b7d1614c","odile":"img/portraits-odile.webp?v=0313c8da","gaspard":"img/portraits-gaspard.webp?v=0482e730","rufus":"img/portraits-rufus.webp?v=5c1e14d9","hermance":"img/portraits-hermance.webp?v=7eba4a18","roi":"img/portraits-roi.webp?v=ac4eb3e5","roi_furieux":"img/portraits-roi_furieux.webp?v=d2fec7c4","roi_severe":"img/portraits-roi_severe.webp?v=98a774d0","roi_content":"img/portraits-roi_content.webp?v=8532de16","roi_ravi":"img/portraits-roi_ravi.webp?v=71c788f7","orlan":"img/portraits-orlan.webp?v=db5360b2","orlan_triste":"img/portraits-orlan_triste.webp?v=21363827","orlan_clin":"img/portraits-orlan_clin.webp?v=3e01f147","orlan_dos":"img/portraits-orlan_dos.webp?v=2652693a","morgane":"img/portraits-morgane.webp?v=d783e82c","valmont":"img/portraits-valmont.webp?v=a8455f88","barbedouce":"img/portraits-barbedouce.webp?v=1ddeaf3a","orlan_sage":"img/portraits-orlan_sage.webp?v=c758668f","yann":"img/portraits-yann.webp?v=5827c525","lise":"img/portraits-lise.webp?v=3c76e213","marcos":"img/portraits-marcos.webp?v=75d53083","brigitte":"img/portraits-brigitte.webp?v=d560924a","tom":"img/portraits-tom.webp?v=c5e9f04f","hugo":"img/portraits-hugo.webp?v=49454d50","gil":"img/portraits-gil.webp?v=567d9a0e","fee":"img/portraits-fee.webp?v=8a4c3992","carte_roi":"img/portraits-carte_roi.webp?v=e5fca1c9","bateliere":"img/portraits-bateliere.webp?v=b484c605","kesh":"img/portraits-kesh.webp?v=bea93270","khatoun":"img/portraits-khatoun.webp?v=9ab76b49","khatoun_contente":"img/portraits-khatoun_contente.webp?v=2056687a","khatoun_ravie":"img/portraits-khatoun_ravie.webp?v=68ff728f","khatoun_severe":"img/portraits-khatoun_severe.webp?v=603d4e26","nadia":"img/portraits-nadia.webp?v=fa9e3e9f","ostrik":"img/portraits-ostrik.webp?v=ee81937f","oumak":"img/portraits-oumak.webp?v=1b36997b","saina":"img/portraits-saina.webp?v=f227e0ad","saunier":"img/portraits-saunier.webp?v=b1663b79","vigneron":"img/portraits-vigneron.webp?v=485c3ddb"},"scenes":{"moulins":"img/scenes-moulins.webp?v=e7e94cb5","riviere":"img/scenes-riviere.webp?v=bd786558","chateau":"img/scenes-chateau.webp?v=5912b100","falaise":"img/scenes-falaise.webp?v=34240065","paturage":"img/scenes-paturage.webp?v=d5bd0e5c","foret_nuit":"img/scenes-foret_nuit.webp?v=bdf8de97","iles":"img/scenes-iles.webp?v=510eb791","ruines":"img/scenes-ruines.webp?v=bf8faa74","voyageurs":"img/scenes-voyageurs.webp?v=f37cb5db","enveloppe":"img/scenes-enveloppe.webp?v=a0f0e1b9","contree10":"img/scenes-contree10.webp?v=f3fc3692","contree11":"img/scenes-contree11.webp?v=c19ed83f","contree12":"img/scenes-contree12.webp?v=396ec0af","contree13":"img/scenes-contree13.webp?v=685ccf78","contree9":"img/scenes-contree9.webp?v=32bf1b41"},"icon":"img/icon.webp?v=f712f7e3","monde":{"bateau":"img/monde-bateau.webp?v=9c2b317a","karsa":"img/monde-karsa.webp?v=289e3c8c","mappemonde":"img/monde-mappemonde.webp?v=c258a81e","mer":"img/monde-mer.webp?v=fd5fc7b7","nuage":"img/monde-nuage.webp?v=768d33d5","oiseaux":"img/monde-oiseaux.webp?v=5c32e647","portulan":"img/monde-portulan.webp?v=c3410987","royaume":"img/monde-royaume.webp?v=cf9a2a83","sable":"img/monde-sable.webp?v=e1b69821","serpent":"img/monde-serpent.webp?v=267db8f0","yourte":"img/monde-yourte.webp?v=64b66a79"},"stamps2":{"auberge":"img/stamps2-auberge.webp?v=4c925016","bois_clair":"img/stamps2-bois_clair.webp?v=dfbbb5ec","chapelle":"img/stamps2-chapelle.webp?v=6ae5b523","cite_pont":"img/stamps2-cite_pont.webp?v=9f055a42","col":"img/stamps2-col.webp?v=a0b0317c","colline":"img/stamps2-colline.webp?v=5aca47e8","croisee":"img/stamps2-croisee.webp?v=7ecf6af4","dunes":"img/stamps2-dunes.webp?v=eb23a1ee","ferme":"img/stamps2-ferme.webp?v=2aba9d8c","fort":"img/stamps2-fort.webp?v=52736044","lac":"img/stamps2-lac.webp?v=a04bfcf2","marais":"img/stamps2-marais.webp?v=19e0d044","marche":"img/stamps2-marche.webp?v=b234b6b0","mesa":"img/stamps2-mesa.webp?v=845dc124","mine":"img/stamps2-mine.webp?v=d6a9c587","montagne":"img/stamps2-montagne.webp?v=972fe372","peche":"img/stamps2-peche.webp?v=2deff3f8","pierres":"img/stamps2-pierres.webp?v=567c3c58","pilotis":"img/stamps2-pilotis.webp?v=e882f67c","pont":"img/stamps2-pont.webp?v=3c22962a","port":"img/stamps2-port.webp?v=8651a319","prairie":"img/stamps2-prairie.webp?v=e66f7616","pressoir":"img/stamps2-pressoir.webp?v=57c0bac8","refuge":"img/stamps2-refuge.webp?v=1b8b7ae7","ruines":"img/stamps2-ruines.webp?v=aba47f86","salines":"img/stamps2-salines.webp?v=4eb89d8b","source":"img/stamps2-source.webp?v=8e629956","tour":"img/stamps2-tour.webp?v=03c155c5","vignes":"img/stamps2-vignes.webp?v=8eb74192","village":"img/stamps2-village.webp?v=3dd55cd6"}};
 
 ;
 /* Le Cartographe — moteur pur (indices, évaluation, recalage, score).
@@ -2135,6 +2150,8 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
     carriere: { g: 'f', fr: 'la Carrière de {R}', en: '{R} Quarry', es: 'la Cantera de {R}', pt: 'a Pedreira de {R}', de: ['der Steinbruch von {R}', 'dem Steinbruch von {R}'] },
     pierres: { g: 'p', fr: 'les Pierres Levées', en: 'the Standing Stones', es: 'las Piedras Erguidas', pt: 'as Pedras Erguidas', de: ['die Menhire', 'den Menhiren'] },
     croisee: { g: 'f', fr: 'la Croisée des Chemins', en: 'the Crossroads', es: 'la Encrucijada', pt: 'a Encruzilhada', de: ['die Wegkreuzung', 'der Wegkreuzung'] },
+    col: { g: 'm', fr: 'le Col de {R}', en: '{R} Pass', es: 'el Paso de {R}', pt: 'o Desfiladeiro de {R}', de: ['der Pass von {R}', 'dem Pass von {R}'] },
+    prairie: { g: 'f', fr: 'la Steppe de {R}', en: 'the {R} Steppe', es: 'la Estepa de {R}', pt: 'a Estepe de {R}', de: ['die Steppe von {R}', 'der Steppe von {R}'] },
     lac: { g: 'm', fr: 'le Lac de {R}', en: 'Lake {R}', es: 'el Lago de {R}', pt: 'o Lago de {R}', de: ['der See von {R}', 'dem See von {R}'] },
     colline: { g: 'f', fr: 'la Colline de {R}', en: '{R} Hill', es: 'la Colina de {R}', pt: 'a Colina de {R}', de: ['der Hügel von {R}', 'dem Hügel von {R}'] },
     moulin: { g: 'm', fr: 'le Moulin de {R}', en: '{R} Mill', es: 'el Molino de {R}', pt: 'o Moinho de {R}', de: ['die Mühle von {R}', 'der Mühle von {R}'], river: 1 },
@@ -2142,6 +2159,9 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
     gue: { g: 'm', fr: 'le Gué de {R}', en: '{R} Ford', es: 'el Vado de {R}', pt: 'o Vau de {R}', de: ['die Furt von {R}', 'der Furt von {R}'], river: 1 },
     pont_casse: { g: 'm', fr: 'le Pont Cassé', en: 'the Broken Bridge', es: 'el Puente Roto', pt: 'a Ponte Quebrada', de: ['die Brückenruine', 'der Brückenruine'], river: 1 }
   };
+  var ROOTS2 = ['Karsa', 'Hadrek', 'Tal', 'Orkhan', 'Temür', 'Sarai', 'Altan', 'Borte', 'Khulan', 'Nomin', 'Tarsk', 'Uzgen', 'Merkit', 'Dzagan', 'Yesug', 'Batnor', 'Kerel', 'Samark', 'Tövar', 'Ulaan', 'Zhemir', 'Qaraz', 'Ilkhar', 'Sogd', 'Naiman'];
+  var LAND2 = ['village', 'village', 'village', 'auberge', 'tour', 'fort', 'mine', 'ruines', 'source', 'carriere', 'pierres', 'croisee', 'lac', 'colline', 'col', 'prairie'];
+  var RIVERT2 = ['pont', 'gue', 'pont_casse'];
   var LAND = ['village', 'village', 'ferme', 'auberge', 'chapelle', 'abbaye', 'tannerie', 'tour', 'fort', 'mine', 'ruines', 'chene', 'cabane_bucheron', 'mare', 'source', 'carriere', 'pierres', 'croisee', 'lac', 'colline'];
   var RIVERT = ['moulin', 'pont', 'gue', 'pont_casse', 'moulin'];
   var RIVERS = [T('la Rivière Claire', 'the Clear River', 'el Río Claro', 'der Klare Fluss', 'o Rio Claro'), T('la Rivière Grise', 'the Grey River', 'el Río Gris', 'der Graue Fluss', 'o Rio Cinzento'),
@@ -2185,13 +2205,27 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
     if (w === 0) return f === .5 ? 'half a day' : (f === .25 ? 'a quarter of a day' : 'three quarters of a day');
     return u + (f === .5 ? ' and a half' : (f === .25 ? ' and a quarter' : (f === .75 ? ' and three quarters' : ''))) + (w === 1 ? ' day' : ' days');
   }
+  /* acte 2 : distances en lieues, par demi-lieue */
+  var NB = { fr: ['', 'une', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix', 'onze', 'douze', 'treize', 'quatorze'],
+    en: ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen'],
+    es: ['', 'una', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce', 'trece', 'catorce'],
+    de: ['', 'eine', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf', 'dreizehn', 'vierzehn'],
+    pt: ['', 'uma', 'duas', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'onze', 'doze', 'treze', 'catorze'] };
+  function lieues(n, l) {
+    var w = Math.floor(n), m = n - w === .5, b = NB[l][w] || String(w), un = w === 1;
+    if (l === 'fr') return b + (un ? ' lieue' : ' lieues') + (m ? ' et demie' : '');
+    if (l === 'en') return un && !m ? 'one league' : b + (m ? ' and a half' : '') + ' leagues';
+    if (l === 'es') return b + (un ? ' legua' : ' leguas') + (m ? ' y media' : '');
+    if (l === 'pt') return b + (un ? ' légua' : ' léguas') + (m ? ' e meia' : '');
+    return un ? (m ? 'anderthalb Meilen' : 'eine Meile') : b + (m ? 'einhalb' : '') + ' Meilen';
+  }
   function est(a) { return a.pl ? 'sont' : 'est'; }
   function isEn(a) { return a.pl ? 'are' : 'is'; }
 
   function textOf(st, P, R) {
     var a = st.a != null ? P[st.a] : null, b = st.b != null ? P[st.b] : null, fr, en;
     if (st.k === 'rel') {
-      var j = st.j != null ? (st.approx ? 'environ ' : '') + daysFr(st.j) : null, je = st.j != null ? (st.approx ? 'about ' : '') + daysEn(st.j) : null;
+      var j = st.j != null ? (st.approx ? 'environ ' : '') + (st.li ? lieues(st.li, 'fr') : daysFr(st.j)) : null, je = st.j != null ? (st.approx ? 'about ' : '') + (st.li ? lieues(st.li, 'en') : daysEn(st.j)) : null;
       if (st.near) { fr = cap1(a.fr) + ' ' + est(a) + ' tout près ' + b.de + '.'; en = cap1(a.en) + ' ' + isEn(a) + ' very close to ' + b.en + '.'; }
       else if (st.cap && j) {
         fr = cap1(a.fr) + ' ' + est(a) + ' ' + CAPFR_DE[st.cap] + ' ' + b.de + ', à ' + (st.jmin ? 'plus d’' : '') + j + '.';
@@ -2259,7 +2293,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
   }
   function textX(st, P, R, l) {
     var a = st.a != null ? P[st.a] : null, b = st.b != null ? P[st.b] : null, X = LX[l];
-    var j = st.j != null ? (st.approx ? { es: 'aproximadamente ', pt: 'cerca de ', de: 'etwa ' }[l] : '') + daysX(st.j, l) : null;
+    var j = st.j != null ? (st.approx ? { es: 'aproximadamente ', pt: 'cerca de ', de: 'etwa ' }[l] : '') + (st.li ? lieues(st.li, l) : daysX(st.j, l)) : null;
     var more = st.jmin ? { es: 'más de ', pt: 'mais de ', de: 'mehr als ' }[l] : '';
     if (l === 'de') {
       var vb = function (o) { return o.pl ? 'liegen' : 'liegt'; }, A = a ? cap1(a.gn) + ' ' + vb(a) : '';
@@ -2323,6 +2357,11 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
     ['hugo', '🪓', 'Hugo', 'Bûcheron', 'Woodcutter', 'Leñador', 'Holzfäller', 'Lenhador'], ['odile', '👵', 'Odile', 'Voisine', 'Neighbour', 'Vecina', 'Nachbarin', 'Vizinha'],
     ['morgane', '🔮', 'Morgane', 'Herboriste', 'Herbalist', 'Herbolaria', 'Kräuterfrau', 'Herbolária']
   ];
+  /* acte 2 : quatre témoins de Karsa, qui comptent en lieues, et quelques gens du royaume */
+  var ETRANGERS = { saina: 1, ostrik: 1, kesh: 1, oumak: 1 };
+  var WIT2 = [['saina', '🐎', 'Saïna', 'Nomade', 'Nomad', 'Nómada', 'Nomadin', 'Nômade'], ['ostrik', '👮', 'Ostrik', 'Douanier', 'Customs officer', 'Aduanero', 'Zöllner', 'Fiscal da alfândega'],
+    ['kesh', '🐪', 'Kesh', 'Chamelier', 'Camel driver', 'Camellero', 'Kameltreiber', 'Cameleiro'], ['oumak', '🔮', 'Oumak', 'Devin', 'Seer', 'Adivino', 'Seher', 'Vidente']
+  ].concat(WIT.filter(function (w) { return ['rufus', 'marcos', 'brigitte', 'tom', 'pip'].indexOf(w[0]) >= 0; }));
   var TRAIT_OK = [T('Parle peu, mais juste.', 'Says little, but says it right.', 'Habla poco, pero con acierto.', 'Spricht wenig, aber treffend.', 'Fala pouco, mas com acerto.'),
     T('Connaît le pays par cœur.', 'Knows the land by heart.', 'Conoce la tierra de memoria.', 'Kennt das Land in- und auswendig.', 'Conhece a terra de cor.'),
     T('A sillonné chaque chemin.', 'Has walked every path.', 'Ha recorrido cada camino.', 'Ist jeden Weg gegangen.', 'Já percorreu cada caminho.'),
@@ -2341,6 +2380,14 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
     T('« Un seigneur me réclame cette contrée. Avant de la lui céder, je veux savoir ce qu’elle contient. »', '"A lord claims this region from me. Before I grant it, I want to know what it holds."', '«Un señor me reclama esta comarca. Antes de cedérsela, quiero saber qué contiene.»', '„Ein Fürst fordert dieses Gebiet von mir. Bevor ich es ihm überlasse, will ich wissen, was darin liegt.“', '“Um senhor reivindica esta região. Antes de cedê-la, quero saber o que ela contém.”'),
     T('« On raconte tout et son contraire sur ce pays. Démêlez le vrai du faux. »', '"People say all sorts of things about this land. Sort the true from the false."', '«De esta tierra se cuenta una cosa y la contraria. Separe lo verdadero de lo falso.»', '„Über dieses Land erzählt man alles und das Gegenteil. Trennen Sie Wahres von Falschem.“', '“Dizem de tudo sobre esta terra, e o contrário também. Separe o verdadeiro do falso.”')
   ];
+  var KING2 = [
+    T('« Mes cavaliers connaissent cette terre, mais aucun ne sait la dessiner. À vous. »', '"My riders know this land, but none of them can draw it. Over to you."', '«Mis jinetes conocen esta tierra, pero ninguno sabe dibujarla. Le toca a usted.»', '„Meine Reiter kennen dieses Land, doch keiner kann es zeichnen. Jetzt sind Sie dran.“', '“Meus cavaleiros conhecem esta terra, mas nenhum sabe desenhá-la. É com você.”'),
+    T('« Les caravanes partent demain. Il me faut cette carte avant elles. »', '"The caravans leave tomorrow. I need this map before they do."', '«Las caravanas salen mañana. Necesito este mapa antes que ellas.»', '„Die Karawanen ziehen morgen los. Ich brauche diese Karte vorher.“', '“As caravanas partem amanhã. Preciso deste mapa antes delas.”'),
+    T('« Ici, chacun compte à sa façon. Remettez-moi tout cela d’accord. »', '"Everyone here counts in their own way. Make it all agree for me."', '«Aquí cada cual cuenta a su manera. Póngalo todo de acuerdo.»', '„Hier rechnet jeder auf seine Weise. Bringen Sie das für mich in Einklang.“', '“Aqui cada um conta do seu jeito. Ponha tudo de acordo para mim.”')
+  ];
+  var OUTRO2 = [T('La Khatoun roule ta carte dans son étui de cuir.', 'The Khatun rolls your map into her leather case.', 'La Jatún enrolla tu mapa en su estuche de cuero.', 'Die Khatun rollt deine Karte in ihr Lederfutteral.', 'A Khatun enrola seu mapa no estojo de couro.'),
+    T('Les caravanes ne se perdront plus.', 'The caravans will no longer get lost.', 'Las caravanas ya no se perderán.', 'Die Karawanen werden sich nicht mehr verirren.', 'As caravanas não vão mais se perder.')];
+  var SCENES2 = ['contree9', 'contree10', 'contree11', 'contree12'];
   var OUTRO = [T('Une contrée de plus dans l’atlas du royaume.', 'One more region in the kingdom’s atlas.', 'Una comarca más en el atlas del reino.', 'Ein Gebiet mehr im Atlas des Königreichs.', 'Mais uma região no atlas do reino.'),
     T('Le roi range ta carte avec soin.', 'The king files your map with care.', 'El rey guarda tu mapa con cuidado.', 'Der König verwahrt deine Karte sorgfältig.', 'O rei guarda seu mapa com cuidado.'),
     T('Les messagers ne se perdront plus.', 'The messengers will no longer get lost.', 'Los mensajeros ya no se perderán.', 'Die Boten werden sich nicht mehr verirren.', 'Os mensageiros não vão mais se perder.')];
@@ -2356,8 +2403,8 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
     return best;
   }
 
-  function make(seed, diff) {
-    var D = DIFF[diff], R = rng(seed), i, j;
+  function make(seed, diff, acte) {
+    acte = acte || 1; var K2 = acte === 2, D = DIFF[diff], R = rng(K2 ? seed ^ 0x4b617273 : seed), i, j;
     function pick(a) { return a[Math.floor(R() * a.length)]; }
     function shuffle(a) { for (var k = a.length - 1; k > 0; k--) { var m = Math.floor(R() * (k + 1)), x = a[k]; a[k] = a[m]; a[m] = x; } return a; }
     var scale = 20;
@@ -2378,7 +2425,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
     var rpoly = river ? Core.toPts(river) : null;
 
     /* lieux : 2 sur la rivière (moyen et plus : 2, facile : 1-2), le reste à terre, loin de l'eau */
-    var places = [], used = {}, roots = shuffle(ROOTS.slice()), ri = 0, saints = shuffle(SAINTS.slice());
+    var places = [], used = {}, roots = shuffle((K2 ? ROOTS2 : ROOTS).slice()), ri = 0, saints = shuffle(SAINTS.slice());
     function okPos(x, y, minD) { for (var k = 0; k < places.length; k++) if (Math.hypot(places[k].x - x, places[k].y - y) < minD) return false; return true; }
     function mkName(type) {
       var tp = TYPES[type], fr = tp.fr, en = tp.en, es = tp.es, pt = tp.pt, dn = tp.de[0], dd = tp.de[1];
@@ -2388,17 +2435,17 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
       var o = T(fr, en, es, dn, pt); o.gd = dd; return o;
     }
     var nOnRiver = river ? (diff === 0 ? 1 + (R() < .5 ? 1 : 0) : 2) : 0;
-    var rtypes = shuffle(RIVERT.slice()), seen = {};
+    var rtypes = shuffle((K2 ? RIVERT2 : RIVERT).slice()), seen = {};
     for (i = 0; i < nOnRiver; i++) {
       for (var tries = 0; tries < 50; tries++) {
         var seg = 1 + Math.floor(R() * 2), tt = .2 + R() * .6, A = rpoly[seg], B = rpoly[seg + 1];
         var x = A.x + (B.x - A.x) * tt, y = A.y + (B.y - A.y) * tt;
         if (x < 10 || x > 90 || y < 10 || y > 90 || !okPos(x, y, D.minD)) continue;
-        var ty = rtypes.filter(function (q) { return !seen[q]; })[0] || 'moulin'; seen[ty] = 1;
+        var ty = rtypes.filter(function (q) { return !seen[q]; })[0] || (K2 ? 'pont' : 'moulin'); seen[ty] = 1;
         places.push({ x: Math.round(x), y: Math.round(y), type: ty, onRiver: true }); break;
       }
     }
-    var lt = shuffle(LAND.slice());
+    var lt = shuffle((K2 ? LAND2 : LAND).slice());
     for (var guard = 0; places.length < D.n && guard < 4000; guard++) {
       var px = 10 + R() * 80, py = 10 + R() * 80;
       if (!okPos(px, py, D.minD)) continue;
@@ -2407,7 +2454,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
       seen[tp2] = 1; lt.splice(lt.indexOf(tp2), 1);
       places.push({ x: Math.round(px), y: Math.round(py), type: tp2 });
     }
-    if (places.length < 4) return make(seed + 7919, diff);
+    if (places.length < 4) return make(seed + 7919, diff, acte);
     places.forEach(function (p, k) { p.id = 'p' + k; p.name = mkName(p.type); p.f = forms(p.name, TYPES[p.type].g); });
     var P = {}; places.forEach(function (p) { P[p.id] = p.f; });
     var rName = river ? pick(RIVERS) : null, RF = river ? riverForms(rName) : null;
@@ -2491,7 +2538,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
     }
 
     /* ───── répartition entre témoins ───── */
-    var who = shuffle(WIT.slice()).slice(0, D.wit + Math.min(wrongs.length, 1) - (wrongs.length ? 1 : 0) + (diff === 2 ? 1 : 0));
+    var who = shuffle((K2 ? WIT2 : WIT).slice()).slice(0, D.wit + Math.min(wrongs.length, 1) - (wrongs.length ? 1 : 0) + (diff === 2 ? 1 : 0));
     who = who.slice(0, Math.max(D.wit, wrongs.length + 2));
     var W = who.map(function (w) { return { id: w[0], emoji: w[1], name: T(w[2], w[2], w[2], w[2], w[2]), job: T(w[3], w[4], w[5], w[6], w[7]), statements: [], trait: pick(TRAIT_OK) }; });
     honest = shuffle(honest);
@@ -2505,19 +2552,31 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
       faulty.push(w.id);
       w.ask = { st: JSON.parse(JSON.stringify(wq.fix)), reply: null, fixFor: true };
     });
+    /* acte 2 : les gens de Karsa comptent en lieues (3 pour une journée), arrondies à la demi-lieue */
+    function enLieues(st, w) {
+      if (!K2 || !w || !ETRANGERS[w.id] || st.k !== 'rel' || st.j == null) return st;
+      var q = st.approx ? 1 : 2, juste = st.wrong ? st.j : Core.dist(pos(st.a), pos(st.b)) / scale, n = Math.round(juste * 3 * q) / q, x = JSON.parse(JSON.stringify(st));
+      x.j = n / 3; x.li = n; return n >= 1 && holds(x) === !st.wrong ? x : st;
+    }
     /* jeton Question : une précision exacte (distance) sur un lieu dont le témoin parle déjà */
     W.forEach(function (w) {
-      if (w.ask) { var fs = w.ask.st; fs.exact = true; delete fs.approx; w.ask = { st: fs, reply: replyT({ fr: 'Je me suis peut-être trompé… Non, attends : ', en: 'I may have been wrong… No, wait: ', es: 'Quizá me equivoqué… No, espera: ', de: 'Vielleicht habe ich mich geirrt … Nein, warte: ', pt: 'Talvez eu tenha me enganado… Não, espera: ' }, textOf(fs, P, RF)) }; return; }
+      if (w.ask) { var fs = w.ask.st; fs.exact = true; delete fs.approx; fs = enLieues(fs, w); w.ask = { st: fs, reply: replyT({ fr: 'Je me suis peut-être trompé… Non, attends : ', en: 'I may have been wrong… No, wait: ', es: 'Quizá me equivoqué… No, espera: ', de: 'Vielleicht habe ich mich geirrt … Nein, warte: ', pt: 'Talvez eu tenha me enganado… Não, espera: ' }, textOf(fs, P, RF)) }; return; }
       var mine = w.statements.filter(function (s) { return s.k === 'rel'; })[0];
       var src = mine ? { a: mine.a, b: mine.b } : { a: pick(ids), b: pick(ids) };
       if (src.a === src.b) src.b = ids[(+src.a.slice(1) + 1) % ids.length];
       var d = Core.dist(pos(src.a), pos(src.b)) / scale, jj = Math.max(.25, Math.round(d * 4) / 4);
       var ex = { k: 'rel', a: src.a, b: src.b, j: jj, exact: true, tolRel: .2 };
       if (!holds(ex)) ex = relFull(src.a, src.b) || ex;
+      if (K2) {   /* la précision apprend toujours quelque chose : deux lieux dont personne n'a encore donné l'écart */
+        var siens = []; w.statements.forEach(function (s) { Core.needs(s).places.forEach(function (x) { if (siens.indexOf(x) < 0) siens.push(x); }); });
+        var neuf = null; siens.forEach(function (x) { ids.forEach(function (o) { if (neuf || o === x) return; var st = relDist(x, o); if (st && holds(st) && !usedKey[pairKey(st)]) neuf = st; }); });
+        if (neuf) { usedKey[pairKey(neuf)] = 1; ex = { k: 'rel', a: neuf.a, b: neuf.b, j: neuf.j, exact: true, tolRel: .2 }; }
+      }
+      ex = enLieues(ex, w);
       w.ask = { st: ex, reply: replyT({ fr: 'Pour être précis : ', en: 'To be precise: ', es: 'Para ser exactos: ', de: 'Um genau zu sein: ', pt: 'Para ser preciso: ' }, textOf(ex, P, RF)) };
     });
     W.forEach(function (w) {
-      w.statements.forEach(function (st) { st.text = textOf(st, P, RF); });
+      w.statements = w.statements.map(function (st) { st = enLieues(st, w); st.text = textOf(st, P, RF); return st; });
       w.ask.st.text = textOf(w.ask.st, P, RF);
     });
     W = W.filter(function (w) { return w.statements.length; });
@@ -2550,15 +2609,16 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
     }
     var tr = roots[ri++ % roots.length];
     var L = {
-      id: 'g' + diff + '-' + seed, gen: { seed: seed, diff: diff }, scene: pick(SCENES),
+      id: 'g' + diff + '-' + seed, gen: { seed: seed, diff: diff }, scene: pick(K2 ? SCENES2 : SCENES),
       title: pick([T('Les Terres de ' + tr, 'The Lands of ' + tr, 'Las Tierras de ' + tr, 'Die Lande von ' + tr, 'As Terras de ' + tr), T('La Marche de ' + tr, 'The March of ' + tr, 'La Marca de ' + tr, 'Die Mark ' + tr, 'A Marca de ' + tr),
         T('Le Pays de ' + tr, 'The Country of ' + tr, 'El País de ' + tr, 'Das Land ' + tr, 'O País de ' + tr), T('Le Val de ' + tr, 'The Vale of ' + tr, 'El Valle de ' + tr, 'Das Tal von ' + tr, 'O Vale de ' + tr)]),
       scale: scale, tol: D.tol, tokens: { ask: D.tokens.ask, scout: D.tokens.scout },
-      king: pick(KING), hint: hint, terrain: terrain,
+      king: pick(K2 ? KING2 : KING), hint: hint, terrain: terrain,
       places: places.map(function (p) { return { id: p.id, type: p.type, name: T(p.name.fr, p.name.en, p.name.es, p.name.de, p.name.pt), truth: [p.x, p.y] }; }),
       paths: river ? [{ id: 'riviere', type: 'river', name: T(cap1(rName.fr), cap1(rName.en), cap1(rName.es), cap1(rName.de), cap1(rName.pt)), truth: river.map(function (q) { return [Math.round(q[0]), Math.round(q[1])]; }) }] : [],
-      witnesses: W, faulty: faulty, scouts: scouts, outro: pick(OUTRO), note: pick(NOTE)
+      witnesses: W, faulty: faulty, scouts: scouts, outro: pick(K2 ? OUTRO2 : OUTRO), note: pick(NOTE)
     };
+    if (K2) { L.act = 2; L.leagues = true; L.id = 'k' + diff + '-' + seed; }
     /* contrôle au solveur : si une carte qui respecte tous les indices vrais peut encore être loin de la vérité,
        on ajoute un témoignage de plus (pris dans la réserve) et on recommence */
     var reserve = spare.filter(function (st) { return honest.indexOf(st) < 0; });
@@ -2570,8 +2630,10 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
         if (cand.length) { reserve.unshift(cand[0]); usedKey[pairKey(cand[0])] = 1; ri2 = 0; } }
       var add = ri2 >= 0 ? reserve.splice(ri2, 1)[0] : reserve.shift(); if (!add) break;
       var tgt = W.filter(function (w) { return faulty.indexOf(w.id) < 0; }).sort(function (m, n) { return m.statements.length - n.statements.length; })[0];
-      add = JSON.parse(JSON.stringify(add)); add.text = textOf(add, P, RF); tgt.statements.push(add);
+      add = enLieues(JSON.parse(JSON.stringify(add)), tgt); add.text = textOf(add, P, RF); tgt.statements.push(add);
     }
+    var vrai = { pos: pos, path: function () { return Core.toPts(L.paths[0].truth); }, scale: scale, witness: {} };   /* rivière arrondie, telle que le jeu la connaît */
+    if (K2 && W.some(function (w) { return w.statements.concat([w.ask.st]).some(function (st) { return (Core.evalStatement(st, vrai).status === 'ok') === !!st.wrong; }); })) return make(seed + 7919, diff, acte);   /* un indice ambigu : on retire une autre carte */
     return L;
   }
 
@@ -2616,7 +2678,9 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
     fr: {
       title: 'Le Cartographe', titleA: 'Le', titleB: 'Cartographe',
       tagline: 'Dessine le monde, un témoignage à la fois.',
-      version: 'v2.2',
+      version: 'v2.3',
+      /* carte du monde et achat des actes */
+      worldTitle: 'Carte du monde', finishAct: 'Finis l’acte {n} pour écarter les nuages.', buyAct2: 'Huit contrées au-delà du col, où l’on compte en lieues. La Khatoun sait quelle route Orlan a prise.', buyAct3: 'Huit contrées déjà dessinées par Orlan, avec des erreurs à retrouver.', buyAct4: 'Huit contrées où la boussole s’affole. Au bout, Orlan.', buyDaily: 'L’achat ouvre aussi une contrée du jour propre à cet acte.', buyOne: 'Cet acte seulement', buyAll: 'Jeu complet', buyAllSub: 'Actes II, III et IV', playFirst: 'Jouer la première contrée', seeMap: 'Revoir la première contrée', buyTest: 'Version d’essai : l’achat est simulé, rien n’est débité.', buyOnce: 'Un seul paiement, pour toujours.', restore: 'Restaurer mes achats', notNow: 'Plus tard', nothingRestored: 'Aucun achat à restaurer.', actOpen: 'L’acte {n} est ouvert !', buyFail: 'L’achat n’a pas abouti. Rien n’a été débité.', needAct: 'La suite de l’acte {n} est à débloquer.', unlockAct: 'Débloquer l’acte {n}', dailyTitle2: 'Contrée du jour de Karsa',
       openAtlas: 'Ouvrir l’Atlas', resumeMap: 'Continuer la carte en cours', dailyLater: 'après la première contrée',
       /* acte 2 : la Khatoun commande */
       story: 'Histoire',
@@ -2776,7 +2840,9 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
     en: {
       title: 'The Cartographer', titleA: 'The', titleB: 'Cartographer',
       tagline: 'Draw the world, one testimony at a time.',
-      version: 'v2.2',
+      version: 'v2.3',
+      /* carte du monde et achat des actes */
+      worldTitle: 'World map', finishAct: 'Finish act {n} to clear the clouds.', buyAct2: 'Eight regions beyond the pass, where people count in leagues. The Khatun knows which road Orlan took.', buyAct3: 'Eight regions already drawn by Orlan, with mistakes to track down.', buyAct4: 'Eight regions where the compass goes wild. At the end, Orlan.', buyDaily: 'Buying it also opens a daily region just for this act.', buyOne: 'This act only', buyAll: 'Full game', buyAllSub: 'Acts II, III and IV', playFirst: 'Play the first region', seeMap: 'See the first region again', buyTest: 'Trial version: the purchase is simulated, nothing is charged.', buyOnce: 'One payment, yours forever.', restore: 'Restore my purchases', notNow: 'Later', nothingRestored: 'No purchase to restore.', actOpen: 'Act {n} is open!', buyFail: 'The purchase did not go through. Nothing was charged.', needAct: 'The rest of act {n} has to be unlocked.', unlockAct: 'Unlock act {n}', dailyTitle2: 'Daily region of Karsa',
       openAtlas: 'Open the Atlas', resumeMap: 'Continue the current map', dailyLater: 'after the first region',
       /* acte 2 : la Khatoun commande */
       story: 'Story',
@@ -2998,7 +3064,9 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
   var ui = {
       title: 'El Cartógrafo', titleA: 'El', titleB: 'Cartógrafo',
       tagline: 'Dibuja el mundo, un testimonio cada vez.',
-      version: 'v2.2',
+      version: 'v2.3',
+      /* carte du monde et achat des actes */
+      worldTitle: 'Mapa del mundo', finishAct: 'Termina el acto {n} para despejar las nubes.', buyAct2: 'Ocho comarcas más allá del paso, donde se cuenta en leguas. La Jatún sabe qué camino tomó Orlan.', buyAct3: 'Ocho comarcas ya dibujadas por Orlan, con errores por descubrir.', buyAct4: 'Ocho comarcas donde la brújula enloquece. Al final, Orlan.', buyDaily: 'La compra abre también una comarca del día propia de este acto.', buyOne: 'Solo este acto', buyAll: 'Juego completo', buyAllSub: 'Actos II, III y IV', playFirst: 'Jugar la primera comarca', seeMap: 'Volver a ver la primera comarca', buyTest: 'Versión de prueba: la compra es simulada, no se cobra nada.', buyOnce: 'Un solo pago, para siempre.', restore: 'Restaurar mis compras', notNow: 'Más tarde', nothingRestored: 'No hay compras que restaurar.', actOpen: '¡El acto {n} está abierto!', buyFail: 'La compra no se completó. No se ha cobrado nada.', needAct: 'El resto del acto {n} está por desbloquear.', unlockAct: 'Desbloquear el acto {n}', dailyTitle2: 'Comarca del día de Karsa',
       openAtlas: 'Abrir el Atlas', resumeMap: 'Continuar el mapa en curso', dailyLater: 'tras la primera comarca',
       /* acte 2 : la Khatoun commande */
       story: 'Historia',
@@ -3699,7 +3767,9 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
   var ui = {
       title: 'Der Kartograf', titleA: 'Der', titleB: 'Kartograf',
       tagline: 'Zeichne die Welt, Zeugenaussage für Zeugenaussage.',
-      version: 'v2.2',
+      version: 'v2.3',
+      /* carte du monde et achat des actes */
+      worldTitle: 'Weltkarte', finishAct: 'Schließe Akt {n} ab, um die Wolken zu vertreiben.', buyAct2: 'Acht Gebiete jenseits des Passes, wo man in Meilen rechnet. Die Khatun weiß, welchen Weg Orlan nahm.', buyAct3: 'Acht Gebiete, die Orlan schon gezeichnet hat, mit Fehlern, die du finden musst.', buyAct4: 'Acht Gebiete, in denen der Kompass verrücktspielt. Am Ende: Orlan.', buyDaily: 'Der Kauf öffnet auch ein eigenes Gebiet des Tages für diesen Akt.', buyOne: 'Nur dieser Akt', buyAll: 'Komplettes Spiel', buyAllSub: 'Akte II, III und IV', playFirst: 'Erstes Gebiet spielen', seeMap: 'Erstes Gebiet ansehen', buyTest: 'Testversion: Der Kauf ist simuliert, es wird nichts abgebucht.', buyOnce: 'Einmal zahlen, für immer behalten.', restore: 'Käufe wiederherstellen', notNow: 'Später', nothingRestored: 'Keine Käufe zum Wiederherstellen.', actOpen: 'Akt {n} ist offen!', buyFail: 'Der Kauf wurde nicht abgeschlossen. Es wurde nichts abgebucht.', needAct: 'Der Rest von Akt {n} muss freigeschaltet werden.', unlockAct: 'Akt {n} freischalten', dailyTitle2: 'Gebiet des Tages in Karsa',
       openAtlas: 'Atlas öffnen', resumeMap: 'Aktuelle Karte fortsetzen', dailyLater: 'nach dem ersten Gebiet',
       /* acte 2 : la Khatoun commande */
       story: 'Geschichte',
@@ -4400,7 +4470,9 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
   var ui = {
       title: 'O Cartógrafo', titleA: 'O', titleB: 'Cartógrafo',
       tagline: 'Desenhe o mundo, um depoimento de cada vez.',
-      version: 'v2.2',
+      version: 'v2.3',
+      /* carte du monde et achat des actes */
+      worldTitle: 'Mapa do mundo', finishAct: 'Termine o ato {n} para afastar as nuvens.', buyAct2: 'Oito regiões além do desfiladeiro, onde se conta em léguas. A Khatun sabe que estrada Orlan tomou.', buyAct3: 'Oito regiões já desenhadas por Orlan, com erros a descobrir.', buyAct4: 'Oito regiões onde a bússola enlouquece. No fim, Orlan.', buyDaily: 'A compra também abre uma região do dia só deste ato.', buyOne: 'Só este ato', buyAll: 'Jogo completo', buyAllSub: 'Atos II, III e IV', playFirst: 'Jogar a primeira região', seeMap: 'Rever a primeira região', buyTest: 'Versão de teste: a compra é simulada, nada é cobrado.', buyOnce: 'Um só pagamento, para sempre.', restore: 'Restaurar minhas compras', notNow: 'Mais tarde', nothingRestored: 'Nenhuma compra para restaurar.', actOpen: 'O ato {n} está aberto!', buyFail: 'A compra não foi concluída. Nada foi cobrado.', needAct: 'O resto do ato {n} precisa ser desbloqueado.', unlockAct: 'Desbloquear o ato {n}', dailyTitle2: 'Região do dia de Karsa',
       openAtlas: 'Abrir o Atlas', resumeMap: 'Continuar o mapa em andamento', dailyLater: 'depois da primeira região',
       /* acte 2 : la Khatoun commande */
       story: 'História',
@@ -5435,6 +5507,17 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
         ['village', 14, 46, 9], ['village', 46, 42, 9], ['colline', 12, 62, 9], ['prairie', 44, 60, 9], ['source', 22, 38, 8]
       ] }
   ] };
+  /* la carte du monde, entre l'accueil et l'atlas : un territoire par acte (x, y : son cœur, où s'accroche son nom).
+     decor : ce qu'on y voit une fois les nuages partis ; nuees : les nuages qui le cachent avant, [x, y, taille] */
+  Royaume.monde = { act: 0, image: 'mappemonde', mer: 'mer', W: 100, H: 128, actes: [
+    { act: 1, x: 36, y: 24, decor: [['chateau', 36, 34, 16], ['moulin', 17, 20, 10], ['foret_sombre', 21, 32, 9], ['bois_clair', 50, 18, 9], ['village', 53, 31, 9], ['phare', 62, 13, 9], ['colline', 32, 11, 9]] },
+    { act: 2, x: 30, y: 65, decor: [['montagne', 14, 51, 11], ['montagne', 44, 50, 11], ['col', 30, 52, 11], ['monde.yourte', 26, 72, 13], ['pierres', 42, 77, 11], ['monde.yourte', 14, 66, 9], ['tour', 45, 65, 9]],
+      nuees: [[12, 53, 34], [34, 51, 36], [47, 56, 30], [10, 64, 32], [28, 64, 38], [45, 67, 34], [16, 75, 34], [36, 77, 36], [25, 84, 30]] },
+    { act: 3, x: 77, y: 64, decor: [['mine', 70, 52, 11], ['abbaye', 78, 70, 14], ['marais', 88, 58, 10], ['foret_sombre', 67, 75, 10], ['moulin', 88, 79, 10]],
+      nuees: [[68, 47, 32], [86, 50, 34], [75, 56, 36], [90, 62, 32], [68, 66, 34], [82, 71, 38], [70, 79, 34], [88, 83, 32]] },
+    { act: 4, x: 52, y: 106, decor: [['montagne', 34, 112, 13], ['montagne', 46, 117, 13], ['montagne', 62, 116, 13], ['val_perdu', 52, 106, 15], ['chene', 68, 103, 10], ['colline', 36, 101, 10]],
+      nuees: [[30, 97, 34], [52, 95, 38], [73, 98, 34], [24, 107, 34], [44, 107, 40], [66, 108, 38], [80, 110, 30], [34, 117, 36], [56, 118, 38], [74, 118, 32]] }
+  ] };
   Royaume.feuille = function (act) { return Royaume.feuilles.filter(function (f) { return f.act === act; })[0] || Royaume.feuilles[0]; };
   if (typeof module !== 'undefined' && module.exports) module.exports = Royaume;
   else root.Royaume = Royaume;
@@ -5481,7 +5564,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
       ]
     },
     2: {
-      scene: 'voyageurs', musique: 'fin-publier',
+      scene: 'contree9', musique: 'fin-publier',
       emoji: '👸', chef: { calme: 'khatoun', content: 'khatoun_contente', ravi: 'khatoun_ravie', severe: 'khatoun_severe', furieux: 'khatoun_severe' },
       titre: { fr: 'Les Lieues du Nord', en: 'The Northern Leagues', es: 'Las Leguas del Norte', de: 'Die Meilen des Nordens', pt: 'As Léguas do Norte' },
       intro: {
@@ -5516,6 +5599,31 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
   if (typeof module !== 'undefined' && module.exports) module.exports = Histoires;
   else root.Histoires = Histoires;
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
+/* Le Cartographe — achats des actes (un seul paiement chacun, sans abonnement).
+   Achats.acheter(produit) → Promise([produits possédés]) ; Achats.restaurer() → pareil ; Achats.prix(produit) → texte.
+   Appli Android : l'extension Play Billing « CartoBilling » (à écrire sur le modèle d'OxyBilling) répond à
+     details({ ids }) → { produits: [{ id, prix }] },  buy({ id }) → { possedes: [id] },  restore() → { possedes: [id] }.
+   Sans elle, l'appli refuse l'achat : rien ne se débloque gratuitement. Sur le web, l'achat est simulé (version d'essai). */
+(function (root) {
+  'use strict';
+  var PRIX = { acte_2: .99, acte_3: .99, acte_4: .99, pack_actes: 1.99 }, lus = {};
+  function ext() { var C = root.Capacitor; return C && C.Plugins && C.Plugins.CartoBilling || null; }
+  function demande(nom, arg) {
+    var e = ext(); if (!e) return Promise.reject(new Error('boutique indisponible'));
+    return e[nom](arg || {}).then(function (r) { return r && r.possedes || []; });
+  }
+  var Achats = {
+    essai: !root.APPLI,
+    produit: function (acte) { return 'acte_' + acte; }, PACK: 'pack_actes',
+    prix: function (id, langue) { if (lus[id]) return lus[id]; try { return new Intl.NumberFormat(langue || 'fr', { style: 'currency', currency: 'EUR' }).format(PRIX[id]); } catch (e) { return PRIX[id] + ' €'; } },
+    lire: function () { var e = ext(); if (!e) return Promise.resolve(); return e.details({ ids: Object.keys(PRIX) }).then(function (r) { (r.produits || []).forEach(function (p) { lus[p.id] = p.prix; }); }, function () {}); },
+    acheter: function (id) { return Achats.essai ? Promise.resolve([id]) : demande('buy', { id: id }); },
+    restaurer: function () { return Achats.essai ? Promise.resolve([]) : demande('restore'); }
+  };
+  root.Achats = Achats;
+})(window);
 
 ;
 /* Le Cartographe — peint la feuille d'une contrée : papier, lavis d'aquarelle, courbes de niveau, cadre gradué.
@@ -6001,6 +6109,7 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
     var ch = false, id;
     if (r.core && (r.core.t || 0) > (save.t || 0)) {
       ['settings', 'notes', 'tutDone', 'started', 'histoires'].forEach(function (k) { if (r.core[k] !== undefined) save[k] = r.core[k]; });
+      Object.keys(r.core.achats || {}).forEach(function (k) { save.achats = save.achats || {}; save.achats[k] = true; });
       ch = true;
     }
     if (r.free) { save.free = save.free || { maps: [], seq: 0 }; save.free.seq = Math.max(save.free.seq || 0, r.free.seq || 0); save.free.del = (save.free.del || []).concat((r.free.del || []).filter(function (x) { return (save.free.del || []).indexOf(x) < 0; })); }
@@ -6014,14 +6123,14 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
     save.free.maps.sort(function (a, b) { return (b.t || 0) - (a.t || 0); });
     if (ch) {
       persistNow();
-      if (S.screen === 'title') { buildTitle(); go('title'); } else if (S.screen === 'atlas') renderAtlas(); else if (S.screen === 'free') buildFreeList(); else if (S.screen === 'jours') listeJours();
+      if (S.screen === 'title') { buildTitle(); go('title'); } else if (S.screen === 'monde') renderMonde(); else if (S.screen === 'atlas') renderAtlas(); else if (S.screen === 'free') buildFreeList(); else if (S.screen === 'jours') listeJours();
       applySettings();
     }
   }
 
   /* ───────────── état ───────────── */
   var S = {
-    screen: 'title', levelIdx: 0, level: null, phase: 'play',
+    screen: 'title', base: 'monde', joursActe: 1, levelIdx: 0, level: null, phase: 'play',
     placed: {}, drawn: {}, asked: {}, scoutsUsed: 0, suspects: {}, pins: {},
     mode: 'move', activePath: null, armed: null, main: null, cur: 0, inv: false, relief: false, undo: [], tut: null, result: null, tournee: false, detailOpen: false,
     free: null, freeTab: 'stamps', resultView: 'final', brush: null, brushKey: '', brushSize: 6, freePath: null
@@ -6099,7 +6208,7 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
     if (mus.once && mus.once.excl) return null;                       /* morceau de fin : seul sur scène */
     var s = S.screen;
     if (s === 'title') return mpick(['titre']);
-    if (s === 'atlas' || s === 'briefing' || s === 'jours' || s === 'histoire') return mpick(['atlas', 'titre']);
+    if (s === 'monde' || s === 'atlas' || s === 'briefing' || s === 'jours' || s === 'histoire') return mpick(['atlas', 'titre']);
     if (s === 'free') return mpick(['libre', 'atlas', 'titre']);
     if (s === 'game' && S.level) return S.free ? mpick(['libre']) : (S.level.tuto ? mpick(['atlas', 'titre']) : mpick(['c' + (S.level.gen ? 1 + S.level.gen.seed % 8 : S.level.id)]));
     return null;
@@ -6236,8 +6345,13 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
   }
 
   /* ───────────── notes de mise à jour (la plus récente en premier) ───────────── */
-  var VERSION = '2.2';
+  var VERSION = '2.3';
   var PATCH_NOTES = [
+    {
+      v: '2.3', d: ['2 janvier 2027', '2 January 2027'],
+      fr: ['« Ouvrir l’Atlas » mène à la carte du monde : chaque acte y a son territoire. Les actes à venir sont sous les nuages.', 'L’acte II a son cadenas : on l’ouvre avec l’acte ou le jeu complet, et sa première contrée est offerte.', 'L’acte II a sa propre contrée du jour, comptée en lieues.', 'La Khatoun, les gens de Karsa et les lieux de l’acte II ont leurs dessins.'],
+      en: ['“Open the Atlas” now leads to the world map, where each act has its own land. Acts still to come lie under the clouds.', 'Act II has a padlock: open it with the act or the full game, and its first region is free.', 'Act II has its own daily region, measured in leagues.', 'The Khatun, the people of Karsa and the places of act II now have their own artwork.']
+    },
     {
       v: '2.2', d: ['2 janvier 2027', '2 January 2027'],
       fr: ['Accueil : « Ouvrir l’Atlas » devient le bouton principal, suivi de la contrée du jour avec sa date.', '« Continuer la carte en cours » n’apparaît que si tu as déjà commencé une carte.', 'Autour de la carte d’accueil : navires, serpent de mer et oiseaux pour le royaume, yourtes et montagnes pour Karsa.'],
@@ -6322,12 +6436,13 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
   }
 
   /* ───────────── navigation ───────────── */
-  var ECRANS = ['title', 'atlas', 'briefing', 'free', 'jours', 'histoire', 'game'];
+  var ECRANS = ['title', 'monde', 'atlas', 'briefing', 'free', 'jours', 'histoire', 'game'];
   function montreEcran(name) { if (name !== 'game') oteMarques(); S.screen = name; ECRANS.forEach(function (n) { $('#' + n).classList.toggle('on', n === name); }); }
   function go(name, ms) {
     if (name !== 'game') { VIT = null; clearInterval(tutTimer); tutTimer = null; }
     if (name === 'title') { buildTitle(); vitrineTitre(); }
-    montreEcran(name);
+    montreEcran(name); if (name === 'monde' || name === 'atlas') S.base = name;   /* où l'on revient en quittant une carte */
+    if (name === 'monde') renderMonde();
     if (name === 'atlas') renderAtlas();
     if (name === 'free') buildFreeList();
     if (name === 'jours') listeJours();
@@ -6343,6 +6458,7 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
     var r, m, w = window.innerWidth, ht = window.innerHeight;
     if (S.screen === 'title') return GRAND.matches ? { px: Math.min(w * .52, ht * .86), pitch: 34, az: -.38, cx: w * .67, cy: ht * .63, x: 50, y: 48, k: 1 } : { px: Math.max(w * 1.12, ht * .5), pitch: 36, az: -.38, cx: w * .5, cy: ht * .585, x: 50, y: 50, k: 1 };
     if (S.screen === 'atlas') { r = rect($('#a-stage')); return { px: Math.min(r.width * (GRAND.matches ? .84 : 1.02), r.height * 1.25), pitch: 50, cx: r.left + r.width / 2, cy: r.top + r.height * .56, x: 50, y: atl.y, k: 1 }; }
+    if (S.screen === 'monde') { r = rect($('#m-stage')); return { px: Math.min(r.width * .88, r.height * .74), pitch: 70, cx: r.left + r.width / 2, cy: r.top + r.height * .5, x: 50, y: 61, k: 1 }; }
     if (S.screen === 'briefing') { r = rect($('#l-stage')); return { px: Math.min(r.width * .76, r.height * 1.1), pitch: 40, az: .3, cx: r.left + r.width / 2, cy: r.top + r.height * .54, x: 50, y: 50, k: 1 }; }
     if (S.screen !== 'game') return null;
     if (S.phase === 'result') return vueVerdict();
@@ -6367,7 +6483,7 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
     var v = vueDe(); if (!v) return Promise.resolve();
     W3.derive = S.screen === 'title' ? .09 : (S.screen === 'briefing' ? .05 : (S.screen === 'game' && S.phase === 'result' && S.resultView === 'final' ? .06 : 0));
     W3.ciel(S.screen === 'title');
-    synchro(); return W3.va(S.screen === 'atlas' ? W3.roys[atl.act] : W3.val, v, ms);
+    synchro(); return W3.va(S.screen === 'atlas' ? W3.roys[atl.act] : (S.screen === 'monde' ? W3.roys[0] : W3.val), v, ms);
   }
   /* phrase trop longue pour sa carte : un cran plus petit, puis deux, puis lignes serrées ; au-delà, elle défile */
   function ajuste() {
@@ -6414,7 +6530,7 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
   function bandeaux() { $('#game').classList.toggle('zoome', zoom.z > 1.01 && !S.relief && S.phase === 'play'); }
   function synchro() {
     bandeaux();
-    var V = scene(); if (!V || !W3 || S.screen === 'atlas' || S.screen === 'free' || S.screen === 'jours') return;
+    var V = scene(); if (!V || !W3 || S.screen === 'atlas' || S.screen === 'monde' || S.screen === 'free' || S.screen === 'jours') return;
     var L = V.level; pinceau(L, V.fini, V.strokes, L.free ? S.free.cur.id + ':' + V.strokes.length + ':' + JSON.stringify(V.strokes[V.strokes.length - 1] || 0).length : '');
     if (posesDe !== String(L.id)) { Object.keys(poses).forEach(function (id) { W3.ote(W3.val, poses[id]); }); poses = {}; posesDe = String(L.id); }
     var T = tailleTampon(L), id;
@@ -6471,9 +6587,9 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
       h('p', { text: t('tagline') })
     ]));
     var d = new Date(), fait = save.explore.daily[Gen.dailySeed()], ouvert = exploreUnlocked(), c = carteEnCours();
-    var jour = h('button', { class: 'btn', id: 'btn-jour0', disabled: ouvert ? null : true, onclick: function () { audio(); sfx('pick'); if (fait) go('jours'); else openDaily(); } }, [
+    var jour = h('button', { class: 'btn', id: 'btn-jour0', disabled: ouvert ? null : true, onclick: function () { audio(); sfx('pick'); S.joursActe = 1; if (fait) go('jours'); else openDaily(); } }, [
       h('span', { text: t('dailyTitle') + ' (' + d.toLocaleDateString(I.locale(), { day: '2-digit', month: '2-digit', year: 'numeric' }) + ')' }), fait ? etoiles(fait.stars) : (ouvert ? null : h('small', { text: t('dailyLater') }))]);
-    var suite = c && h('button', { class: 'btn', id: 'btn-suite', onclick: function () { audio(); sfx('pick'); if (c.idx < 0) openDaily(); else openBriefing(c.idx); } }, [h('span', { text: t('resumeMap') }), h('small', { text: c.nom })]);
+    var suite = c && h('button', { class: 'btn', id: 'btn-suite', onclick: function () { audio(); sfx('pick'); if (c.idx < 0) openDaily(-1 - c.idx); else openBriefing(c.idx); } }, [h('span', { text: t('resumeMap') }), h('small', { text: c.nom })]);
     el.appendChild(h('nav', {}, [
       h('button', { class: 'btn primary big', id: 'btn-play', text: t('openAtlas'), onclick: function () { audio(); sfx('pick'); ouvreAtlas(); } }),
       jour, suite,
@@ -6483,19 +6599,28 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
     el.appendChild(h('button', { class: 'langchip', id: 'btn-langchip', 'aria-label': t('lang') + ' : ' + langName(I.lang), onclick: function () { openLang(null); } }, [h('b', { text: I.lang.toUpperCase() })]));
   }
   /* première visite : l'histoire de l'acte I d'abord, puis l'atlas */
-  function ouvreAtlas() { if (!histoireLue(1) && !Object.keys(save.progress).length) openHistoire(1, function () { go('atlas'); }); else go('atlas'); }
+  function ouvreAtlas() { if (!histoireLue(1) && !Object.keys(save.progress).length) openHistoire(1, function () { go('monde'); }); else go('monde'); }
   /* une carte est « en cours » dès qu'on y a fait quelque chose : lieu posé, tracé, doute, question ou éclaireur */
   function entamee(ip) {
     if (!ip) return false; var plein = function (o) { return Object.keys(o || {}).some(function (k) { return o[k]; }); };
     return plein(ip.placed) || Object.keys(ip.drawn || {}).some(function (k) { return ip.drawn[k] && ip.drawn[k].length > 1; }) || plein(ip.asked) || ip.scoutsUsed > 0 || plein(ip.suspects) || plein(ip.pins);
   }
   function carteEnCours() {
-    var best = null, auj = 'gd-' + Gen.dailySeed(); function voir(id, idx, nom) { var ip = save.inprogress[id]; if (entamee(ip) && (!best || (ip.t || 0) > best.t)) best = { idx: idx, nom: nom, t: ip.t || 0 }; }
-    LEVELS.forEach(function (L, k) { if (unlocked(k)) voir(L.id, k, loc(L.title)); }); voir(auj, -1, t('dailyTitle')); return best;
+    var best = null; function voir(id, idx, nom) { var ip = save.inprogress[id]; if (entamee(ip) && (!best || (ip.t || 0) > best.t)) best = { idx: idx, nom: nom, t: ip.t || 0 }; }
+    LEVELS.forEach(function (L, k) { if (unlocked(k)) voir(L.id, k, loc(L.title)); }); [1, 2, 3, 4].forEach(function (a) { if (possede(a)) voir(idJour(Gen.dailySeed(), a), -1 - a, tc('dailyTitle', { act: a })); }); return best;
   }
 
   /* ───────────── atlas ───────────── */
-  function unlocked(idx) { if (idx === 0) return true; var p = save.progress[LEVELS[idx - 1].id]; return !!(p && p.stars >= 1); }
+  /* une contrée s'ouvre après la précédente ; dans un acte payant, seule la première est offerte */
+  function unlocked(idx) {
+    if (idx === 0) return true; var p = save.progress[LEVELS[idx - 1].id], a = acteDe(LEVELS[idx]);
+    return !!(p && p.stars >= 1) && (possede(a) || acteDe(LEVELS[idx - 1]) !== a);
+  }
+  function possede(a) { var A = save.achats || {}; return a === 1 || !!(A[Achats.produit(a)] || A[Achats.PACK]); }
+  function acteFini(a) { var F = window.Royaume.feuilles.filter(function (f) { return f.act === a; })[0]; return !!F && F.contrees.every(function (c) { var p = save.progress[c.id]; return p && p.stars >= 1; }); }
+  /* « nuages » : l'acte d'avant n'est pas fini ; « cadenas » : à acheter ; « ouvert » */
+  function etatActe(a) { return a > 1 && !acteFini(a - 1) ? 'nuages' : (possede(a) ? 'ouvert' : 'cadenas'); }
+  function premiere(a) { var i = -1; LEVELS.forEach(function (L, k) { if (i < 0 && acteDe(L) === a) i = k; }); return i; }
   function ico(name, cls) { var s = Art.src('ui.' + name); return s ? h('img', { class: 'ico' + (cls ? ' ' + cls : ''), src: s, alt: '', draggable: 'false' }) : null; }
   function starImgs(n, cls, anim) {
     var a = [];
@@ -6510,7 +6635,7 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
   var FB = {
     precedent: '<path d="M15 4 7 12l8 8"/>', suivant: '<path d="m9 4 8 8-8 8"/>',
     annuler: '<path d="M9 3L4 8l5 5M4 8h10a6 6 0 010 12h-3"/>', corbeille: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
-    reglages: '<path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/>', retour: '<path d="M14 4l-8 8 8 8M6 12h14"/>',
+    reglages: '<path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/>', cadenas: '<path d="M5 11h14v10H5zM8 11V7a4 4 0 018 0v4M12 15v2.5"/>', retour: '<path d="M14 4l-8 8 8 8M6 12h14"/>',
     crayon: '<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>', gomme: '<path d="M4 16l9-9 6 6-6 6H8zM9 11l5 5M14 19h6"/>', partage: '<path d="M12 15V4M8 8l4-4 4 4M5 12v8h14v-8"/>'
   };
   function uiIcon(name) { var e = h('span', { class: 'tr', 'aria-hidden': 'true' }); e.innerHTML = '<svg viewBox="0 0 24 24">' + FB[name] + '</svg>'; return e; }
@@ -6557,7 +6682,7 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
     var el = $('#atlas'), neuf = !$('#a-stage');
     if (neuf || el.getAttribute('data-l') !== I.lang) {
       clear(el); el.setAttribute('data-l', I.lang);
-      el.appendChild(barre(h('div', { id: 'a-acte' }), function () { buildTitle(); go('title'); }));
+      el.appendChild(barre(h('div', { id: 'a-acte' }), function () { go('monde'); }));
       var st = h('div', { id: 'a-stage' }, [h('div', { id: 'a-lab' }), h('button', { class: 'btn', id: 'a-hist', text: t('story'), onclick: function () { audio(); sfx('rustle'); openHistoire(atl.act, function () { go('atlas'); }, true); } })]); el.appendChild(st);
       el.appendChild(h('section', { id: 'a-fiche', class: 'papier', 'aria-live': 'polite' }));
       el.appendChild(h('nav', { id: 'a-nav' })); gestesAtlas(st);
@@ -6568,7 +6693,7 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
     var tete = $('#a-acte'), C = contreesActe(atl.act); clear(tete);
     [-1, 0, 1].forEach(function (d) {
       if (!d) { tete.appendChild(h('h2', {}, [h('small', { text: t('actN', { n: ROMAN[atl.act] }) }), h('span', { text: nomActe(atl.act) })])); return; }
-      var la = window.Royaume.feuilles.some(function (F) { return F.act === atl.act + d; });
+      var la = window.Royaume.feuilles.some(function (F) { return F.act === atl.act + d; }) && etatActe(atl.act + d) !== 'nuages';
       tete.appendChild(h('button', { class: 'ic', id: d < 0 ? 'a-prec' : 'a-suiv', disabled: la ? null : true, 'aria-label': la ? t('actN', { n: ROMAN[atl.act + d] }) + ', ' + nomActe(atl.act + d) : null, onclick: function () { tourneActe(d); } }, [uiIcon(d < 0 ? 'precedent' : 'suivant')]));
     });
     $('#a-hist').style.visibility = C[0].ok ? '' : 'hidden';
@@ -6578,24 +6703,99 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
       if (!L) { lab.appendChild(h('button', { id: 'region-' + c.id, 'data-id': c.id, 'aria-label': t('region', { n: c.id }) + ', ' + t('soonLand') }, [h('b', { class: 'num', text: String(c.id) })])); return; }
       lab.appendChild(h('button', { id: 'region-' + L.id, 'data-id': L.id, 'aria-label': t('region', { n: L.id }) + ', ' + (ok ? loc(L.title) : t('locked')) }, ok ? [h('span', { text: loc(L.title) }), p ? etoiles(p.stars) : null] : [h('b', { class: 'num', text: String(L.id) })]));
     });
-    var nav = $('#a-nav'), dj = exploreUnlocked(), seed = Gen.dailySeed(), dd = save.explore.daily[seed]; clear(nav);
-    nav.appendChild(h('button', { class: 'btn', id: 'region-daily', disabled: dj ? null : true, onclick: function () { audio(); sfx('pick'); if (dd) go('jours'); else openDaily(); } }, [h('span', { text: t('dailyTitle') }), dj && dd ? etoiles(dd.stars) : null]));
-    nav.appendChild(h('button', { class: 'btn', id: 'region-free', disabled: freeUnlocked() ? null : true, text: t('freeMode'), onclick: function () { audio(); sfx('pick'); go('free'); } }));
-    nav.appendChild(h('button', { class: 'btn', id: 'btn-orlan', text: t('orlanNotes'), onclick: openOrlan }));
+    var nav = $('#a-nav'); clear(nav); boutonsAtlas(possede(atl.act) ? atl.act : 1).forEach(function (b) { nav.appendChild(b); });
     choisit(atl.id, true);
+  }
+  /* sous l'atlas et la carte du monde ; chaque acte acheté a sa propre contrée du jour */
+  function boutonsAtlas(a, pre) {
+    pre = pre || ''; var dj = exploreUnlocked(), dd = save.explore.daily[cleJour(Gen.dailySeed(), a)];
+    return [
+      h('button', { class: 'btn', id: pre + 'region-daily', disabled: dj ? null : true, onclick: function () { audio(); sfx('pick'); S.joursActe = a; if (dd) go('jours'); else openDaily(a); } }, [h('span', { text: tc('dailyTitle', { act: a }) }), dj && dd ? etoiles(dd.stars) : null]),
+      h('button', { class: 'btn', id: pre + 'region-free', disabled: freeUnlocked() ? null : true, text: t('freeMode'), onclick: function () { audio(); sfx('pick'); go('free'); } }),
+      h('button', { class: 'btn', id: pre + 'btn-orlan', text: t('orlanNotes'), onclick: openOrlan })
+    ];
   }
   /* passer d'une feuille à l'autre : sur la prochaine contrée à relever de cet acte, sinon la première */
   function tourneActe(d) {
-    var F = window.Royaume.feuilles.filter(function (f) { return f.act === atl.act + d; })[0]; if (!F) return;
-    var q = LEVELS[prochaine()].id; atl.id = F.contrees.some(function (c) { return c.id === q; }) ? q : F.contrees[0].id;
-    audio(); sfx('rustle'); renderAtlas(); vaVue(0);
+    var a = atl.act + d, e = a > 0 && window.Royaume.feuilles.some(function (f) { return f.act === a; }) ? etatActe(a) : 'nuages'; if (e === 'nuages') return; audio();
+    if (e === 'cadenas' && !entame(a)) { openAchat(a); return; }
+    vise(a); sfx('rustle'); renderAtlas(); vaVue(0);
+  }
+  /* la contrée montrée en arrivant sur un acte : la prochaine à relever, sinon la première */
+  function vise(a) { var F = window.Royaume.feuille(a), q = LEVELS[prochaine()].id; atl.id = F.contrees.some(function (c) { return c.id === q; }) ? q : F.contrees[0].id; }
+  function entame(a) { return LEVELS.some(function (L) { return acteDe(L) === a && save.progress[L.id]; }); }
+
+  /* ───────────── la carte du monde : un territoire par acte ───────────── */
+  var mCle = '', MACT = window.Royaume.monde.actes;
+  function peupleMonde() {
+    var cle = MACT.map(function (m) { return etatActe(m.act) === 'nuages' ? 0 : 1; }).join(''); if (!W3 || cle === mCle) return;
+    var f = W3.roys[0], vus = save.monde || (save.monde = {}), partis = []; mCle = cle; f.pops.slice().forEach(function (P) { W3.ote(f, P); });
+    MACT.forEach(function (m) {
+      var cache = etatActe(m.act) === 'nuages', part = !cache && m.nuees && !vus[m.act];
+      if (!cache) m.decor.forEach(function (d) { W3.pose(f, Art.src(d[0].indexOf('monde.') ? Art.tampon(d[0], m.act) : d[0]), d[1], d[2], d[3], { sol: SOL[d[0]] }); });
+      if (cache || part) m.nuees.forEach(function (n, i) { var P = W3.pose(f, Art.src('monde.nuage'), n[0], n[1], n[2], { large: true, base: 1.5 + (i % 3) * 1.4, nuage: 1, x0: n[0], i: i + m.act * 3 }); if (part) partis.push({ P: P, s: n[0] < m.x ? -1 : 1, x: n[0] }); });
+      if (part) vus[m.act] = 1;
+    });
+    if (!partis.length) return; persist();                 /* l'acte vient de s'ouvrir : les nuages s'écartent sous les yeux du joueur */
+    setTimeout(function () { sfx('rustle'); }, 700);
+    W3.anim(2200, function (q) { partis.forEach(function (c) { c.P.x0 = c.x + c.s * q * q * 42; c.P.scale = 1 - q * q; }); }, 700).then(function () { partis.forEach(function (c) { W3.ote(f, c.P); }); });
+  }
+  function renderMonde() {
+    var el = $('#monde'); clear(el);
+    el.appendChild(barre(t('worldTitle'), function () { buildTitle(); go('title'); }));
+    var lab = h('div', { id: 'm-lab' }, MACT.map(function (m) {
+      var a = m.act, e = etatActe(a), got = 0, tot = 0; LEVELS.forEach(function (L) { if (acteDe(L) === a) { tot += 3; var p = save.progress[L.id]; got += p && p.stars || 0; } });
+      return h('button', { class: e, id: 'acte-' + a, 'data-act': a, onclick: function () { choisitActe(a); } }, [
+        e === 'ouvert' ? null : h('span', { class: 'cad' }, [uiIcon('cadenas')]), h('small', { text: t('actN', { n: ROMAN[a] }) }), e === 'nuages' ? h('span', { class: 'sr', text: t('locked') }) : h('b', { text: nomActe(a) }),
+        e === 'ouvert' || got ? h('span', { class: 'pts' }, [ico('etoile', 'xs'), got + ' / ' + tot]) : null]);
+    }));
+    var st = h('div', { id: 'm-stage' }, [lab]); el.appendChild(st);
+    /* toucher le territoire vaut toucher son nom */
+    st.addEventListener('click', function (e) { if (e.target.closest('button') || !W3) return; var p = W3.prend(e.clientX, e.clientY), b = null, d = 27; if (!p) return; MACT.forEach(function (m) { var q = Math.hypot(m.x - p.x, m.y - p.y); if (q < d) { d = q; b = m; } }); if (b) choisitActe(b.act); });
+    el.appendChild(h('nav', { id: 'm-nav', class: 'trio' }, boutonsAtlas(1, 'm-')));
+    peupleMonde();
+  }
+  function choisitActe(a) {
+    var e = etatActe(a); audio();
+    if (e === 'nuages') { sfx('low'); toast(t('finishAct', { n: ROMAN[a - 1] })); var c = $('#acte-' + a + ' .cad'); if (c) { c.classList.remove('non'); void c.offsetWidth; c.classList.add('non'); } return; }
+    if (e === 'cadenas') { openAchat(a); return; }
+    sfx('pick'); vise(a); go('atlas');
+  }
+  /* l'achat d'un acte : l'acte seul, le jeu complet, ou la première contrée offerte */
+  function openAchat(a) {
+    var H = HISTOIRES[a], i = premiere(a), p = i >= 0 && save.progress[LEVELS[i].id], deja = [2, 3, 4].some(possede), fait = p && p.stars >= 1;
+    function offre(id, nom, sous, cls) { return h('button', { class: 'btn offre' + cls, id: 'achat-' + id, onclick: function () { achete(id, a); } }, [h('span', {}, [h('b', { text: nom }), h('small', { text: sous })]), h('span', { class: 'prix', text: Achats.prix(id, I.locale()) })]); }
+    modal([
+      H ? h('img', { class: 'vue', src: Art.src('scenes.' + H.scene), alt: '' }) : null, h('small', { text: t('actN', { n: ROMAN[a] }) }), h('h2', { text: nomActe(a) || t('actN', { n: ROMAN[a] }) }),
+      h('p', { text: t('buyAct' + a) }), h('p', { class: 'help', text: t('buyDaily') }),
+      offre(Achats.produit(a), t('actN', { n: ROMAN[a] }), t('buyOne'), ' primary'),
+      deja ? null : offre(Achats.PACK, t('buyAll'), t('buyAllSub'), ''),
+      i < 0 ? null : h('button', { class: 'btn', id: 'btn-essai', text: t(fait ? 'seeMap' : 'playFirst'), onclick: function () { sfx('pick'); closeModal(); if (fait) { vise(a); atl.id = LEVELS[i].id; go('atlas'); } else openBriefing(i); } }),
+      h('p', { class: 'help', text: t(Achats.essai ? 'buyTest' : 'buyOnce') }),
+      Achats.essai ? null : h('button', { class: 'linkbtn', id: 'btn-restaurer', text: t('restore'), onclick: function () { recoit(Achats.restaurer(), a); } }),
+      h('button', { class: 'linkbtn', id: 'btn-close', text: t('notNow'), onclick: closeModal })
+    ]);
+  }
+  function achete(id, a) { sfx('pick'); recoit(Achats.acheter(id), a); }
+  var achatEnCours = false;
+  function recoit(promesse, a) {
+    if (achatEnCours) return; achatEnCours = true;
+    promesse.then(function (ids) {
+      achatEnCours = false; save.achats = save.achats || {}; ids.forEach(function (id) { save.achats[id] = true; }); persistNow();
+      if (!possede(a)) { toast(t('nothingRestored')); return; }
+      closeModal(); sfx('chime'); buzz([20, 40, 20]); toast(t('actOpen', { n: ROMAN[a] })); atlCles = {}; vise(a); go('atlas');
+    }, function (e) { achatEnCours = false; if (!e || e.code !== 'ANNULE') toast(t('buyFail')); });
   }
   function choisit(id, muet) {
     var i = -1, f = $('#a-fiche'); LEVELS.forEach(function (x, k) { if (x.id === id) i = k; }); atl.id = id; clear(f);
     var L = LEVELS[i], p = L && save.progress[L.id], ok = L && unlocked(i), ip = L && entamee(save.inprogress[L.id]);
     [].forEach.call($('#a-lab').children, function (b) { b.classList.toggle('ici', +b.getAttribute('data-id') === id); });
     var a = atl.act, got = 0, tot = 0; LEVELS.forEach(function (x) { if ((x.act || 1) === a) { tot += 3; var q = save.progress[x.id]; if (q) got += q.stars || 0; } });
-    if (!ok) f.appendChild(h('img', { src: Art.src('monde.nuage'), alt: '', class: 'n' })), f.appendChild(h('div', {}, [h('small', { text: t('region', { n: id }) }), h('h3', { text: t(L ? 'unknownLand' : 'soonLand') }), h('p', { text: L ? t('unknownText', { n: LEVELS[i - 1].id }) : t('soonText') })]));
+    var payer = !possede(a) && id !== window.Royaume.feuille(a).contrees[0].id;
+    if (!ok) {
+      f.appendChild(h('img', { src: Art.src('monde.nuage'), alt: '', class: 'n' })); f.appendChild(h('div', {}, [h('small', { text: t('region', { n: id }) }), h('h3', { text: t(L || payer ? 'unknownLand' : 'soonLand') }), h('p', { text: payer ? t('needAct', { n: ROMAN[a] }) : (L ? t('unknownText', { n: LEVELS[i - 1].id }) : t('soonText')) })]));
+      if (payer) f.appendChild(h('div', { class: 'act' }, [h('button', { class: 'btn primary', id: 'a-achat', onclick: function () { audio(); openAchat(a); } }, [uiIcon('cadenas'), t('unlockAct', { n: ROMAN[a] })])]));
+    }
     else {
       var img = (p && p.map && thumbFor(L, p)) || Art.src('scenes.contree' + L.id) || Art.src('scenes.' + L.scene);
       f.appendChild(h('img', { src: img, alt: '' }));
@@ -6611,6 +6811,7 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
   }
   /* les noms des contrées suivent la carte */
   function suitAtlas() {
+    if (S.screen === 'monde') { var ms = $('#m-stage'); if (!ms) return; var mo = rect(ms); [].forEach.call($('#m-lab').children, function (b) { var m = MACT.filter(function (q) { return q.act === +b.getAttribute('data-act'); })[0], p = W3.lieu(m.x, m.y); b.style.transform = 'translate(' + (p.x - mo.left).toFixed(1) + 'px,' + (p.y - mo.top).toFixed(1) + 'px) translate(-50%,-50%)'; }); return; }
     if (S.screen !== 'atlas') return; var st = $('#a-stage'); if (!st) return; var o = rect(st);
     [].forEach.call($('#a-lab').children, function (b) { var c = lieuAtlas(+b.getAttribute('data-id')), p = W3.lieu(c.x, c.y - 1.5), l = b.offsetWidth / 2 + 2, x = clamp(p.x - o.left, l, Math.max(l, o.width - l)), y = p.y - o.top; b.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,0)'; b.style.visibility = y < 0 || y > o.height - 20 ? 'hidden' : ''; });
   }
@@ -6646,7 +6847,7 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
     var H = HISTOIRES[a], el = $('#histoire'); S.histoire = { act: a, suite: suite, relire: relire }; clear(el);
     var part = function () { save.histoires = save.histoires || {}; save.histoires[a] = true; persist(); musicStopOnce(); sfx('pick'); suite(); };
     el.style.backgroundImage = 'url("' + Art.src('monde.' + window.Royaume.feuille(a).mer) + '")';
-    el.appendChild(barre(t('actN', { n: ROMAN[a] }), function () { musicStopOnce(); if (relire) go('atlas'); else { buildTitle(); go('title'); } }));
+    el.appendChild(barre(t('actN', { n: ROMAN[a] }), function () { musicStopOnce(); if (relire) go('atlas'); else if (a > 1) go('monde'); else { buildTitle(); go('title'); } }));
     el.appendChild(h('article', { class: 'papier' }, [h('div', { class: 'corps' }, [
       h('img', { class: 'vue', src: Art.src('scenes.' + H.scene), alt: '' }), h('h2', { text: loc(H.titre) }), h('p', { class: 'intro', text: loc(H.intro) })
     ].concat(H.parts.map(function (q) { return h('div', { class: 'men' }, [portraitKey(q.portrait) || h('span', { class: 'em', 'aria-hidden': 'true', text: q.emoji }), h('p', {}, [h('b', { text: loc(q.t) + ' ' }), loc(q.x)])]); }))),
@@ -6656,7 +6857,7 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
 
   /* ───────────── carte d'une contrée terminée : en relief, à partager ou à refaire ───────────── */
   function ecranLettre(titre, corps, retour) {
-    var el = $('#briefing'); clear(el); el.appendChild(barre(titre, retour || function () { go('atlas'); }));
+    var el = $('#briefing'); clear(el); el.appendChild(barre(titre, retour || function () { go(S.base); }));
     el.appendChild(h('div', { id: 'l-stage' })); el.appendChild(h('section', { id: 'l-corps', class: 'papier' }, corps));
   }
   function openFinished(idx) {
@@ -6684,7 +6885,7 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
     ];
   }
   function openBriefing(idx, G) {
-    var L = G || LEVELS[idx]; S.brief = { idx: idx, L: G || null };
+    var L = G || LEVELS[idx]; S.brief = { idx: idx, L: G || null }; if (!G) { atl.id = L.id; S.base = 'atlas'; }
     if (entamee(save.inprogress[L.id])) { startLevel(idx, true, G); return; }
     if (!G && !idx && !save.tutDone && !Object.keys(save.progress).length && window.Levels.tuto) { if (histoireLue(1)) startTuto(); else openHistoire(1, startTuto); return; }
     if (!G && !histoireLue(acteDe(L))) { openHistoire(acteDe(L), function () { openBriefing(idx); }); return; }
@@ -6760,7 +6961,7 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
   /* Rien ne recouvre le parchemin : la carte en haut, une ligne d'aide, les témoignages, puis ceux qui parlent. */
   function buildGame() {
     var g = $('#game'); clear(g);
-    g.appendChild(barre(h('h2', { id: 'g-title' }), function () { if (S.free) { leaveFree(); return; } if (S.phase === 'play') persistProgress(); go('atlas'); }, 'btn-exit'));
+    g.appendChild(barre(h('h2', { id: 'g-title' }), function () { if (S.free) { leaveFree(); return; } if (S.phase === 'play') persistProgress(); go(S.base); }, 'btn-exit'));
     g.appendChild(h('div', { id: 'tutbub', style: 'display:none' }));
     g.appendChild(h('div', { id: 'stage', role: 'img', 'aria-label': t('viewMine') }));
     g.appendChild(h('div', { id: 'bas' }, [
@@ -7188,8 +7389,8 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
     if (liarCase) p.appendChild(h('p', { class: 'help', text: t('thirdStarNeed') }));
     var suite = !L.gen && LEVELS[S.levelIdx + 1] && R.stars >= 1, fin = !L.gen && !LEVELS[S.levelIdx + 1] && R.stars >= 1, autre = suite && acteDe(LEVELS[S.levelIdx + 1]) !== acteDe(L), plat = S.resultView === 'diff';
     p.appendChild(h('div', { class: 'act' }, [
-      suite ? h('button', { class: 'btn primary', id: 'btn-next', text: autre ? t('toAct', { n: ROMAN[acteDe(L) + 1] }) : t('next'), onclick: function () { sfx('pick'); openBriefing(S.levelIdx + 1); } })
-        : (R.stars ? h('button', { class: 'btn primary', id: 'btn-atlas', text: t('atlasShort'), onclick: function () { go('atlas'); } }) : null),
+      suite ? h('button', { class: 'btn primary', id: 'btn-next', text: autre ? t('toAct', { n: ROMAN[acteDe(L) + 1] }) : (unlocked(S.levelIdx + 1) ? t('next') : t('unlockAct', { n: ROMAN[acteDe(L)] })), onclick: function () { sfx('pick'); if (autre) go('monde'); else if (unlocked(S.levelIdx + 1)) openBriefing(S.levelIdx + 1); else openAchat(acteDe(L)); } })
+        : (R.stars ? h('button', { class: 'btn primary', id: 'btn-atlas', text: t('atlasShort'), onclick: function () { go(S.base); } }) : null),
       h('button', { class: 'btn' + (R.stars ? '' : ' primary'), id: 'btn-fix', text: t('fix'), onclick: corriger }),
       h('button', { class: 'btn', id: 'btn-vue', text: plat ? t('seeRelief') : t('viewDiff'), onclick: function () { S.resultView = plat ? 'final' : 'diff'; vueMarques(); sfx('rustle'); renderResult(); draw(); vaVue(900); } })
     ]));
@@ -7351,7 +7552,7 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
   }
   function refreshUI() {
     applySettings(); buildTitle(); if (S.screen === 'title') vitrineTitre();
-    if (S.screen === 'atlas') renderAtlas(); else if (S.screen === 'free') buildFreeList(); else if (S.screen === 'jours') listeJours();
+    if (S.screen === 'monde') renderMonde(); else if (S.screen === 'atlas') renderAtlas(); else if (S.screen === 'free') buildFreeList(); else if (S.screen === 'jours') listeJours();
     else if (S.screen === 'game' && S.level) renderAll();
     else if (S.screen === 'histoire') openHistoire(S.histoire.act, S.histoire.suite, S.histoire.relire);
     else if (S.screen === 'briefing' && S.brief) { if (S.brief.vue) openFinished(S.brief.idx); else openBriefing(S.brief.idx, S.brief.L); }
@@ -7448,7 +7649,7 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
       h('div', { class: 'btnrow' }, [
         h('button', { class: 'btn', text: t('notYet'), onclick: openSettings }),
         h('button', { class: 'btn primary', id: 'btn-reset-yes', text: t('resetYes'), onclick: function () {
-          var lang = save.settings; save = defaultSave(); save.settings = lang; try { localStorage.removeItem(KEY); localStorage.removeItem(KEY + '.bak'); } catch (e) {} try { if (window.Cloud) window.Cloud.wipe(); } catch (e) {} persist(); S.level = null; closeModal(); buildTitle(); go('title'); } })
+          var lang = save.settings, achats = save.achats; save = defaultSave(); save.settings = lang; if (achats) save.achats = achats; mCle = ''; try { localStorage.removeItem(KEY); localStorage.removeItem(KEY + '.bak'); } catch (e) {} try { if (window.Cloud) window.Cloud.wipe(); } catch (e) {} persist(); S.level = null; closeModal(); buildTitle(); go('title'); } })
       ])
     ]);
   }
@@ -7771,18 +7972,23 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
   /* ───────────── contrée du jour (générée) ───────────── */
   function exploreUnlocked() { return freeUnlocked(); }
   function dayLabel(seed) { var d = new Date(Math.floor(seed / 10000), Math.floor(seed / 100) % 100 - 1, seed % 100); try { return d.toLocaleDateString(I.locale(), { day: 'numeric', month: 'long' }); } catch (e) { return String(seed); } }
-  function genLabel(L) { return t('dailyTitle') + ' · ' + dayLabel(L.gen.seed); }
-  function genMake(seed, diff, daily) { var L = Gen.make(seed, diff); L.gen.daily = !!daily; if (daily) L.id = 'gd-' + seed; return L; }
+  /* rangement : la date (20270102) pour l'acte 1, précédée de l'acte pour les autres (220270102) */
+  function cleJour(seed, a) { return a > 1 ? a * 1e8 + seed : seed; }
+  function dateJour(cle) { return cle % 1e8; }
+  function acteJour(cle) { return Math.floor(cle / 1e8) || 1; }
+  function idJour(seed, a) { return 'gd' + (a > 1 ? a : '') + '-' + seed; }
+  function genLabel(L) { return tc('dailyTitle', L) + ' · ' + dayLabel(L.gen.seed); }
+  function genMake(seed, a) { var L = Gen.make(seed, Gen.dailyDiff(seed), a); L.gen.daily = true; L.id = idJour(seed, a); return L; }
   function seedPrev(seed) { var d = new Date(Math.floor(seed / 10000), Math.floor(seed / 100) % 100 - 1, seed % 100); d.setDate(d.getDate() - 1); return Gen.dailySeed(d); }
   function genRecord(L, sc, stars, map) {
-    var ex = save.explore, g = L.gen;
+    var ex = save.explore, g = L.gen, a = acteDe(L), cle = cleJour(g.seed, a);
     if (g.daily) {
-      var pd = ex.daily[g.seed];
-      ex.daily[g.seed] = { score: Math.max(sc.score, pd ? pd.score : 0), stars: Math.max(stars, pd ? pd.stars : 0) };
+      var pd = ex.daily[cle];
+      ex.daily[cle] = { score: Math.max(sc.score, pd ? pd.score : 0), stars: Math.max(stars, pd ? pd.stars : 0) };
       if (stars >= 1 && ex.lastDaily !== g.seed) { ex.streak = ex.lastDaily === seedPrev(g.seed) ? (ex.streak || 0) + 1 : 1; ex.lastDaily = g.seed; }
-      var keys = Object.keys(ex.daily).sort(); while (keys.length > 60) delete ex.daily[keys.shift()];
-      var J = save.jours = save.jours || {}, old = J[g.seed];
-      if (!old || old.sig !== signature(L) || map.score >= old.map.score) { J[g.seed] = { map: map, sig: signature(L) }; delete joursVus[g.seed]; }
+      var keys = Object.keys(ex.daily).filter(function (k) { return acteJour(+k) === a; }).sort(); while (keys.length > 60) delete ex.daily[keys.shift()];
+      var J = save.jours = save.jours || {}, old = J[cle];
+      if (!old || old.sig !== signature(L) || map.score >= old.map.score) { J[cle] = { map: map, sig: signature(L) }; delete joursVus[cle]; }
       Object.keys(J).forEach(function (k) { if (!ex.daily[k]) delete J[k]; });
     }
   }
@@ -7791,22 +7997,21 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
     try { if (navigator.share) { navigator.share({ text: txt }).catch(function () {}); return; } } catch (e) {}
     try { navigator.clipboard.writeText(txt).then(function () { toast(t('copied')); }, function () { toast(txt); }); } catch (e) { toast(txt); }
   }
-  function openDaily() {
-    var seed = Gen.dailySeed(), L = genMake(seed, Gen.dailyDiff(seed), true);
-    openBriefing(-2, L);
+  function openDaily(a) {
+    S.joursActe = a = a || 1; openBriefing(-2, genMake(Gen.dailySeed(), a));
   }
   /* ───────────── contrées du jour déjà relevées ───────────── */
   /* La contrée se recalcule depuis sa date ; la signature vérifie que c'est bien celle qui a été jouée. */
   function signature(L) { return graine(L.places.map(function (p) { return p.id + p.truth; }).join(';')); }
   var joursL = {}, joursVus = {}, veille = null;
-  function contreeDu(seed) { return joursL[seed] || (joursL[seed] = genMake(+seed, Gen.dailyDiff(+seed), true)); }
+  function contreeDu(seed) { return joursL[seed] || (joursL[seed] = genMake(dateJour(+seed), acteJour(+seed))); }
   function finaleDu(seed) { var j = (save.jours || {})[seed]; if (!j) return null; var L = contreeDu(seed); return j.sig === signature(L) ? finalFor(L, j.map) : null; }
   function listeJours() {
-    var el = $('#jours'), ex = save.explore, auj = Gen.dailySeed(), seeds = Object.keys(ex.daily).map(Number).sort(function (a, b) { return b - a; }); clear(el); if (veille) veille.disconnect();
-    el.appendChild(barre(t('dailyPast'), function () { go('atlas'); }));
+    var el = $('#jours'), ex = save.explore, a = S.joursActe || 1, jour = Gen.dailySeed(), auj = cleJour(jour, a), seeds = Object.keys(ex.daily).map(Number).filter(function (k) { return acteJour(k) === a; }).sort(function (a, b) { return b - a; }); clear(el); if (veille) veille.disconnect();
+    el.appendChild(barre(a > 1 ? tc('dailyTitle', { act: a }) : t('dailyPast'), function () { go(S.base); }));
     var body = h('div', { class: 'corps' }), fait = !!ex.daily[auj]; el.appendChild(body);
-    body.appendChild(h('p', { class: 'lead', text: t(fait ? 'dailyDone' : 'dailyTodo') + (ex.streak > 1 && (ex.lastDaily === auj || ex.lastDaily === seedPrev(auj)) ? ' ' + t('streak', { n: ex.streak }) + '.' : '') }));
-    body.appendChild(h('button', { class: 'btn primary', id: 'btn-jour', text: entamee(save.inprogress['gd-' + auj]) ? t('resume') : t(fait ? 'dailyRedo' : 'setOut'), onclick: function () { audio(); sfx('pick'); openDaily(); } }));
+    body.appendChild(h('p', { class: 'lead', text: t(fait ? 'dailyDone' : 'dailyTodo') + (ex.streak > 1 && (ex.lastDaily === jour || ex.lastDaily === seedPrev(jour)) ? ' ' + t('streak', { n: ex.streak }) + '.' : '') }));
+    body.appendChild(h('button', { class: 'btn primary', id: 'btn-jour', text: entamee(save.inprogress[idJour(jour, a)]) ? t('resume') : t(fait ? 'dailyRedo' : 'setOut'), onclick: function () { audio(); sfx('pick'); openDaily(a); } }));
     /* les vignettes se dessinent une à une, quand leur ligne arrive à l'écran */
     var file = [], occupe = false;
     function suivante() {
@@ -7818,9 +8023,9 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
     function sansCarte(b) { b.disabled = true; b.querySelector('.sub').textContent = t('dailyNoMap'); b.querySelector('.thumb').appendChild(h('img', { src: Art.src('monde.nuage'), alt: '' })); }
     veille = window.IntersectionObserver ? new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { veille.unobserve(x.target); file.push(x.target); } }); if (!occupe) suivante(); }, { root: body, rootMargin: '120px' }) : null;
     seeds.forEach(function (s) {
-      var d = ex.daily[s], a = (save.jours || {})[s], b = h('button', { class: 'fc-open', 'data-jour': s, onclick: function () { audio(); sfx('pick'); openJour(s); } }, [
-        h('span', { class: 'thumb' }), h('span', { class: 'meta' }, [h('span', { class: 'nm', text: s === auj ? t('today') : dayLabel(s) }), h('span', { class: 'jr' }, [etoiles(d.stars), ' ' + Math.round(d.score) + '\u00a0%']), h('span', { class: 'sub', text: a ? t('viewMine') : '' })])]);
-      body.appendChild(h('div', { class: 'freecard papier' }, [b])); if (!a) sansCarte(b); else if (veille) veille.observe(b); else file.push(b);
+      var d = ex.daily[s], carte = (save.jours || {})[s], b = h('button', { class: 'fc-open', 'data-jour': s, onclick: function () { audio(); sfx('pick'); openJour(s); } }, [
+        h('span', { class: 'thumb' }), h('span', { class: 'meta' }, [h('span', { class: 'nm', text: s === auj ? t('today') : dayLabel(dateJour(s)) }), h('span', { class: 'jr' }, [etoiles(d.stars), ' ' + Math.round(d.score) + '\u00a0%']), h('span', { class: 'sub', text: carte ? t('viewMine') : '' })])]);
+      body.appendChild(h('div', { class: 'freecard papier' }, [b])); if (!carte) sansCarte(b); else if (veille) veille.observe(b); else file.push(b);
     });
     if (!veille) suivante();
   }
@@ -7841,7 +8046,7 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
   function freeThumb(m) { var key = m.id + ':' + m.t; if (!freeThumbs[key]) freeThumbs[key] = makeThumb(finalFree(m)); return freeThumbs[key]; }
   function buildFreeList() {
     var el = $('#free'); if (!el) return; clear(el);
-    el.appendChild(barre(t('freeMode'), function () { go('atlas'); }));
+    el.appendChild(barre(t('freeMode'), function () { go(S.base); }));
     var body = h('div', { class: 'corps' });
     body.appendChild(h('p', { class: 'lead', text: t('freeIntro') }));
     body.appendChild(h('button', { class: 'btn primary', id: 'btn-free-new', text: t('freeNew'), onclick: newFree }));
@@ -7926,9 +8131,9 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
     window.addEventListener('pagehide', function () { persistNow(); });
     dlgWatch();
     try { if (window.Cloud) window.Cloud.start(function () { return save; }, mergeRemote); } catch (e) {}
-    Art.preload();
+    Art.preload(); Achats.lire();
     applySettings(); buildTitle(); buildGame();
-    try { W3 = window.Monde($('#gl'), { nuage: Art.src('monde.nuage'), feuilles: Royaume.feuilles.map(function (F) { return { act: F.act, src: Art.src('monde.' + F.image), mer: Art.src('monde.' + F.mer), fond: parseInt(FONDS[F.act].slice(1), 16), W: F.W, H: F.H }; }) }); W3.image = suitAtlas; } catch (e) { console.error(e); }
+    try { W3 = window.Monde($('#gl'), { nuage: Art.src('monde.nuage'), feuilles: Royaume.feuilles.concat(Royaume.monde).map(function (F) { return { act: F.act, src: Art.src('monde.' + F.image), mer: Art.src('monde.' + F.mer), fond: parseInt((FONDS[F.act] || FONDS[1]).slice(1), 16), W: F.W, H: F.H }; }) }); W3.image = suitAtlas; } catch (e) { console.error(e); }
     go('title');
     /* les noms et les lettres du cadre attendent les polices */
     try { Promise.all(['600 20px "Grenze Gotisch"', '700 20px "Grenze Gotisch"', 'italic 20px Grenze', '600 20px Grenze'].map(function (f) { return document.fonts.load(f); })).then(function () { feuilles = {}; papierCle = ''; ajuste(); draw(); }, function () {}); } catch (e) {}
@@ -7936,7 +8141,7 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
     var pnDelay = studioSplash() ? 3300 : 900;
     (function () {                                  /* contrées du jour des jours passés : abandonnées */
       var keep = { };
-      keep['gd-' + Gen.dailySeed()] = 1;
+      [1, 2, 3, 4].forEach(function (a) { keep[idJour(Gen.dailySeed(), a)] = 1; });
       Object.keys(save.inprogress).forEach(function (k) { if (/^g/.test(k) && !keep[k]) delete save.inprogress[k]; });
     })();
     if (!save.pnV) { var had = Object.keys(save.progress).length > 0 || Object.keys(save.inprogress).length > 0; if (had) setTimeout(function () { if (!$('#modal').classList.contains('on')) openNotes(); }, pnDelay); else { save.pnV = VERSION; persist(); } }
@@ -7946,11 +8151,12 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
     /* Bouton retour du téléphone (hub Keismey Studio, voir ks-back.js) */
     function onBack() {
       if ($('#modal').classList.contains('on')) { closeModal(); return null; }
-      if (S.screen === 'game') { if (S.free) leaveFree(); else { persistProgress(); go('atlas'); } return null; }
+      if (S.screen === 'game') { if (S.free) leaveFree(); else { persistProgress(); go(S.base); } return null; }
       if (S.screen === 'briefing' && S.brief && S.brief.vue && S.brief.L) { go('jours'); return null; }
-      if (S.screen === 'histoire') { musicStopOnce(); if (!S.histoire.relire) { buildTitle(); go('title'); return null; } }
-      if (S.screen === 'histoire' || S.screen === 'briefing' || S.screen === 'free' || S.screen === 'jours') { go('atlas'); return null; }
-      if (S.screen === 'atlas') { buildTitle(); go('title'); return null; }
+      if (S.screen === 'histoire') { musicStopOnce(); if (!S.histoire.relire) { if (S.histoire.act > 1) { go('monde'); return null; } buildTitle(); go('title'); return null; } }
+      if (S.screen === 'histoire' || S.screen === 'briefing' || S.screen === 'free' || S.screen === 'jours') { go(S.base); return null; }
+      if (S.screen === 'atlas') { go('monde'); return null; }
+      if (S.screen === 'monde') { buildTitle(); go('title'); return null; }
       if (APPLI) return 'hub';   /* appli : retour depuis l'écran titre = fermer, comme toute appli Android */
       modal([
         h('h2', { text: t('leaveT') }), h('p', { class: 'hint', text: t('leaveX') }),
@@ -7966,7 +8172,7 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
       lang: function () { return ksLang(); },
       title: function () { return S.screen === 'title' && !$('#modal').classList.contains('on'); }
     });
-    window.__cart = { openHistoire: openHistoire, tourneActe: tourneActe, renderResult: renderResult, startTuto: startTuto, tutCheck: tutCheck, openKing: openKing, W3: W3, coupe: coupe, tisser: tisser, versCarte: versCarte, cartes: function () { return CARTES; }, openFinished: openFinished, choisit: choisit, startFree: startFree, newFree: newFree, openDaily: openDaily, openJour: openJour, soupcons: soupcons, corriger: corriger, mus: mus, playOnce: playOnce, sfx: sfx, S: S, save: function () { return save; }, zoom: zoom, startLevel: startLevel, openBriefing: openBriefing, go: go, doSubmit: doSubmit, placeAt: placeAt, snap: snap, draw: draw, changed: changed, askWitness: askWitness, useScout: useScout, renderAll: renderAll, setLang: function (l) { save.settings.lang = l; refreshUI(); } };
+    window.__cart = { openHistoire: openHistoire, tourneActe: tourneActe, renderResult: renderResult, startTuto: startTuto, tutCheck: tutCheck, openKing: openKing, W3: W3, coupe: coupe, tisser: tisser, versCarte: versCarte, cartes: function () { return CARTES; }, openFinished: openFinished, choisit: choisit, startFree: startFree, openAchat: openAchat, etatActe: etatActe, choisitActe: choisitActe, newFree: newFree, openDaily: openDaily, openJour: openJour, soupcons: soupcons, corriger: corriger, mus: mus, playOnce: playOnce, sfx: sfx, S: S, save: function () { return save; }, zoom: zoom, startLevel: startLevel, openBriefing: openBriefing, go: go, doSubmit: doSubmit, placeAt: placeAt, snap: snap, draw: draw, changed: changed, askWitness: askWitness, useScout: useScout, renderAll: renderAll, setLang: function (l) { save.settings.lang = l; refreshUI(); } };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

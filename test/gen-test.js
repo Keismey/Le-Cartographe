@@ -1,4 +1,4 @@
-/* Contrôle du générateur : node test/gen-test.js [nombre par difficulté] [--solveur]
+/* Contrôle du générateur : node test/gen-test.js [nombre par difficulté] [--solveur] [--acte 1|2]
    Vérifie sur de nombreuses graines que chaque contrée générée est cohérente (indices vrais vrais, erreurs fausses,
    chaque lieu couvert), et avec --solveur qu'elle est assez déterminée (une carte qui respecte tous les indices vrais
    obtient un bon score). */
@@ -27,10 +27,12 @@ function feasibleScore(L, honest, R) {
   var drawn = {}; L.paths.forEach(function (p) { drawn[p.id] = Core.toPts(p.truth); });
   return { feasible: best.c <= 1e-9, score: Core.score(L, best.pos, drawn).score };
 }
-[0, 1, 2].forEach(function (diff) {
+var ACTE = process.argv.indexOf('--acte') >= 0 ? +process.argv[process.argv.indexOf('--acte') + 1] : 0;
+[[0, 1], [1, 1], [2, 1], [0, 2], [1, 2], [2, 2]].filter(function (c) { return !ACTE || c[1] === ACTE; }).forEach(function (cas) {
+  var diff = cas[0], acte = cas[1];
   var scores = [], infeas = 0, texts = 0, nSt = 0;
   for (var k = 0; k < N; k++) {
-    var seed = 1000 + k * 37 + diff, L = Gen.make(seed, diff), honest = [], seenP = {};
+    var seed = 1000 + k * 37 + diff, L = Gen.make(seed, diff, acte), honest = [], seenP = {};
     L.witnesses.forEach(function (w) {
       w.statements.concat(w.ask ? [w.ask.st] : []).forEach(function (st) {
         var r = Core.evalStatement(st, truthCtx(L, w)); nSt++;
@@ -48,7 +50,7 @@ function feasibleScore(L, honest, R) {
   if (SOLVE) {
     scores.sort(function (a, b) { return a - b; });
     var med = scores[Math.floor(scores.length / 2)], p10 = scores[Math.floor(scores.length / 10)];
-    console.log('difficulté ' + diff + ' : score d’une carte faisable au hasard, 10e centile ' + p10 + ' · médiane ' + med + ' · min ' + scores[0] + ' ; non résolues ' + infeas + '/' + N);
+    console.log('acte ' + acte + ', difficulté ' + diff + ' : score d’une carte faisable au hasard, 10e centile ' + p10 + ' · médiane ' + med + ' · min ' + scores[0] + ' ; non résolues ' + infeas + '/' + N);
     ok(med >= 88, 'difficulté ' + diff + ' : médiane ' + med + ' < 88 (contrées sous-déterminées)');
   }
 });

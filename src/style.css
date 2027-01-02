@@ -52,8 +52,21 @@ h1, h2, h3 { font-family: "Grenze Gotisch", Grenze, serif; font-weight: 600; lin
 .ver { grid-column: 1/-1; font-size: 15px; text-shadow: 0 1px 2px var(--deep); }
 .langchip { position: absolute; right: 8px; top: calc(env(safe-area-inset-top, 0px) + 6px); min-width: 48px; min-height: 48px; color: var(--paper); font-size: 18px; }
 
+/* carte du monde */
+#m-stage { flex: 1; position: relative; overflow: hidden; }
+#m-lab button { position: absolute; left: 0; top: 0; min-width: 96px; min-height: 64px; padding: 4px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; line-height: 1; color: var(--ink); text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 6px #fff, 0 0 9px #fff; }
+#m-lab small { font-weight: 600; font-size: calc(18px * var(--fs)); } #m-lab b { font: 600 calc(25px * var(--fs))/1 "Grenze Gotisch", serif; max-width: 6em; text-wrap: balance; }
+#m-lab .pts { white-space: nowrap; line-height: 1.2; font-weight: 600; font-size: calc(17px * var(--fs)); display: flex; align-items: center; gap: 2px; margin-top: 2px; }
+.cad { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: var(--sun); margin-bottom: 4px; box-shadow: 0 2px 0 #fff8; } .nuages .cad { color: var(--paper); background: var(--soft); }
+.cad.non { animation: non .4s; } @keyframes non { 20%, 60% { transform: rotate(-14deg); } 40%, 80% { transform: rotate(14deg); } }
+@media (prefers-reduced-motion: reduce) { .cad.non { animation: none; } }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#modal .vue { width: 100%; height: min(150px, 19vh); object-fit: cover; display: block; margin-bottom: 8px; }
+#modal .offre { justify-content: space-between; text-align: left; margin-top: 10px; } .offre b { display: block; font-size: 1.1em; } .offre small { font-weight: 400; } .offre .prix { font: 600 1.4em/1 "Grenze Gotisch", serif; white-space: nowrap; }
+#modal > .box > .offre + .btn:not(.offre) { margin-top: 10px; }
+
 /* atlas */
-#atlas .top { background: var(--sea); margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px); }
+#atlas .top, #monde .top { background: var(--sea); margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px); }
 :root[data-acte="2"] { --sea: #8a4e30; } :root[data-acte="2"] #modal { background: #3d1f12d9; }
 #a-acte { flex: 1; display: flex; align-items: center; justify-content: center; min-width: 0; }
 #a-acte h2 { flex: 0 1 13em; font-size: calc(24px * var(--fs)); line-height: 1; } #a-acte h2 span { display: block; } #a-acte small { display: block; font: 600 calc(15px * var(--fs))/1 Grenze, Georgia, serif; }
@@ -81,9 +94,9 @@ h1, h2, h3 { font-family: "Grenze Gotisch", Grenze, serif; font-weight: 600; lin
 #a-fiche small { color: var(--soft); font-size: 15px; line-height: 1.1; display: block; }
 #a-fiche p { line-height: 1.2; }
 #a-fiche .act { grid-column: 1/-1; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; align-self: end; }
-#a-nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 10px 12px 12px; flex: none; }
-#a-nav .btn { font-size: calc(17px * var(--fs)); border-width: 5px 8px; flex-direction: column; gap: 2px; }
-#a-nav .et img { width: 15px; height: 15px; }
+.trio, #a-nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 10px 12px 12px; flex: none; }
+:is(.trio, #a-nav) .btn { font-size: calc(17px * var(--fs)); border-width: 5px 8px; flex-direction: column; gap: 2px; }
+:is(.trio, #a-nav) .et img { width: 15px; height: 15px; }
 
 /* lettre du roi, carte finie */
 #l-stage { flex: 1; min-height: 130px; }
@@ -247,12 +260,14 @@ input[type=text], textarea { width: 100%; min-height: 50px; font: inherit; color
   #game.res #bas { left: auto; width: var(--col); }
   #result { left: auto; right: 24px; width: calc(var(--col) - 20px); max-height: 84%; }
   #atlas.on { display: grid; grid-template: 56px 1fr auto/1fr min(420px, 50vw); } #atlas .top { grid-column: 1/-1; } #a-stage { grid-row: 2/4; grid-column: 1; } #a-fiche { align-self: end; grid-column: 2; grid-row: 2; } #a-nav { grid-column: 2; grid-row: 3; }
+  #monde.on { display: grid; grid-template: 56px 1fr/1fr min(260px, 30vw); } #monde .top { grid-column: 1/-1; } #m-nav { grid-template-columns: 1fr; align-self: end; } #m-nav .btn { min-height: 52px; }
   #briefing.on { display: grid; grid-template: 56px 1fr/1fr min(460px, 54vw); } #briefing .top { grid-column: 1/-1; } #l-corps { align-self: center; max-height: 90%; }
 }
 @media (orientation: landscape) and (max-height: 560px) {
   #title nav { grid-template-columns: 1fr 1fr; gap: 6px; } #title nav .btn:not(.big) { min-height: 46px; font-size: 16px; } #title header p { display: none; } #title .btn.big { min-height: 52px; }
   #title { padding-top: 38px; } #title nav { width: min(46vw, 400px); margin-bottom: 8px; } #title h1 { margin-top: 8px; font-size: min(12vw, 22vh); } #title header p { margin-top: 8px; } .btn.big { min-height: 56px; }
-  .top h2 br { display: none; }
+  .top h2 br { display: none; } #monde.on { grid-template-rows: 48px 1fr; }
+  #m-lab button { min-height: 44px; } #m-lab b { font-size: calc(17px * var(--fs)); max-width: none; white-space: nowrap; } #m-lab small, #m-lab .pts { font-size: calc(14px * var(--fs)); } .cad { width: 30px; height: 30px; margin-bottom: 1px; }
   #game.on { grid-template-rows: 48px auto 1fr; } #bas { padding-bottom: 0; } #cartes { --carte: calc(100vh - 196px); --carte: calc(100dvh - 196px); max-height: 232px; }
   #tem .file { flex-wrap: nowrap; } #tutbub { margin: 0 8px; }
   #result { right: 10px; bottom: 8px; max-height: calc(100% - 60px); } #atlas.on, #briefing.on { grid-template-rows: 48px 1fr auto; } #a-fiche > img { height: 72px; } #l-corps { grid-row: 2/4; max-height: 100%; margin-bottom: 8px; } #l-stage { grid-row: 2/4; }
