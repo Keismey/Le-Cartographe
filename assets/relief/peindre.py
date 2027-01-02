@@ -82,6 +82,8 @@ def eau(img, sea, out, inside, teinte, trait, big, gran):
     for k in range(1, 6): img = ink(img, sea * line((out - k * .85 - .03 * k * k) * S, 1.5) * (.55 - .09 * k), trait)
     return img
 
+def pays(R, X, Y, big, mid): return np.stack([np.hypot(X + mid * 1.6 - r['x'], (Y + big * 1.5 - r['y'])) for r in R]).argmin(0)
+
 def cellules(img, R, PAL, land, inside, inn, X, Y, big, mid, gran, force=.62, bord=(120, 40, 48)):
     """contrées : cellules à bord bruité ; couleur la plus forte le long des frontières (coloris à l'ancienne)"""
     D = np.stack([np.hypot(X + mid * 1.6 - r['x'], (Y + big * 1.5 - r['y'])) for r in R]); cell = D.argmin(0)
@@ -104,6 +106,37 @@ def plume(img, H):
             L += np.hypot(b[0] - a[0], b[1] - a[1])
     return curve, lambda: np.asarray(im).astype(np.float32)
 
+def semis(img, land, inn, quoi, motifs, evite, graine, pas=5.2):
+    """petits signes à la plume sur les terres, comme sur les cartes anciennes : touffes, arbres, buttes, dunes, roseaux.
+    motifs : un nom par pays ; evite : (x, y, rayon) à laisser libres"""
+    K = 2; h, w = land.shape; lay = Image.new('L', (w * K, h * K), 0); d = ImageDraw.Draw(lay); r = np.random.RandomState(graine); u = S * K
+    H = h / S - 2 * M; n = 0
+    for gy in np.arange(2, H - 1, pas):
+        n += 1
+        for gx in np.arange(2 + (n % 2) * pas * .6, 99, pas * 1.2):
+            x, y = gx + r.uniform(-1.2, 1.2), gy + r.uniform(-1.2, 1.2); i, j = int((H + M - y) * S), int((x + M) * S)
+            if not (0 <= i < h and 0 <= j < w) or not land[i, j] or inn[i, j] < 2.4 or any(np.hypot(x - a, y - b) < c for a, b, c in evite): continue
+            m = motifs[quoi[i, j] % len(motifs)]; X0, Y0, z = j * K, i * K, u * r.uniform(.85, 1.15); t = 4
+            L = lambda *p: d.line([(X0 + a * z, Y0 - b * z) for a, b in p], fill=255, width=t, joint='curve')
+            A = lambda cx, cy, a, b, e0, e1: d.arc([X0 + (cx - a) * z, Y0 - (cy + b) * z, X0 + (cx + a) * z, Y0 - (cy - b) * z], e0, e1, fill=255, width=t)
+            if m == 'herbe': L((-.5, 0), (-.8, .8)); L((0, 0), (0, 1.1)); L((.5, 0), (.8, .8))
+            elif m == 'arbre': L((0, 0), (0, .8)); A(0, 1.5, .75, .8, 0, 360); L((.3, 1.1), (.55, 1.7)); L((-.6, 0), (1.1, 0))
+            elif m == 'sapin': L((0, 0), (0, .5)); L((-.8, .5), (0, 2.2), (.8, .5), (-.8, .5)); L((.25, .6), (.1, 1.5)); L((.5, .6), (.3, 1.1))
+            elif m == 'butte': A(0, 0, 1.6, 1.1, 180, 360); L((.5, .9), (.8, .3)); L((.9, .75), (1.15, .25))
+            elif m == 'mont': L((-1.3, 0), (-.2, 1.9), (.3, 1.3), (1.3, 0)); L((0, 1.5), (.3, .5)); L((.35, 1.1), (.65, .35))
+            elif m == 'dune': A(-.5, 0, 1.5, .8, 190, 340); A(1.1, -.3, 1.3, .7, 200, 340)
+            elif m == 'roseau': L((-.3, 0), (-.4, 1.3)); L((.2, 0), (.35, 1.6)); L((-.9, 0), (1, 0)); L((-.5, -.35), (.6, -.35))
+    a = np.asarray(lay.resize((w, h), Image.LANCZOS)).astype(np.float32) / 255
+    return ink(img, a * .5, (70, 48, 52))
+
+def rhumbs(img, sea, X, Y, RX, RY, r0=0):
+    ang = np.arctan2(X - RX, Y - RY); ray = np.hypot(X - RX, Y - RY)
+    return ink(img, (sea & (ray > r0)) * line(np.abs(np.sin(ang * 8)) / 8 * ray * S, 1.3) * .3, (24, 82, 104))
+
+def riviere(curve, pts):
+    """un cours d'eau : berge à l'encre, eau, et un reflet clair au milieu"""
+    curve(pts, 15, INK); curve(pts, 10, (112, 184, 198)); curve(pts, 3, (176, 220, 222))
+
 def chemin(curve, R):
     for a, b in zip(R, R[1:]):
         mx, my = (a['x'] + b['x']) / 2 + (b['y'] - a['y']) * .16, (a['y'] + b['y']) / 2 - (b['x'] - a['x']) * .16
@@ -121,13 +154,14 @@ def royaume(f):
     land = g > 0; out = nd.distance_transform_edt(~land) / S; inn = nd.distance_transform_edt(land) / S
     img = eau(img, ~land & inside, out, inside, (104, 184, 182), (24, 82, 104), big, gran)
     img = wash(img, land * inside * (.10 + .03 * big), (236, 220, 170))
-    PAL = [(240, 196, 92), (150, 200, 130), (238, 150, 146), (170, 160, 214), (130, 196, 186), (244, 176, 112), (150, 190, 226), (226, 160, 190)]
+    PAL = [(232, 198, 112), (164, 196, 126), (226, 164, 138), (176, 172, 206), (134, 182, 142), (236, 184, 116), (214, 200, 150), (206, 160, 164)]   # coloris à l'aquarelle, des terres
+    img = rhumbs(img, ~land & inside, X, Y, 92, 88)
     img = cellules(img, R, PAL, land, inside, inn, X, Y, big, mid, gran)
     img = ink(img, inside * line(np.where(land, inn, -out) * S, 3.0) * .95, INK)
     img = ink(img, land * inside * (inn < 1.0) * (np.sin((X + Y) * 9) > .55) * .3, INK)   # hachures côté ombre du rivage
+    img = semis(img, land & inside, inn, pays(R, X, Y, big, mid), ['herbe', 'roseau', 'butte', 'butte', 'sapin', 'herbe', 'herbe', 'mont'], [(c['x'], c['y'], 9) for c in R], 7)
     curve, fin = plume(img, H)
-    for rv in ([[12, 34], [28, 27], [42, 16], [50, 2]], [[52, 66], [58, 50], [58, 38], [74, 24], [92, 20]]):
-        curve(rv, 13, INK); curve(rv, 9, (120, 190, 200))
+    for rv in ([[12, 34], [28, 27], [42, 16], [50, 2]], [[52, 66], [58, 50], [58, 38], [74, 24], [92, 20]]): riviere(curve, rv)
     chemin(curve, R); save(frame(fin(), S, M, W, H), 'royaume.webp', deckle(h, w, 78), 86)
 
 def karsa(f):
@@ -148,8 +182,9 @@ def karsa(f):
     sel = np.clip(1.5 - np.hypot((X - 76) / 15, (Y - 92) / 9) + mid * .12, 0, 1) * land; img = img * (1 - .75 * sel[..., None]) + np.array([252, 248, 240]) * .75 * sel[..., None]
     craq = np.abs(noise(h, w, 22, 197)); img = ink(img, sel * (craq < .05) * .45, (150, 120, 100))
     img = ink(img, inside * line(np.where(land, inn, -out) * S, 3.0) * .95, INK)
+    img = semis(img, land & inside & (sel < .05), inn, pays(R, X, Y, big, mid), ['mont', 'herbe', 'roseau', 'dune', 'dune', 'arbre', 'herbe', 'mont'], [(c['x'], c['y'], 9) for c in R], 8)
     curve, fin = plume(img, H)
-    for rv in ([[55, 120], [47, 109], [34, 90], [16, 84], [-.6, 78]],): curve(rv, 15, INK); curve(rv, 11, (120, 190, 200))
+    for rv in ([[55, 120], [47, 109], [34, 90], [16, 84], [-.6, 78]],): riviere(curve, rv)
     chemin(curve, R); save(frame(fin(), S, M, W, H), 'karsa.webp', deckle(h, w, 88), 86)
 
 def mappemonde(f):
@@ -157,22 +192,28 @@ def mappemonde(f):
     W, H, w, h, X, Y, inside = grille(f); img = paper(h, w, 25)
     big = fbm(h, w, 130, 261); mid = fbm(h, w, 40, 271); gran = noise(h, w, 1.4, 281)
     def terre(ovales): return np.max([r - np.hypot((X - x) / a, (Y - y) / b) for x, y, a, b, r in ovales], axis=0) + big * 1.5 + mid * 1.3
-    T = [terre([(34, 23, 1.35, .95, 19), (53, 22, 1.1, .9, 14)]), terre([(29, 62, 1.15, 1, 21), (39, 57, 1.1, .8, 14)]),
-         terre([(78, 64, .85, 1.15, 19), (74, 52, 1, .9, 11)]), terre([(52, 107, 1.75, .78, 17.5), (36, 111, 1, .8, 13)])]
-    for ix, iy, ir in ((9, 92, 3.4), (16, 97, 2.2), (78, 21, 4), (86, 27, 2.6), (90, 99, 3)): T.append(ir - np.hypot(X - ix, (Y - iy) * 1.15) + mid * .8)
+    T = [terre([(32, 26, 1.4, 1.08, 20), (52, 28, 1.1, 1, 15)]), terre([(28, 76, 1.2, 1.25, 21.5), (43, 74, 1, 1.25, 14), (32, 54, 1.3, 1, 8)]),
+         terre([(80, 82, .85, 1.5, 17), (78, 66, .95, .9, 13)]), terre([(50, 133, 2.0, .98, 18), (33, 138, 1.1, .95, 15), (71, 138, 1.1, .9, 14)])]
+    for ix, iy, ir in ((7, 118, 3.2), (93, 47, 2.6), (62, 102, 2.2), (94, 9, 3.2), (6, 156, 3)): T.append(ir - np.hypot(X - ix, (Y - iy) * 1.15) + mid * .8)
     for i in range(4):                                     # un chenal entre deux territoires, sauf au col du Nord (actes 1 et 2)
         autres = np.max([T[j] for j in range(4) if j != i and i + j != 1], axis=0); T[i] = np.minimum(T[i], (T[i] - autres) * .7 - .9)
     g = np.max(T, axis=0); land = g > 0; quoi = np.argmax(np.stack(T), 0)
     out = nd.distance_transform_edt(~land) / S; inn = nd.distance_transform_edt(land) / S
     img = eau(img, ~land & inside, out, inside, (104, 184, 182), (24, 82, 104), big, gran)
+    RX, RY = 84, 18.5                                        # la rose des vents, et ses rhumbs qui filent sur toute la mer
+    ray = np.hypot(X - RX, Y - RY); img = rhumbs(img, ~land & inside, X, Y, RX, RY, 12.5)
+    ros = Image.open(ICI + '/../raw/rose.jpg').convert('RGB').crop((120, 50, 904, 940)); n = int(25 * S); ros = np.asarray(ros.resize((n, int(n * 890 / 784)), Image.LANCZOS)).astype(np.float32) / 255
+    y0, x0 = int((H + M - RY) * S - ros.shape[0] * .505), int((RX + M) * S - n * .5); z = img[y0:y0 + ros.shape[0], x0:x0 + n]; disque = (ray < 11.35)[y0:y0 + ros.shape[0], x0:x0 + n, None]
+    z[:] = np.where(disque, z * .35 + np.array([250, 240, 212]) * .65, z) * np.clip(ros * 1.02, 0, 1)
     img = wash(img, land * inside * (.12 + .03 * big), (236, 220, 170))
     for i, c in enumerate([(160, 200, 122), (226, 158, 92), (166, 156, 206), (232, 150, 156)]):
         m = (quoi == i) & land & inside; img = wash(img, m * (.42 + .5 * np.exp(-inn / 2.4) + .07 * mid + .03 * gran), c)
     col = nd.distance_transform_edt(quoi != 0) / S; img = ink(img, (quoi == 1) * land * inside * (col < .45) * (np.sin(X * 3.1) > -.35) * .8, (120, 40, 48))
     img = ink(img, inside * line(np.where(land, inn, -out) * S, 3.0) * .95, INK)
     img = ink(img, land * inside * (inn < 1.0) * (np.sin((X + Y) * 9) > .55) * .3, INK)
+    img = semis(img, land & inside, inn, quoi, ['herbe', 'dune', 'sapin', 'mont', 'herbe', 'arbre', 'herbe', 'herbe', 'arbre'], [(m['x'], m['y'], 6) for m in f['actes']], 9, 5.6)
     curve, fin = plume(img, H)                              # la route d'Orlan, d'un acte à l'autre
-    for a, b in (([36, 20], [30, 61]), ([32, 61], [75, 61]), ([77, 61], [54, 102])):
+    for a, b in (([36, 24], [30, 70]), ([32, 70], [78, 74]), ([79, 76], [54, 124])):
         curve([a, [(a[0] + b[0]) / 2 + (b[1] - a[1]) * .14, (a[1] + b[1]) / 2 - (b[0] - a[0]) * .14], b], 6, (200, 50, 32), 27)
     save(frame(fin(), S, M, W, H), 'mappemonde.webp', deckle(h, w, 98), 86)
 

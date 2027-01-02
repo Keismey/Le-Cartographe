@@ -295,8 +295,13 @@
   }
 
   /* ───────────── notes de mise à jour (la plus récente en premier) ───────────── */
-  var VERSION = '2.3';
+  var VERSION = '2.3.1';
   var PATCH_NOTES = [
+    {
+      v: '2.3.1', d: ['2 janvier 2027', '2 January 2027'],
+      fr: ['Carte du monde redessinée : plus grande, peuplée de villes, de montagnes, de navires et de créatures, avec de vrais cadenas.', 'Cartes du Royaume et de Karsa repeintes : les lieux se dressent, les noms sont sur des étiquettes.', 'On change d’acte par la carte du monde : les flèches ont disparu.'],
+      en: ['World map redrawn: bigger, filled with towns, mountains, ships and creatures, with proper padlocks.', 'The Kingdom and Karsa maps are repainted: places stand upright and names sit on labels.', 'Change act from the world map: the arrows are gone.']
+    },
     {
       v: '2.3', d: ['2 janvier 2027', '2 January 2027'],
       fr: ['« Ouvrir l’Atlas » mène à la carte du monde : chaque acte y a son territoire. Les actes à venir sont sous les nuages.', 'L’acte II a son cadenas : on l’ouvre avec l’acte ou le jeu complet, et sa première contrée est offerte.', 'L’acte II a sa propre contrée du jour, comptée en lieues.', 'La Khatoun, les gens de Karsa et les lieux de l’acte II ont leurs dessins.'],
@@ -408,7 +413,7 @@
     var r, m, w = window.innerWidth, ht = window.innerHeight;
     if (S.screen === 'title') return GRAND.matches ? { px: Math.min(w * .52, ht * .86), pitch: 34, az: -.38, cx: w * .67, cy: ht * .63, x: 50, y: 48, k: 1 } : { px: Math.max(w * 1.12, ht * .5), pitch: 36, az: -.38, cx: w * .5, cy: ht * .585, x: 50, y: 50, k: 1 };
     if (S.screen === 'atlas') { r = rect($('#a-stage')); return { px: Math.min(r.width * (GRAND.matches ? .84 : 1.02), r.height * 1.25), pitch: 50, cx: r.left + r.width / 2, cy: r.top + r.height * .56, x: 50, y: atl.y, k: 1 }; }
-    if (S.screen === 'monde') { r = rect($('#m-stage')); return { px: Math.min(r.width * .88, r.height * .74), pitch: 70, cx: r.left + r.width / 2, cy: r.top + r.height * .5, x: 50, y: 61, k: 1 }; }
+    if (S.screen === 'monde') { r = rect($('#m-stage')); return { px: Math.min(r.width * .9, r.height * .6), pitch: 72, cx: r.left + r.width / 2, cy: r.top + r.height * .5, x: 50, y: 83, k: 1 }; }
     if (S.screen === 'briefing') { r = rect($('#l-stage')); return { px: Math.min(r.width * .76, r.height * 1.1), pitch: 40, az: .3, cx: r.left + r.width / 2, cy: r.top + r.height * .54, x: 50, y: 50, k: 1 }; }
     if (S.screen !== 'game') return null;
     if (S.phase === 'result') return vueVerdict();
@@ -568,8 +573,8 @@
   }
   function possede(a) { var A = save.achats || {}; return a === 1 || !!(A[Achats.produit(a)] || A[Achats.PACK]); }
   function acteFini(a) { var F = window.Royaume.feuilles.filter(function (f) { return f.act === a; })[0]; return !!F && F.contrees.every(function (c) { var p = save.progress[c.id]; return p && p.stars >= 1; }); }
-  /* « nuages » : l'acte d'avant n'est pas fini ; « cadenas » : à acheter ; « ouvert » */
-  function etatActe(a) { return a > 1 && !acteFini(a - 1) ? 'nuages' : (possede(a) ? 'ouvert' : 'cadenas'); }
+  /* « nuages » : l'acte d'avant n'est pas fini, ou celui-ci n'a pas encore de contrées ; « cadenas » : à acheter ; « ouvert » */
+  function etatActe(a) { return a > 1 && (!acteFini(a - 1) || premiere(a) < 0) ? 'nuages' : (possede(a) ? 'ouvert' : 'cadenas'); }
   function premiere(a) { var i = -1; LEVELS.forEach(function (L, k) { if (i < 0 && acteDe(L) === a) i = k; }); return i; }
   function ico(name, cls) { var s = Art.src('ui.' + name); return s ? h('img', { class: 'ico' + (cls ? ' ' + cls : ''), src: s, alt: '', draggable: 'false' }) : null; }
   function starImgs(n, cls, anim) {
@@ -617,12 +622,13 @@
     var a = atl.act, F = window.Royaume.feuille(a), C = contreesActe(a), cle = C.map(function (c) { return c.ok ? 1 : 0; }).join(''); if (!W3 || cle === atlCles[a]) return; atlCles[a] = cle;
     var f = W3.roys[a]; f.pops.slice().forEach(function (P) { W3.ote(f, P); });
     function voisine(x, y) { var b = null, d = 1e9; C.forEach(function (c) { var q = Math.hypot(c.x - x, c.y - y); if (q < d) { d = q; b = c; } }); return b; }
-    C.forEach(function (c) { if (c.ok) W3.pose(f, Art.src(Art.tampon(c.mark, a)), c.x, c.y, 17, { sol: SOL[c.mark] }); });
-    F.decor.forEach(function (d) { if (voisine(d[1], d[2]).ok) W3.pose(f, Art.src(Art.tampon(d[0], a)), d[1], d[2], d[3], { sol: SOL[d[0]] }); });
+    C.forEach(function (c) { if (c.ok) W3.pose(f, Art.src(Art.tampon(c.mark, a)), c.x, c.y, 19, { face: true, sol: SOL[c.mark] }); });
+    F.decor.forEach(function (d) { if (voisine(d[1], d[2]).ok) W3.pose(f, Art.src(Art.tampon(d[0], a)), d[1], d[2], d[3] * 1.15, { face: true, sol: SOL[d[0]] }); });
+    C.forEach(function (c, i) { if (!c.ok) W3.pose(f, Art.src('monde.nuage'), c.x, c.y - 12, 34, { large: true, face: true, lift: .6, base: 3, nuage: 1, x0: c.x, i: i }); });
     var n = 0;
-    for (var y = 6; y < F.H + 4; y += 13) for (var x = (n % 2 ? 6 : 20); x < 104; x += 27) {
+    for (var y = 6, rg = 0; y < F.H + 4; y += 13, rg++) for (var x = (rg % 2 ? 4 : 17); x < 104; x += 26) {
       var v = voisine(x, y - 3); n++; if (v.ok) continue;
-      W3.pose(f, Art.src('monde.nuage'), x + (n * 7 % 5), y, 36 + (n * 13 % 10), { large: true, base: 1.5 + (n % 3) * 1.4, nuage: 1, x0: x + (n * 7 % 5), i: n });
+      W3.pose(f, Art.src('monde.nuage'), x + (n * 7 % 5), y, 30 + (n * 13 % 9), { large: true, face: true, lift: .6, base: 1.5 + (n % 3) * 1.4, nuage: 1, x0: x + (n * 7 % 5), i: n });
     }
   }
   function etoiles(n) { return h('span', { class: 'et', role: 'img', 'aria-label': t('stars', { n: n }) }, starImgs(n)); }
@@ -641,11 +647,7 @@
     atl.act = atl.id > 8 ? 2 : 1; window.Royaume.feuilles.forEach(function (F) { F.contrees.forEach(function (c) { if (c.id === atl.id) atl.act = F.act; }); });
     peupleAtlas(); ambiance();
     var tete = $('#a-acte'), C = contreesActe(atl.act); clear(tete);
-    [-1, 0, 1].forEach(function (d) {
-      if (!d) { tete.appendChild(h('h2', {}, [h('small', { text: t('actN', { n: ROMAN[atl.act] }) }), h('span', { text: nomActe(atl.act) })])); return; }
-      var la = window.Royaume.feuilles.some(function (F) { return F.act === atl.act + d; }) && etatActe(atl.act + d) !== 'nuages';
-      tete.appendChild(h('button', { class: 'ic', id: d < 0 ? 'a-prec' : 'a-suiv', disabled: la ? null : true, 'aria-label': la ? t('actN', { n: ROMAN[atl.act + d] }) + ', ' + nomActe(atl.act + d) : null, onclick: function () { tourneActe(d); } }, [uiIcon(d < 0 ? 'precedent' : 'suivant')]));
-    });
+    tete.appendChild(h('h2', {}, [h('small', { text: t('actN', { n: ROMAN[atl.act] }) }), h('span', { text: nomActe(atl.act) })]));
     $('#a-hist').style.visibility = C[0].ok ? '' : 'hidden';
     var lab = $('#a-lab'); clear(lab);
     C.forEach(function (c) {
@@ -665,15 +667,8 @@
       h('button', { class: 'btn', id: pre + 'btn-orlan', text: t('orlanNotes'), onclick: openOrlan })
     ];
   }
-  /* passer d'une feuille à l'autre : sur la prochaine contrée à relever de cet acte, sinon la première */
-  function tourneActe(d) {
-    var a = atl.act + d, e = a > 0 && window.Royaume.feuilles.some(function (f) { return f.act === a; }) ? etatActe(a) : 'nuages'; if (e === 'nuages') return; audio();
-    if (e === 'cadenas' && !entame(a)) { openAchat(a); return; }
-    vise(a); sfx('rustle'); renderAtlas(); vaVue(0);
-  }
   /* la contrée montrée en arrivant sur un acte : la prochaine à relever, sinon la première */
   function vise(a) { var F = window.Royaume.feuille(a), q = LEVELS[prochaine()].id; atl.id = F.contrees.some(function (c) { return c.id === q; }) ? q : F.contrees[0].id; }
-  function entame(a) { return LEVELS.some(function (L) { return acteDe(L) === a && save.progress[L.id]; }); }
 
   /* ───────────── la carte du monde : un territoire par acte ───────────── */
   var mCle = '', MACT = window.Royaume.monde.actes;
@@ -682,10 +677,11 @@
     var f = W3.roys[0], vus = save.monde || (save.monde = {}), partis = []; mCle = cle; f.pops.slice().forEach(function (P) { W3.ote(f, P); });
     MACT.forEach(function (m) {
       var cache = etatActe(m.act) === 'nuages', part = !cache && m.nuees && !vus[m.act];
-      if (!cache) m.decor.forEach(function (d) { W3.pose(f, Art.src(d[0].indexOf('monde.') ? Art.tampon(d[0], m.act) : d[0]), d[1], d[2], d[3], { sol: SOL[d[0]] }); });
-      if (cache || part) m.nuees.forEach(function (n, i) { var P = W3.pose(f, Art.src('monde.nuage'), n[0], n[1], n[2], { large: true, base: 1.5 + (i % 3) * 1.4, nuage: 1, x0: n[0], i: i + m.act * 3 }); if (part) partis.push({ P: P, s: n[0] < m.x ? -1 : 1, x: n[0] }); });
+      m.decor.forEach(function (d) { W3.pose(f, Art.src(d[0].indexOf('monde.') ? Art.tampon(d[0], m.act) : d[0]), d[1], d[2], d[3], { face: true, sol: SOL[d[0]] }); });   /* les pays à venir percent entre les nuages */
+      if (cache || part) m.nuees.forEach(function (n, i) { var P = W3.pose(f, Art.src('monde.nuage'), n[0], n[1], n[2], { large: true, face: true, lift: .6, base: 1.5 + (i % 3) * 1.4, nuage: 1, x0: n[0], i: i + m.act * 3 }); if (part) partis.push({ P: P, s: n[0] < m.x ? -1 : 1, x: n[0] }); });
       if (part) vus[m.act] = 1;
     });
+    window.Royaume.monde.large.forEach(function (d, i) { W3.pose(f, Art.src(d[0]), d[1], d[2], d[3], Object.assign({ face: true, sol: true, x0: d[1], i: i }, d[4])); });
     if (!partis.length) return; persist();                 /* l'acte vient de s'ouvrir : les nuages s'écartent sous les yeux du joueur */
     setTimeout(function () { sfx('rustle'); }, 700);
     W3.anim(2200, function (q) { partis.forEach(function (c) { c.P.x0 = c.x + c.s * q * q * 42; c.P.scale = 1 - q * q; }); }, 700).then(function () { partis.forEach(function (c) { W3.ote(f, c.P); }); });
@@ -696,8 +692,9 @@
     var lab = h('div', { id: 'm-lab' }, MACT.map(function (m) {
       var a = m.act, e = etatActe(a), got = 0, tot = 0; LEVELS.forEach(function (L) { if (acteDe(L) === a) { tot += 3; var p = save.progress[L.id]; got += p && p.stars || 0; } });
       return h('button', { class: e, id: 'acte-' + a, 'data-act': a, onclick: function () { choisitActe(a); } }, [
-        e === 'ouvert' ? null : h('span', { class: 'cad' }, [uiIcon('cadenas')]), h('small', { text: t('actN', { n: ROMAN[a] }) }), e === 'nuages' ? h('span', { class: 'sr', text: t('locked') }) : h('b', { text: nomActe(a) }),
-        e === 'ouvert' || got ? h('span', { class: 'pts' }, [ico('etoile', 'xs'), got + ' / ' + tot]) : null]);
+        e === 'ouvert' ? null : h('img', { class: 'cad', src: Art.src('monde.cadenas' + (e === 'nuages' ? '_gris' : '')), alt: t('locked'), draggable: 'false' }),
+        h('span', { class: 'ruban' }, [e === 'nuages' ? h('b', { text: t('actN', { n: ROMAN[a] }) }) : h('b', { text: nomActe(a) })]),
+        e === 'nuages' ? null : h('span', { class: 'score' }, [h('small', { text: t('actN', { n: ROMAN[a] }) }), e === 'ouvert' || got ? ico('etoile', 'xs') : null, e === 'ouvert' || got ? got + ' / ' + tot : null])]);
     }));
     var st = h('div', { id: 'm-stage' }, [lab]); el.appendChild(st);
     /* toucher le territoire vaut toucher son nom */
@@ -707,7 +704,7 @@
   }
   function choisitActe(a) {
     var e = etatActe(a); audio();
-    if (e === 'nuages') { sfx('low'); toast(t('finishAct', { n: ROMAN[a - 1] })); var c = $('#acte-' + a + ' .cad'); if (c) { c.classList.remove('non'); void c.offsetWidth; c.classList.add('non'); } return; }
+    if (e === 'nuages') { sfx('low'); toast(acteFini(a - 1) ? t('actSoon', { n: ROMAN[a] }) : t('finishAct', { n: ROMAN[a - 1] })); var c = $('#acte-' + a + ' .cad'); if (c) { c.classList.remove('non'); void c.offsetWidth; c.classList.add('non'); } return; }
     if (e === 'cadenas') { openAchat(a); return; }
     sfx('pick'); vise(a); go('atlas');
   }
@@ -771,7 +768,7 @@
     st.addEventListener('pointermove', function (e) { if (!g) return; var d = e.clientY - g.y; g.m = Math.max(g.m, Math.abs(d)); if (g.m > 6) { atl.y = borneAtlas(g.y0 + d / W3.vue.px * 100 / .75); W3.cadre(vueDe()); } });
     st.addEventListener('pointerup', function (e) {
       if (!g) return; var dx = e.clientX - g.x, q = g; g = null;
-      if (Math.abs(dx) > 70 && Math.abs(dx) > 1.6 * Math.abs(e.clientY - q.y)) tourneActe(dx < 0 ? 1 : -1); else if (q.m <= 6 && Math.abs(dx) < 12 && q.b) choisit(+q.b.getAttribute('data-id'));
+      if (q.m <= 6 && Math.abs(dx) < 12 && q.b) choisit(+q.b.getAttribute('data-id'));
     });
     st.addEventListener('pointercancel', function () { g = null; });
     st.addEventListener('wheel', function (e) { atl.y = borneAtlas(atl.y - e.deltaY * .06); W3.cadre(vueDe()); }, { passive: true });
@@ -2084,6 +2081,7 @@
     Art.preload(); Achats.lire();
     applySettings(); buildTitle(); buildGame();
     try { W3 = window.Monde($('#gl'), { nuage: Art.src('monde.nuage'), feuilles: Royaume.feuilles.concat(Royaume.monde).map(function (F) { return { act: F.act, src: Art.src('monde.' + F.image), mer: Art.src('monde.' + F.mer), fond: parseInt((FONDS[F.act] || FONDS[1]).slice(1), 16), W: F.W, H: F.H }; }) }); W3.image = suitAtlas; } catch (e) { console.error(e); }
+    document.documentElement.style.setProperty('--ruban', 'url("' + new URL(Art.src('monde.ruban'), location.href).href + '")');
     go('title');
     /* les noms et les lettres du cadre attendent les polices */
     try { Promise.all(['600 20px "Grenze Gotisch"', '700 20px "Grenze Gotisch"', 'italic 20px Grenze', '600 20px Grenze'].map(function (f) { return document.fonts.load(f); })).then(function () { feuilles = {}; papierCle = ''; ajuste(); draw(); }, function () {}); } catch (e) {}
@@ -2122,7 +2120,7 @@
       lang: function () { return ksLang(); },
       title: function () { return S.screen === 'title' && !$('#modal').classList.contains('on'); }
     });
-    window.__cart = { openHistoire: openHistoire, tourneActe: tourneActe, renderResult: renderResult, startTuto: startTuto, tutCheck: tutCheck, openKing: openKing, W3: W3, coupe: coupe, tisser: tisser, versCarte: versCarte, cartes: function () { return CARTES; }, openFinished: openFinished, choisit: choisit, startFree: startFree, openAchat: openAchat, etatActe: etatActe, choisitActe: choisitActe, newFree: newFree, openDaily: openDaily, openJour: openJour, soupcons: soupcons, corriger: corriger, mus: mus, playOnce: playOnce, sfx: sfx, S: S, save: function () { return save; }, zoom: zoom, startLevel: startLevel, openBriefing: openBriefing, go: go, doSubmit: doSubmit, placeAt: placeAt, snap: snap, draw: draw, changed: changed, askWitness: askWitness, useScout: useScout, renderAll: renderAll, setLang: function (l) { save.settings.lang = l; refreshUI(); } };
+    window.__cart = { openHistoire: openHistoire, renderResult: renderResult, startTuto: startTuto, tutCheck: tutCheck, openKing: openKing, W3: W3, coupe: coupe, tisser: tisser, versCarte: versCarte, cartes: function () { return CARTES; }, openFinished: openFinished, choisit: choisit, startFree: startFree, openAchat: openAchat, etatActe: etatActe, choisitActe: choisitActe, newFree: newFree, openDaily: openDaily, openJour: openJour, soupcons: soupcons, corriger: corriger, mus: mus, playOnce: playOnce, sfx: sfx, S: S, save: function () { return save; }, zoom: zoom, startLevel: startLevel, openBriefing: openBriefing, go: go, doSubmit: doSubmit, placeAt: placeAt, snap: snap, draw: draw, changed: changed, askWitness: askWitness, useScout: useScout, renderAll: renderAll, setLang: function (l) { save.settings.lang = l; refreshUI(); } };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
