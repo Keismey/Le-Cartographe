@@ -2,7 +2,7 @@
 
 Jeu navigateur mobile d'enquête et de cartographie (Keismey Studio) : des témoins décrivent un pays, certains se trompent ; tu recoupes leurs phrases, poses les lieux, traces les rivières, puis remets ta carte au roi.
 
-**État : v2.5** (carte en relief) — 16 contrées (actes 1 et 2 complets), contrée du jour, mode libre, en français, anglais, espagnol, allemand et portugais (Brésil). Installable en application (PWA), jouable hors ligne après la première visite.
+**État : v2.6** (carte en relief) — 16 contrées (actes 1 et 2 complets), contrée du jour, mode libre, en français, anglais, espagnol, allemand et portugais (Brésil). Installable en application (PWA), jouable hors ligne après la première visite.
 
 Jouer : https://keismey.github.io/Le-Cartographe/
 
@@ -37,7 +37,7 @@ GitHub Pages sert la racine de la branche `main` (`.nojekyll` présent). `build.
 - `src/feuille.js` : peint le papier d'une contrée à l'aquarelle (WebGL2, sinon `terrain.js`). Pendant le relevé, `zonesSures()` (`app.js`) ne laisse que les zones qui ne donnent aucun lieu ; le pays entier apparaît sur la carte finie.
 - Carte du monde (`Royaume.monde` dans `src/royaume.js`, `renderMonde` dans `src/app.js`) : un territoire par acte. `etatActe(a)` : « nuages » (acte d'avant pas fini, ou acte sans contrées), « cadenas » (à acheter), « ouvert ». Repeindre : `python3 assets/relief/peindre.py --monde`. Navires, créatures, pics et ruban des noms : `assets/relief/monde.py` ; cadenas : `assets/relief/cadenas.js`.
 - `src/achats.js` : achat des actes (`acte_2`… et `pack_actes`). Sur le web, l'achat est simulé ; dans l'appli Android il passera par une extension `CartoBilling` (details, buy, restore) **qui reste à écrire** : sans elle, l'achat échoue proprement. La première contrée de chaque acte est gratuite.
-- Contrée du jour par acte : `Gen.make(graine, difficulté, acte)`. Celle de l'acte 1 est gratuite ; posséder l'acte 2 ouvre la sienne, en lieues. Ne pas changer l'ordre des tirages : les anciennes cartes sont recalculées depuis leur date.
+- Contrée du jour par acte : `Gen.make(graine, difficulté, acte)`. Celle de l'acte 1 est gratuite ; posséder l'acte 2 ouvre la sienne, en lieues. Dans un acte, le bouton mène à la sienne (`jourDe`) ; depuis l'accueil et la carte du monde, `choixJour` s'ouvre dès qu'il y en a plusieurs (`actesJour`). L'historique a un onglet par acte. Nouvel acte : ses règles dans `Gen.make` et un texte `dailyTitle3`, `dailyTitle4`. Ne pas changer l'ordre des tirages : les anciennes cartes sont recalculées depuis leur date.
 - `src/royaume.js` : les feuilles de l'atlas, une par acte (place des contrées, décor, mer ou dunes autour). Après un changement, `python3 assets/relief/peindre.py` repeint `royaume.webp`, `karsa.webp` et le reste (numpy, Pillow, scipy).
 - `src/histoire.js` : la page d'histoire de chaque acte et celui qui commande la carte (roi, Khatoun). Un texte d'interface peut avoir sa version par acte : `kingWord2` remplace `kingWord` dans l'acte 2. Tant que les portraits d’un chef manquent dans `assets.js`, son emoji s’affiche.
 - `src/terrain.js`, `src/art.js` : zones de terrain au crayon, tampons vectoriels, rose des vents

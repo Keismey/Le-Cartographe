@@ -8,7 +8,7 @@
   var ui = {
       title: 'Der Kartograf', titleA: 'Der', titleB: 'Kartograf',
       tagline: 'Zeichne die Welt, Zeugenaussage für Zeugenaussage.',
-      version: 'v2.5',
+      version: 'v2.6',
       /* carte du monde et achat des actes */
       worldTitle: 'Weltkarte', actSoon: 'Akt {n} kommt mit einem späteren Update.', finishAct: 'Schließe Akt {n} ab, um die Wolken zu vertreiben.', buyAct2: 'Acht Gebiete jenseits des Passes, wo man in Meilen rechnet. Die Khatun weiß, welchen Weg Orlan nahm.', buyAct3: 'Acht Gebiete, die Orlan schon gezeichnet hat, mit Fehlern, die du finden musst.', buyAct4: 'Acht Gebiete, in denen der Kompass verrücktspielt. Am Ende: Orlan.', buyDaily: 'Der Kauf öffnet auch ein eigenes Gebiet des Tages für diesen Akt.', buyOne: 'Nur dieser Akt', buyAll: 'Komplettes Spiel', buyAllSub: 'Akte II, III und IV', playFirst: 'Erstes Gebiet spielen', seeMap: 'Erstes Gebiet ansehen', buyTest: 'Testversion: Der Kauf ist simuliert, es wird nichts abgebucht.', buyOnce: 'Einmal zahlen, für immer behalten.', restore: 'Käufe wiederherstellen', notNow: 'Später', nothingRestored: 'Keine Käufe zum Wiederherstellen.', actOpen: 'Akt {n} ist offen!', buyFail: 'Der Kauf wurde nicht abgeschlossen. Es wurde nichts abgebucht.', needAct: 'Der Rest von Akt {n} muss freigeschaltet werden.', unlockAct: 'Akt {n} freischalten', dailyTitle2: 'Gebiet des Tages in Karsa',
       openAtlas: 'Atlas öffnen', resumeMap: 'Aktuelle Karte fortsetzen', dailyLater: 'nach dem ersten Gebiet',
@@ -40,6 +40,7 @@
       error: 'Hoppla, das Speichern ist fehlgeschlagen.',
 
       back: 'Zurück', leaveT: 'Spiel verlassen?', leaveX: 'Dein Fortschritt ist gespeichert. Die anderen Spiele von Keismey Studio findest du im Hub.', toHub: 'Zum Hub', close: 'Schließen', notYet: 'Noch nicht', handIn: 'Abgeben', erase: 'Löschen',
+      dailyPick: 'Welches Gebiet heute?', dailyOpen: 'Noch zu vermessen', dailyStarted: 'Karte begonnen', dailyCount: 'Vermessen: {a} / {b}', dailyNone: 'Noch keine Karte aus diesem Akt.',
       dailyPast: 'Meine Tagesgebiete', dailyDone: 'Das heutige Gebiet hast du schon vermessen.', dailyTodo: 'Das heutige Gebiet wartet auf dich.', dailyRedo: 'Heutiges neu spielen', dailyNoMap: 'Karte nicht aufbewahrt', today: 'Heute',
       dailyTitle: 'Gebiet des Tages', diff0: 'Leicht', diff1: 'Mittel', diff2: 'Schwer',
       streak: 'Serie: {n} Tage in Folge',

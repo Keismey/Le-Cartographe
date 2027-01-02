@@ -65,6 +65,8 @@ h1, h2, h3 { font-family: "Grenze Gotisch", Grenze, serif; font-weight: 600; lin
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 #modal .vue { width: 100%; height: min(150px, 19vh); object-fit: cover; display: block; margin-bottom: 8px; }
 #modal .offre { justify-content: space-between; text-align: left; margin-top: 10px; } .offre b { display: block; font-size: 1.1em; } .offre small { font-weight: 400; } .offre .prix { font: 600 1.4em/1 "Grenze Gotisch", serif; white-space: nowrap; }
+.choixj { display: grid; grid-template-columns: 72px 1fr 26px; gap: 12px; align-items: center; width: 100%; min-height: 88px; padding: 8px 0; text-align: left; border-top: 1.5px solid var(--ink); line-height: 1.2; }
+.choixj > img { width: 72px; height: 72px; object-fit: contain; } .choixj small, .choixj b { display: block; } .choixj small { color: var(--red); font-weight: 600; } .choixj b { font: 600 calc(25px * var(--fs))/1.1 "Grenze Gotisch", serif; } .choixj .jr { display: flex; align-items: center; gap: 6px; } .choixj svg { width: 24px; height: 24px; }
 #modal > .box > .offre + .btn:not(.offre) { margin-top: 10px; }
 
 /* atlas */
@@ -192,7 +194,7 @@ h1, h2, h3 { font-family: "Grenze Gotisch", Grenze, serif; font-weight: 600; lin
 .sous { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0; height: calc(48px + (var(--fs) - 1) * 48px); align-items: center; line-height: 1.15; }
 .sous button { flex: none; min-height: 44px; padding: 0 12px; font-weight: 600; border: 2px solid var(--deep); display: inline-flex; align-items: center; gap: 6px; }
 .sous button svg { width: 20px; height: 20px; } .sous button[aria-pressed=true] { background: var(--paper); color: var(--ink); } .sous button:disabled { opacity: .45; }
-#free, #jours { background: var(--sea); }
+#free, #jours { background: var(--sea); } #jours .onglets { width: 100%; max-width: 620px; margin: 0 auto 12px; padding: 0 12px; color: var(--paper); flex: none; } #jours h3 { font-size: calc(25px * var(--fs)); }
 :is(#free, #jours) .corps { flex: 1; overflow-y: auto; padding: 0 12px 24px; width: 100%; max-width: 620px; margin: 0 auto; color: var(--paper); display: grid; gap: 12px; align-content: start; }
 :is(#free, #jours) .help { color: var(--paper); }
 .freecard { display: flex; align-items: center; } .fc-open { flex: 1; display: flex; align-items: center; gap: 12px; text-align: left; } .fc-open .thumb { width: 92px; height: 92px; flex: none; }

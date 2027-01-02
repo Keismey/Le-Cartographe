@@ -69,6 +69,8 @@ h1, h2, h3 { font-family: "Grenze Gotisch", Grenze, serif; font-weight: 600; lin
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 #modal .vue { width: 100%; height: min(150px, 19vh); object-fit: cover; display: block; margin-bottom: 8px; }
 #modal .offre { justify-content: space-between; text-align: left; margin-top: 10px; } .offre b { display: block; font-size: 1.1em; } .offre small { font-weight: 400; } .offre .prix { font: 600 1.4em/1 "Grenze Gotisch", serif; white-space: nowrap; }
+.choixj { display: grid; grid-template-columns: 72px 1fr 26px; gap: 12px; align-items: center; width: 100%; min-height: 88px; padding: 8px 0; text-align: left; border-top: 1.5px solid var(--ink); line-height: 1.2; }
+.choixj > img { width: 72px; height: 72px; object-fit: contain; } .choixj small, .choixj b { display: block; } .choixj small { color: var(--red); font-weight: 600; } .choixj b { font: 600 calc(25px * var(--fs))/1.1 "Grenze Gotisch", serif; } .choixj .jr { display: flex; align-items: center; gap: 6px; } .choixj svg { width: 24px; height: 24px; }
 #modal > .box > .offre + .btn:not(.offre) { margin-top: 10px; }
 
 /* atlas */
@@ -196,7 +198,7 @@ h1, h2, h3 { font-family: "Grenze Gotisch", Grenze, serif; font-weight: 600; lin
 .sous { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0; height: calc(48px + (var(--fs) - 1) * 48px); align-items: center; line-height: 1.15; }
 .sous button { flex: none; min-height: 44px; padding: 0 12px; font-weight: 600; border: 2px solid var(--deep); display: inline-flex; align-items: center; gap: 6px; }
 .sous button svg { width: 20px; height: 20px; } .sous button[aria-pressed=true] { background: var(--paper); color: var(--ink); } .sous button:disabled { opacity: .45; }
-#free, #jours { background: var(--sea); }
+#free, #jours { background: var(--sea); } #jours .onglets { width: 100%; max-width: 620px; margin: 0 auto 12px; padding: 0 12px; color: var(--paper); flex: none; } #jours h3 { font-size: calc(25px * var(--fs)); }
 :is(#free, #jours) .corps { flex: 1; overflow-y: auto; padding: 0 12px 24px; width: 100%; max-width: 620px; margin: 0 auto; color: var(--paper); display: grid; gap: 12px; align-content: start; }
 :is(#free, #jours) .help { color: var(--paper); }
 .freecard { display: flex; align-items: center; } .fc-open { flex: 1; display: flex; align-items: center; gap: 12px; text-align: left; } .fc-open .thumb { width: 92px; height: 92px; flex: none; }
@@ -3178,7 +3180,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
     fr: {
       title: 'Le Cartographe', titleA: 'Le', titleB: 'Cartographe',
       tagline: 'Dessine le monde, un témoignage à la fois.',
-      version: 'v2.5',
+      version: 'v2.6',
       /* carte du monde et achat des actes */
       worldTitle: 'Carte du monde', actSoon: 'L’acte {n} arrivera dans une prochaine mise à jour.', finishAct: 'Finis l’acte {n} pour écarter les nuages.', buyAct2: 'Huit contrées au-delà du col, où l’on compte en lieues. La Khatoun sait quelle route Orlan a prise.', buyAct3: 'Huit contrées déjà dessinées par Orlan, avec des erreurs à retrouver.', buyAct4: 'Huit contrées où la boussole s’affole. Au bout, Orlan.', buyDaily: 'L’achat ouvre aussi une contrée du jour propre à cet acte.', buyOne: 'Cet acte seulement', buyAll: 'Jeu complet', buyAllSub: 'Actes II, III et IV', playFirst: 'Jouer la première contrée', seeMap: 'Revoir la première contrée', buyTest: 'Version d’essai : l’achat est simulé, rien n’est débité.', buyOnce: 'Un seul paiement, pour toujours.', restore: 'Restaurer mes achats', notNow: 'Plus tard', nothingRestored: 'Aucun achat à restaurer.', actOpen: 'L’acte {n} est ouvert !', buyFail: 'L’achat n’a pas abouti. Rien n’a été débité.', needAct: 'La suite de l’acte {n} est à débloquer.', unlockAct: 'Débloquer l’acte {n}', dailyTitle2: 'Contrée du jour de Karsa',
       openAtlas: 'Ouvrir l’Atlas', resumeMap: 'Continuer la carte en cours', dailyLater: 'après la première contrée',
@@ -3210,6 +3212,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
       error: 'Oups, la sauvegarde a échoué.',
 
       back: 'Retour', leaveT: 'Quitter le jeu ?', leaveX: 'Ta progression est enregistrée. Retrouve les autres jeux de Keismey Studio sur le hub.', toHub: 'Aller au hub', close: 'Fermer', notYet: 'Pas encore', handIn: 'Remettre', erase: 'Effacer',
+      dailyPick: 'Quelle contrée aujourd’hui ?', dailyOpen: 'À relever', dailyStarted: 'Carte commencée', dailyCount: 'Relevées : {a} / {b}', dailyNone: 'Aucune carte de cet acte pour l’instant.',
       dailyPast: 'Mes contrées du jour', dailyDone: 'Tu as déjà relevé la contrée d’aujourd’hui.', dailyTodo: 'La contrée d’aujourd’hui t’attend.', dailyRedo: 'Refaire celle d’aujourd’hui', dailyNoMap: 'Carte non conservée', today: 'Aujourd’hui',
       dailyTitle: 'Contrée du jour', diff0: 'Facile', diff1: 'Moyen', diff2: 'Difficile',
       streak: 'Série : {n} jours d’affilée',
@@ -3341,7 +3344,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
     en: {
       title: 'The Cartographer', titleA: 'The', titleB: 'Cartographer',
       tagline: 'Draw the world, one testimony at a time.',
-      version: 'v2.5',
+      version: 'v2.6',
       /* carte du monde et achat des actes */
       worldTitle: 'World map', actSoon: 'Act {n} will arrive in a future update.', finishAct: 'Finish act {n} to clear the clouds.', buyAct2: 'Eight regions beyond the pass, where people count in leagues. The Khatun knows which road Orlan took.', buyAct3: 'Eight regions already drawn by Orlan, with mistakes to track down.', buyAct4: 'Eight regions where the compass goes wild. At the end, Orlan.', buyDaily: 'Buying it also opens a daily region just for this act.', buyOne: 'This act only', buyAll: 'Full game', buyAllSub: 'Acts II, III and IV', playFirst: 'Play the first region', seeMap: 'See the first region again', buyTest: 'Trial version: the purchase is simulated, nothing is charged.', buyOnce: 'One payment, yours forever.', restore: 'Restore my purchases', notNow: 'Later', nothingRestored: 'No purchase to restore.', actOpen: 'Act {n} is open!', buyFail: 'The purchase did not go through. Nothing was charged.', needAct: 'The rest of act {n} has to be unlocked.', unlockAct: 'Unlock act {n}', dailyTitle2: 'Daily region of Karsa',
       openAtlas: 'Open the Atlas', resumeMap: 'Continue the current map', dailyLater: 'after the first region',
@@ -3373,6 +3376,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
       error: 'Oops, saving failed.',
 
       back: 'Back', leaveT: 'Leave the game?', leaveX: 'Your progress is saved. You’ll find the other Keismey Studio games on the hub.', toHub: 'Go to the hub', close: 'Close', notYet: 'Not yet', handIn: 'Submit', erase: 'Erase',
+      dailyPick: 'Which region today?', dailyOpen: 'To chart', dailyStarted: 'Map started', dailyCount: 'Charted: {a} / {b}', dailyNone: 'No map from this act yet.',
       dailyPast: 'My daily regions', dailyDone: 'You have already charted today’s region.', dailyTodo: 'Today’s region is waiting for you.', dailyRedo: 'Redo today’s region', dailyNoMap: 'Map not kept', today: 'Today',
       dailyTitle: 'Daily region', diff0: 'Easy', diff1: 'Medium', diff2: 'Hard',
       streak: 'Streak: {n} days in a row',
@@ -3566,7 +3570,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
   var ui = {
       title: 'El Cartógrafo', titleA: 'El', titleB: 'Cartógrafo',
       tagline: 'Dibuja el mundo, un testimonio cada vez.',
-      version: 'v2.5',
+      version: 'v2.6',
       /* carte du monde et achat des actes */
       worldTitle: 'Mapa del mundo', actSoon: 'El acto {n} llegará en una próxima actualización.', finishAct: 'Termina el acto {n} para despejar las nubes.', buyAct2: 'Ocho comarcas más allá del paso, donde se cuenta en leguas. La Jatún sabe qué camino tomó Orlan.', buyAct3: 'Ocho comarcas ya dibujadas por Orlan, con errores por descubrir.', buyAct4: 'Ocho comarcas donde la brújula enloquece. Al final, Orlan.', buyDaily: 'La compra abre también una comarca del día propia de este acto.', buyOne: 'Solo este acto', buyAll: 'Juego completo', buyAllSub: 'Actos II, III y IV', playFirst: 'Jugar la primera comarca', seeMap: 'Volver a ver la primera comarca', buyTest: 'Versión de prueba: la compra es simulada, no se cobra nada.', buyOnce: 'Un solo pago, para siempre.', restore: 'Restaurar mis compras', notNow: 'Más tarde', nothingRestored: 'No hay compras que restaurar.', actOpen: '¡El acto {n} está abierto!', buyFail: 'La compra no se completó. No se ha cobrado nada.', needAct: 'El resto del acto {n} está por desbloquear.', unlockAct: 'Desbloquear el acto {n}', dailyTitle2: 'Comarca del día de Karsa',
       openAtlas: 'Abrir el Atlas', resumeMap: 'Continuar el mapa en curso', dailyLater: 'tras la primera comarca',
@@ -3598,6 +3602,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
       error: 'Vaya, no se pudo guardar.',
 
       back: 'Volver', leaveT: '¿Salir del juego?', leaveX: 'Tu progreso está guardado. Encontrarás los demás juegos de Keismey Studio en el hub.', toHub: 'Ir al hub', close: 'Cerrar', notYet: 'Todavía no', handIn: 'Entregar', erase: 'Borrar',
+      dailyPick: '¿Qué comarca hoy?', dailyOpen: 'Por cartografiar', dailyStarted: 'Mapa empezado', dailyCount: 'Hechas: {a} / {b}', dailyNone: 'Todavía no hay mapas de este acto.',
       dailyPast: 'Mis comarcas del día', dailyDone: 'Ya has cartografiado la comarca de hoy.', dailyTodo: 'La comarca de hoy te espera.', dailyRedo: 'Rehacer la de hoy', dailyNoMap: 'Mapa no guardado', today: 'Hoy',
       dailyTitle: 'Comarca del día', diff0: 'Fácil', diff1: 'Media', diff2: 'Difícil',
       streak: 'Racha: {n} días seguidos',
@@ -4540,7 +4545,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
   var ui = {
       title: 'Der Kartograf', titleA: 'Der', titleB: 'Kartograf',
       tagline: 'Zeichne die Welt, Zeugenaussage für Zeugenaussage.',
-      version: 'v2.5',
+      version: 'v2.6',
       /* carte du monde et achat des actes */
       worldTitle: 'Weltkarte', actSoon: 'Akt {n} kommt mit einem späteren Update.', finishAct: 'Schließe Akt {n} ab, um die Wolken zu vertreiben.', buyAct2: 'Acht Gebiete jenseits des Passes, wo man in Meilen rechnet. Die Khatun weiß, welchen Weg Orlan nahm.', buyAct3: 'Acht Gebiete, die Orlan schon gezeichnet hat, mit Fehlern, die du finden musst.', buyAct4: 'Acht Gebiete, in denen der Kompass verrücktspielt. Am Ende: Orlan.', buyDaily: 'Der Kauf öffnet auch ein eigenes Gebiet des Tages für diesen Akt.', buyOne: 'Nur dieser Akt', buyAll: 'Komplettes Spiel', buyAllSub: 'Akte II, III und IV', playFirst: 'Erstes Gebiet spielen', seeMap: 'Erstes Gebiet ansehen', buyTest: 'Testversion: Der Kauf ist simuliert, es wird nichts abgebucht.', buyOnce: 'Einmal zahlen, für immer behalten.', restore: 'Käufe wiederherstellen', notNow: 'Später', nothingRestored: 'Keine Käufe zum Wiederherstellen.', actOpen: 'Akt {n} ist offen!', buyFail: 'Der Kauf wurde nicht abgeschlossen. Es wurde nichts abgebucht.', needAct: 'Der Rest von Akt {n} muss freigeschaltet werden.', unlockAct: 'Akt {n} freischalten', dailyTitle2: 'Gebiet des Tages in Karsa',
       openAtlas: 'Atlas öffnen', resumeMap: 'Aktuelle Karte fortsetzen', dailyLater: 'nach dem ersten Gebiet',
@@ -4572,6 +4577,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
       error: 'Hoppla, das Speichern ist fehlgeschlagen.',
 
       back: 'Zurück', leaveT: 'Spiel verlassen?', leaveX: 'Dein Fortschritt ist gespeichert. Die anderen Spiele von Keismey Studio findest du im Hub.', toHub: 'Zum Hub', close: 'Schließen', notYet: 'Noch nicht', handIn: 'Abgeben', erase: 'Löschen',
+      dailyPick: 'Welches Gebiet heute?', dailyOpen: 'Noch zu vermessen', dailyStarted: 'Karte begonnen', dailyCount: 'Vermessen: {a} / {b}', dailyNone: 'Noch keine Karte aus diesem Akt.',
       dailyPast: 'Meine Tagesgebiete', dailyDone: 'Das heutige Gebiet hast du schon vermessen.', dailyTodo: 'Das heutige Gebiet wartet auf dich.', dailyRedo: 'Heutiges neu spielen', dailyNoMap: 'Karte nicht aufbewahrt', today: 'Heute',
       dailyTitle: 'Gebiet des Tages', diff0: 'Leicht', diff1: 'Mittel', diff2: 'Schwer',
       streak: 'Serie: {n} Tage in Folge',
@@ -5514,7 +5520,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
   var ui = {
       title: 'O Cartógrafo', titleA: 'O', titleB: 'Cartógrafo',
       tagline: 'Desenhe o mundo, um depoimento de cada vez.',
-      version: 'v2.5',
+      version: 'v2.6',
       /* carte du monde et achat des actes */
       worldTitle: 'Mapa do mundo', actSoon: 'O ato {n} chegará em uma próxima atualização.', finishAct: 'Termine o ato {n} para afastar as nuvens.', buyAct2: 'Oito regiões além do desfiladeiro, onde se conta em léguas. A Khatun sabe que estrada Orlan tomou.', buyAct3: 'Oito regiões já desenhadas por Orlan, com erros a descobrir.', buyAct4: 'Oito regiões onde a bússola enlouquece. No fim, Orlan.', buyDaily: 'A compra também abre uma região do dia só deste ato.', buyOne: 'Só este ato', buyAll: 'Jogo completo', buyAllSub: 'Atos II, III e IV', playFirst: 'Jogar a primeira região', seeMap: 'Rever a primeira região', buyTest: 'Versão de teste: a compra é simulada, nada é cobrado.', buyOnce: 'Um só pagamento, para sempre.', restore: 'Restaurar minhas compras', notNow: 'Mais tarde', nothingRestored: 'Nenhuma compra para restaurar.', actOpen: 'O ato {n} está aberto!', buyFail: 'A compra não foi concluída. Nada foi cobrado.', needAct: 'O resto do ato {n} precisa ser desbloqueado.', unlockAct: 'Desbloquear o ato {n}', dailyTitle2: 'Região do dia de Karsa',
       openAtlas: 'Abrir o Atlas', resumeMap: 'Continuar o mapa em andamento', dailyLater: 'depois da primeira região',
@@ -5546,6 +5552,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
       error: 'Ops, não foi possível salvar.',
 
       back: 'Voltar', leaveT: 'Sair do jogo?', leaveX: 'Seu progresso está salvo. Você encontra os outros jogos da Keismey Studio no hub.', toHub: 'Ir para o hub', close: 'Fechar', notYet: 'Ainda não', handIn: 'Entregar', erase: 'Apagar',
+      dailyPick: 'Qual região hoje?', dailyOpen: 'A mapear', dailyStarted: 'Mapa iniciado', dailyCount: 'Mapeadas: {a} / {b}', dailyNone: 'Ainda não há mapas deste ato.',
       dailyPast: 'Minhas regiões do dia', dailyDone: 'Você já mapeou a região de hoje.', dailyTodo: 'A região de hoje espera por você.', dailyRedo: 'Refazer a de hoje', dailyNoMap: 'Mapa não guardado', today: 'Hoje',
       dailyTitle: 'Região do dia', diff0: 'Fácil', diff1: 'Médio', diff2: 'Difícil',
       streak: 'Sequência: {n} dias seguidos',
@@ -7059,7 +7066,7 @@ void main(){
   function peindre(o) {
     const N = o.taille || 1725, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), g = atelier(), base = { water: 1, paper: 2 }[o.base] || 0;
     if (g) {
-      const m = masques(o.zones, o.traits); if (g.canvas.width !== N) g.canvas.width = g.canvas.height = N; g.viewport(0, 0, N, N); g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, true);
+      const m = masques(o.zones, o.traits); if (g.canvas.width !== N || g.canvas.height !== N) g.canvas.width = g.canvas.height = N;   /* un canvas neuf fait 300 × 150 */ g.viewport(0, 0, N, N); g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, true);
       m.forEach((q, i) => { g.activeTexture(g.TEXTURE0 + i); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, q.canvas); g.generateMipmap(g.TEXTURE_2D); });
       g.uniform1f(g.getUniformLocation(prog, 'N'), N); g.uniform1i(g.getUniformLocation(prog, 'base'), base); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT); g.drawArrays(g.TRIANGLES, 0, 3); x.drawImage(g.canvas, 0, 0);
     } else {
@@ -7825,8 +7832,13 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
   }
 
   /* ───────────── notes de mise à jour (la plus récente en premier) ───────────── */
-  var VERSION = '2.5';
+  var VERSION = '2.6';
   var PATCH_NOTES = [
+    {
+      v: '2.6', d: ['2 janvier 2027', '2 January 2027'],
+      fr: ['Chaque acte que tu possèdes a sa contrée du jour. Depuis l’accueil ou la carte du monde, une fenêtre te laisse choisir laquelle relever ; dans un acte, tu vas droit à la sienne.', '« Mes contrées du jour » est rangé par acte : un onglet pour chacun.', 'Les vignettes des cartes passées ne sont plus coupées en deux.'],
+      en: ['Every act you own has its own daily region. From the home screen or the world map, a window lets you choose which one to chart; inside an act, you go straight to its own.', '“My daily regions” is sorted by act, with a tab for each.', 'Thumbnails of past maps are no longer cut in half.']
+    },
     {
       v: '2.5', d: ['2 janvier 2027', '2 January 2027'],
       fr: ['Nouvel accueil : une carte qui devient paysage. La rivière coule, les nuages passent, le moulin tourne, et une lumière remonte la route jusqu’au château.', 'Touche le tableau : il répond.', 'Trois nouvelles illustrations pour les contrées 14, 15 et 16.'],
@@ -8066,9 +8078,9 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
       h('h1', { 'aria-label': t('title') }, [h('span', { text: t('titleA') }), ' ' + t('titleB')]),
       h('p', { text: t('tagline') })
     ]));
-    var d = new Date(), fait = save.explore.daily[Gen.dailySeed()], ouvert = exploreUnlocked(), c = carteEnCours();
-    var jour = h('button', { class: 'btn', id: 'btn-jour0', disabled: ouvert ? null : true, onclick: function () { audio(); sfx('pick'); S.joursActe = 1; if (fait) go('jours'); else openDaily(); } }, [
-      h('span', { text: t('dailyTitle') + ' (' + d.toLocaleDateString(I.locale(), { day: '2-digit', month: '2-digit', year: 'numeric' }) + ')' }), fait ? etoiles(fait.stars) : (ouvert ? null : h('small', { text: t('dailyLater') }))]);
+    var d = new Date(), ouvert = exploreUnlocked(), c = carteEnCours();
+    var jour = h('button', { class: 'btn', id: 'btn-jour0', disabled: ouvert ? null : true, onclick: function () { audio(); sfx('pick'); S.base = 'monde'; ouvreJour(); } }, [
+      h('span', { text: t('dailyTitle') + ' (' + d.toLocaleDateString(I.locale(), { day: '2-digit', month: '2-digit', year: 'numeric' }) + ')' }), ouvert ? bilanJour() : h('small', { text: t('dailyLater') })]);
     var suite = c && h('button', { class: 'btn', id: 'btn-suite', onclick: function () { audio(); sfx('pick'); if (c.idx < 0) openDaily(-1 - c.idx); else openBriefing(c.idx); } }, [h('span', { text: t('resumeMap') }), h('small', { text: c.nom })]);
     el.appendChild(h('nav', {}, [
       h('button', { class: 'btn primary big', id: 'btn-play', text: t('openAtlas'), onclick: function () { audio(); sfx('pick'); ouvreAtlas(); } }),
@@ -8180,14 +8192,14 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
       if (!L) { lab.appendChild(h('button', { id: 'region-' + c.id, 'data-id': c.id, 'aria-label': t('region', { n: c.id }) + ', ' + t('soonLand') }, [h('b', { class: 'num', text: String(c.id) })])); return; }
       lab.appendChild(h('button', { id: 'region-' + L.id, 'data-id': L.id, 'aria-label': t('region', { n: L.id }) + ', ' + (ok ? loc(L.title) : t('locked')) }, ok ? [h('span', { text: loc(L.title) }), p ? etoiles(p.stars) : null] : [h('b', { class: 'num', text: String(L.id) })]));
     });
-    var nav = $('#a-nav'); clear(nav); boutonsAtlas(possede(atl.act) ? atl.act : 1).forEach(function (b) { nav.appendChild(b); });
+    var nav = $('#a-nav'); clear(nav); boutonsAtlas(atl.act).forEach(function (b) { nav.appendChild(b); });
     choisit(atl.id, true);
   }
-  /* sous l'atlas et la carte du monde ; chaque acte acheté a sa propre contrée du jour */
+  /* sous l'atlas : la contrée du jour de l'acte affiché (cadenas s'il n'est pas acheté) ; sous la carte du monde (sans acte) : le choix */
   function boutonsAtlas(a, pre) {
-    pre = pre || ''; var dj = exploreUnlocked(), dd = save.explore.daily[cleJour(Gen.dailySeed(), a)];
+    pre = pre || ''; var dj = exploreUnlocked(), ferme = a && !possede(a), dd = a && jourFait(a);
     return [
-      h('button', { class: 'btn', id: pre + 'region-daily', disabled: dj ? null : true, onclick: function () { audio(); sfx('pick'); S.joursActe = a; if (dd) go('jours'); else openDaily(a); } }, [h('span', { text: tc('dailyTitle', { act: a }) }), dj && dd ? etoiles(dd.stars) : null]),
+      h('button', { class: 'btn', id: pre + 'region-daily', disabled: dj ? null : true, onclick: function () { audio(); sfx('pick'); if (ferme) openAchat(a); else if (a) jourDe(a); else ouvreJour(); } }, [h('span', { text: a ? tc('dailyTitle', { act: a }) : t('dailyTitle') }), ferme ? uiIcon('cadenas') : (!dj ? null : (a ? (dd ? etoiles(dd.stars) : null) : bilanJour()))]),
       h('button', { class: 'btn', id: pre + 'region-free', disabled: freeUnlocked() ? null : true, text: t('freeMode'), onclick: function () { audio(); sfx('pick'); go('free'); } }),
       h('button', { class: 'btn', id: pre + 'btn-orlan', text: t('orlanNotes'), onclick: openOrlan })
     ];
@@ -8247,7 +8259,7 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
     var st = h('div', { id: 'm-stage' }, [lab]); el.appendChild(st);
     /* toucher le territoire vaut toucher son nom */
     st.addEventListener('click', function (e) { if (e.target.closest('button') || !W3) return; var p = W3.prend(e.clientX, e.clientY), b = null, d = 27; if (!p) return; MACT.forEach(function (m) { var q = Math.hypot(m.x - p.x, m.y - p.y); if (q < d) { d = q; b = m; } }); if (b) choisitActe(b.act); });
-    el.appendChild(h('nav', { id: 'm-nav', class: 'trio' }, boutonsAtlas(1, 'm-')));
+    el.appendChild(h('nav', { id: 'm-nav', class: 'trio' }, boutonsAtlas(0, 'm-')));
     peupleMonde();
   }
   function choisitActe(a) {
@@ -9494,12 +9506,37 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
     }
   }
   function shareDaily(L, R) {
-    var txt = t('shareText', { d: dayLabel(L.gen.seed), s: '★'.repeat(R.stars) + '☆'.repeat(3 - R.stars), p: Math.round(R.sc.score) }) + '\n' + SHARE_URL;
+    var txt = t('shareText', { d: dayLabel(L.gen.seed) + (acteDe(L) > 1 ? ' (' + nomActe(acteDe(L)) + ')' : ''), s: '★'.repeat(R.stars) + '☆'.repeat(3 - R.stars), p: Math.round(R.sc.score) }) + '\n' + SHARE_URL;
     try { if (navigator.share) { navigator.share({ text: txt }).catch(function () {}); return; } } catch (e) {}
     try { navigator.clipboard.writeText(txt).then(function () { toast(t('copied')); }, function () { toast(txt); }); } catch (e) { toast(txt); }
   }
   function openDaily(a) {
     S.joursActe = a = a || 1; openBriefing(-2, genMake(Gen.dailySeed(), a));
+  }
+  /* une contrée du jour par acte possédé, dès que l'acte a des contrées */
+  function actesJour() { return [1, 2, 3, 4].filter(function (a) { return possede(a) && premiere(a) >= 0; }); }
+  function jourFait(a) { return save.explore.daily[cleJour(Gen.dailySeed(), a)]; }
+  function jourDe(a) { S.joursActe = a; if (jourFait(a)) go('jours'); else openDaily(a); }
+  /* hors d'un acte : la fenêtre de choix dès qu'il y en a plusieurs */
+  function ouvreJour() { var A = actesJour(); if (A.length > 1) choixJour(A); else jourDe(1); }
+  /* sous le bouton : les étoiles s'il n'y en a qu'une, sinon combien sont relevées aujourd'hui */
+  function bilanJour() {
+    var A = actesJour(), d = jourFait(1); if (A.length < 2) return d ? etoiles(d.stars) : null;
+    return h('small', { text: t('dailyCount', { a: A.filter(jourFait).length, b: A.length }) });
+  }
+  function choixJour(A) {
+    var jour = Gen.dailySeed();
+    modal([
+      h('h2', { text: t('dailyPick') }), h('p', { class: 'help', text: dayLabel(jour) + ' · ' + t('diff' + Gen.dailyDiff(jour)) })
+    ].concat(A.map(function (a) {
+      var d = jourFait(a);
+      return h('button', { class: 'choixj', id: 'jour-acte-' + a, onclick: function () { sfx('pick'); closeModal(); jourDe(a); } }, [
+        imgChef({ act: a }), h('span', {}, [h('small', { text: t('actN', { n: ROMAN[a] }) }), h('b', { text: nomActe(a) }),
+          d ? h('span', { class: 'jr' }, [etoiles(d.stars), ' ' + Math.round(d.score) + '\u00a0%']) : h('span', { text: t(entamee(save.inprogress[idJour(jour, a)]) ? 'dailyStarted' : 'dailyOpen') })]), uiIcon('suivant')]);
+    }), [
+      Object.keys(save.explore.daily).length ? h('button', { class: 'btn', id: 'btn-jours', text: t('dailyPast'), onclick: function () { sfx('pick'); closeModal(); S.joursActe = A.indexOf(S.joursActe) < 0 ? 1 : S.joursActe; go('jours'); } }) : null,
+      h('button', { class: 'linkbtn', id: 'btn-close', text: t('close'), onclick: closeModal })
+    ]));
   }
   /* ───────────── contrées du jour déjà relevées ───────────── */
   /* La contrée se recalcule depuis sa date ; la signature vérifie que c'est bien celle qui a été jouée. */
@@ -9509,8 +9546,14 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
   function finaleDu(seed) { var j = (save.jours || {})[seed]; if (!j) return null; var L = contreeDu(seed); return j.sig === signature(L) ? finalFor(L, j.map) : null; }
   function listeJours() {
     var el = $('#jours'), ex = save.explore, a = S.joursActe || 1, jour = Gen.dailySeed(), auj = cleJour(jour, a), seeds = Object.keys(ex.daily).map(Number).filter(function (k) { return acteJour(k) === a; }).sort(function (a, b) { return b - a; }); clear(el); if (veille) veille.disconnect();
-    el.appendChild(barre(a > 1 ? tc('dailyTitle', { act: a }) : t('dailyPast'), function () { go(S.base); }));
-    var body = h('div', { class: 'corps' }), fait = !!ex.daily[auj]; el.appendChild(body);
+    el.appendChild(barre(t('dailyPast'), function () { go(S.base); }));
+    /* un historique par acte : un onglet pour chacun dès qu'on en possède plusieurs */
+    var A = actesJour();
+    if (A.length > 1) el.appendChild(h('div', { class: 'onglets', role: 'tablist' }, A.map(function (b) {
+      return h('button', { role: 'tab', id: 'jours-acte-' + b, 'aria-selected': b === a ? 'true' : 'false', 'aria-controls': 'jours-liste', onclick: function () { if (b === a) return; sfx('pick'); S.joursActe = b; listeJours(); $('#jours-acte-' + b).focus(); } }, [t('actN', { n: ROMAN[b] })]);
+    })));
+    var body = h('div', { class: 'corps', id: 'jours-liste', role: A.length > 1 ? 'tabpanel' : null, 'aria-labelledby': A.length > 1 ? 'jours-acte-' + a : null }), fait = !!ex.daily[auj]; el.appendChild(body);
+    if (A.length > 1) body.appendChild(h('h3', { text: nomActe(a) }));
     body.appendChild(h('p', { class: 'lead', text: t(fait ? 'dailyDone' : 'dailyTodo') + (ex.streak > 1 && (ex.lastDaily === jour || ex.lastDaily === seedPrev(jour)) ? ' ' + t('streak', { n: ex.streak }) + '.' : '') }));
     body.appendChild(h('button', { class: 'btn primary', id: 'btn-jour', text: entamee(save.inprogress[idJour(jour, a)]) ? t('resume') : t(fait ? 'dailyRedo' : 'setOut'), onclick: function () { audio(); sfx('pick'); openDaily(a); } }));
     /* les vignettes se dessinent une à une, quand leur ligne arrive à l'écran */
@@ -9528,6 +9571,7 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
         h('span', { class: 'thumb' }), h('span', { class: 'meta' }, [h('span', { class: 'nm', text: s === auj ? t('today') : dayLabel(dateJour(s)) }), h('span', { class: 'jr' }, [etoiles(d.stars), ' ' + Math.round(d.score) + '\u00a0%']), h('span', { class: 'sub', text: carte ? t('viewMine') : '' })])]);
       body.appendChild(h('div', { class: 'freecard papier' }, [b])); if (!carte) sansCarte(b); else if (veille) veille.observe(b); else file.push(b);
     });
+    if (!seeds.length) body.appendChild(h('p', { class: 'help', text: t('dailyNone') }));
     if (!veille) suivante();
   }
   function openJour(seed) {
