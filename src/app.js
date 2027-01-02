@@ -295,8 +295,13 @@
   }
 
   /* ───────────── notes de mise à jour (la plus récente en premier) ───────────── */
-  var VERSION = '2.7';
+  var VERSION = '2.8';
   var PATCH_NOTES = [
+    {
+      v: '2.8', d: ['2 janvier 2027', '2 January 2027'],
+      fr: ['Six nouvelles contrées, de l’Abbaye Muette au Dernier Brouillon : l’acte III est complet.', 'Une rivière à redessiner, deux erreurs qui se cachent l’une l’autre, puis trois d’un coup. Et Sorel, l’apprenti d’Orlan, qui défend son maître.', 'À la contrée 24, toutes les erreurs mises bout à bout montrent où Orlan est allé. Il t’y a laissé une lettre.'],
+      en: ['Six new regions, from the Silent Abbey to the Last Draft: act III is complete.', 'A river to redraw, two mistakes that hide each other, then three at once. And Sorel, Orlan’s apprentice, who defends his master.', 'In region 24, all the mistakes laid end to end show where Orlan went. He left you a letter there.']
+    },
     {
       v: '2.7', d: ['2 janvier 2027', '2 January 2027'],
       fr: ['L’acte III commence : « Les Brouillons d’Orlan ». Sylvane, ses forêts noires, et une Abbesse qui ne parle pas.', 'Nouvelle règle : la carte est déjà dessinée, au crayon rouge, et Orlan y a glissé des erreurs. À toi de voir lesquelles.', 'Deux premières contrées : Le Refuge du Hêtre (gratuite) et Les Mines de Sel Gris. Les six autres suivront.', 'L’acte III a sa contrée du jour, avec un brouillon à corriger.'],
@@ -1374,7 +1379,7 @@
   /* « Refuge du Hêtre : erreur d’une journée et demie, cap ouest. » : ces caps, mis bout à bout, serviront à la contrée 24 */
   function phraseErreur(L, e) {
     var o = L.places.concat(L.paths).filter(function (q) { return q.id === e.id; })[0];
-    return e.cap ? t('draftErr', { name: nom(o), d: I.days(Math.round(e.j * 4) / 4), c: I.sub('capNames', e.cap) }) : t('draftErrPath', { name: nom(o) });
+    return e.cap && e.j == null ? t('draftErrPathCap', { name: nom(o), c: I.sub('capNames', e.cap) }) : e.cap ? t('draftErr', { name: nom(o), d: I.days(Math.round(e.j * 4) / 4), c: I.sub('capNames', e.cap) }) : t('draftErrPath', { name: nom(o) });
   }
   function renderResult() {
     var p = $('#result'), haut = p.scrollTop; clear(p); if (S.tournee) { p.classList.remove('on'); return; } p.classList.add('on');
@@ -1406,7 +1411,7 @@
     });
     L.witnesses.forEach(function (w) { if (soupcons()[w.id] && L.faulty.indexOf(w.id) < 0) p.appendChild(h('p', { class: 'help', text: t('falseSuspect', { name: loc(w.name) }) })); });
     if (R.stars >= 1) p.appendChild(h('div', { class: 'men' }, [portraitKey(R.stars >= 3 ? 'orlan_clin' : 'orlan'), h('p', {}, [h('b', { text: (L.gen ? 'Orlan' : t('orlanNote', { n: L.id })) + '. ' }), I.q(loc(L.note))])]));
-    if (loc(L.outro)) p.appendChild(h('p', { class: 'ind', text: loc(L.outro) }));
+    if (loc(L.outro) && (R.stars >= 1 || !L.draft)) p.appendChild(h('p', { class: 'ind', text: loc(L.outro) }));
     if (R.noScout && R.stars >= 1 && L.scouts.length) p.appendChild(h('p', { class: 'help', text: t('noScoutBadge') }));
     if (L.gen && L.gen.daily) {
       if (save.explore.lastDaily === L.gen.seed && save.explore.streak > 1) p.appendChild(h('p', { class: 'scoreline', text: t('streak', { n: save.explore.streak }) }));
