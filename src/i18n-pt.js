@@ -8,7 +8,9 @@
   var ui = {
       title: 'O Cartógrafo', titleA: 'O', titleB: 'Cartógrafo',
       tagline: 'Desenhe o mundo, um depoimento de cada vez.',
-      version: 'v2.2',
+      version: 'v2.3',
+      /* carte du monde et achat des actes */
+      worldTitle: 'Mapa do mundo', finishAct: 'Termine o ato {n} para afastar as nuvens.', buyAct2: 'Oito regiões além do desfiladeiro, onde se conta em léguas. A Khatun sabe que estrada Orlan tomou.', buyAct3: 'Oito regiões já desenhadas por Orlan, com erros a descobrir.', buyAct4: 'Oito regiões onde a bússola enlouquece. No fim, Orlan.', buyDaily: 'A compra também abre uma região do dia só deste ato.', buyOne: 'Só este ato', buyAll: 'Jogo completo', buyAllSub: 'Atos II, III e IV', playFirst: 'Jogar a primeira região', seeMap: 'Rever a primeira região', buyTest: 'Versão de teste: a compra é simulada, nada é cobrado.', buyOnce: 'Um só pagamento, para sempre.', restore: 'Restaurar minhas compras', notNow: 'Mais tarde', nothingRestored: 'Nenhuma compra para restaurar.', actOpen: 'O ato {n} está aberto!', buyFail: 'A compra não foi concluída. Nada foi cobrado.', needAct: 'O resto do ato {n} precisa ser desbloqueado.', unlockAct: 'Desbloquear o ato {n}', dailyTitle2: 'Região do dia de Karsa',
       openAtlas: 'Abrir o Atlas', resumeMap: 'Continuar o mapa em andamento', dailyLater: 'depois da primeira região',
       /* acte 2 : la Khatoun commande */
       story: 'História',

@@ -12,7 +12,7 @@ def b64(im, q=84, fmt='WEBP'):
     buf = io.BytesIO(); im.save(buf, fmt, quality=q, method=6)
     return 'data:image/webp;base64,' + base64.b64encode(buf.getvalue()).decode()
 
-def remove_bg(im, fill_holes=False):
+def remove_bg(im, fill_holes=False, trous=False, propre=False):
     a = np.asarray(im.convert('RGB')).astype(np.float32)
     mn = a.min(axis=2); mx = a.max(axis=2)
     near = (mn >= 236) & ((mx - mn) <= 18)
@@ -20,6 +20,15 @@ def remove_bg(im, fill_holes=False):
     border = set(np.unique(np.concatenate([lab[0, :], lab[-1, :], lab[:, 0], lab[:, -1]]))) - {0}
     bg = np.isin(lab, list(border)) if border else np.zeros_like(near)
     if fill_holes: bg = near  # intérieurs vides (étoile creuse)
+    if trous:                          # blanc pur enfermé par le dessin (entre des branches, sous un toit) : c'est du fond
+        for i in range(1, n + 1):
+            z = lab == i
+            if z.sum() >= 30 and mn[z].mean() >= 249: bg |= z
+    if propre:                         # miettes de l'image voisine, restées au bord de la case
+        l2, n2 = ndi.label(~bg); t2 = ndi.sum(np.ones_like(l2), l2, range(1, n2 + 1))
+        bord = set(np.unique(np.concatenate([l2[0, :], l2[-1, :], l2[:, 0], l2[:, -1]]))) - {0}
+        for i in bord:
+            if t2[i - 1] < 600: bg |= l2 == i
     ring = ndi.binary_dilation(bg, iterations=3)
     t = np.clip((mn - 218.0) / (247.0 - 218.0), 0, 1)
     t = t * t * (3 - 2 * t)
@@ -43,11 +52,11 @@ def cells(im, cols, rows):
         for c in range(cols):
             yield im.crop((c * W // cols, r * H // rows, (c + 1) * W // cols, (r + 1) * H // rows))
 
-def sprites(path, names, cols, rows, maxdim, holes=()):
+def sprites(path, names, cols, rows, maxdim, holes=(), trous=()):
     sheet = Image.open(path).convert('RGB')
     res = {}; crops = []
     for i, cell in enumerate(cells(sheet, cols, rows)):
-        rgba = remove_bg(cell, fill_holes=(names[i] in holes))
+        rgba = remove_bg(cell, fill_holes=(names[i] in holes), trous=(names[i] in trous))
         bb = bbox_alpha(rgba); crops.append(rgba.crop(bb))
     big = max(max(c.size) for c in crops); k = maxdim / big
     for name, c in zip(names, crops):
@@ -57,10 +66,10 @@ def sprites(path, names, cols, rows, maxdim, holes=()):
         im.save(OUT + name + '.png')
     return res
 
-def portraits(path, names, size):
+def portraits(path, names, size, propre=False):
     sheet = Image.open(path).convert('RGB'); res = {}
     for name, cell in zip(names, cells(sheet, 2, 2)):
-        rgba = remove_bg(cell); bb = bbox_alpha(rgba, 30)
+        rgba = remove_bg(cell, propre=propre); bb = bbox_alpha(rgba, 30)
         w, h = bb[2] - bb[0], bb[3] - bb[1]; s = max(w, h)
         cxm, cym = (bb[0] + bb[2]) // 2, bb[1] + s // 2   # on garde le haut de la tête, centré
         sq = Image.new('RGBA', (s, s), (0, 0, 0, 0))

@@ -59,6 +59,7 @@
     var ch = false, id;
     if (r.core && (r.core.t || 0) > (save.t || 0)) {
       ['settings', 'notes', 'tutDone', 'started', 'histoires'].forEach(function (k) { if (r.core[k] !== undefined) save[k] = r.core[k]; });
+      Object.keys(r.core.achats || {}).forEach(function (k) { save.achats = save.achats || {}; save.achats[k] = true; });
       ch = true;
     }
     if (r.free) { save.free = save.free || { maps: [], seq: 0 }; save.free.seq = Math.max(save.free.seq || 0, r.free.seq || 0); save.free.del = (save.free.del || []).concat((r.free.del || []).filter(function (x) { return (save.free.del || []).indexOf(x) < 0; })); }
@@ -72,14 +73,14 @@
     save.free.maps.sort(function (a, b) { return (b.t || 0) - (a.t || 0); });
     if (ch) {
       persistNow();
-      if (S.screen === 'title') { buildTitle(); go('title'); } else if (S.screen === 'atlas') renderAtlas(); else if (S.screen === 'free') buildFreeList(); else if (S.screen === 'jours') listeJours();
+      if (S.screen === 'title') { buildTitle(); go('title'); } else if (S.screen === 'monde') renderMonde(); else if (S.screen === 'atlas') renderAtlas(); else if (S.screen === 'free') buildFreeList(); else if (S.screen === 'jours') listeJours();
       applySettings();
     }
   }
 
   /* ───────────── état ───────────── */
   var S = {
-    screen: 'title', levelIdx: 0, level: null, phase: 'play',
+    screen: 'title', base: 'monde', joursActe: 1, levelIdx: 0, level: null, phase: 'play',
     placed: {}, drawn: {}, asked: {}, scoutsUsed: 0, suspects: {}, pins: {},
     mode: 'move', activePath: null, armed: null, main: null, cur: 0, inv: false, relief: false, undo: [], tut: null, result: null, tournee: false, detailOpen: false,
     free: null, freeTab: 'stamps', resultView: 'final', brush: null, brushKey: '', brushSize: 6, freePath: null
@@ -157,7 +158,7 @@
     if (mus.once && mus.once.excl) return null;                       /* morceau de fin : seul sur scène */
     var s = S.screen;
     if (s === 'title') return mpick(['titre']);
-    if (s === 'atlas' || s === 'briefing' || s === 'jours' || s === 'histoire') return mpick(['atlas', 'titre']);
+    if (s === 'monde' || s === 'atlas' || s === 'briefing' || s === 'jours' || s === 'histoire') return mpick(['atlas', 'titre']);
     if (s === 'free') return mpick(['libre', 'atlas', 'titre']);
     if (s === 'game' && S.level) return S.free ? mpick(['libre']) : (S.level.tuto ? mpick(['atlas', 'titre']) : mpick(['c' + (S.level.gen ? 1 + S.level.gen.seed % 8 : S.level.id)]));
     return null;
@@ -294,8 +295,13 @@
   }
 
   /* ───────────── notes de mise à jour (la plus récente en premier) ───────────── */
-  var VERSION = '2.2';
+  var VERSION = '2.3';
   var PATCH_NOTES = [
+    {
+      v: '2.3', d: ['2 janvier 2027', '2 January 2027'],
+      fr: ['« Ouvrir l’Atlas » mène à la carte du monde : chaque acte y a son territoire. Les actes à venir sont sous les nuages.', 'L’acte II a son cadenas : on l’ouvre avec l’acte ou le jeu complet, et sa première contrée est offerte.', 'L’acte II a sa propre contrée du jour, comptée en lieues.', 'La Khatoun, les gens de Karsa et les lieux de l’acte II ont leurs dessins.'],
+      en: ['“Open the Atlas” now leads to the world map, where each act has its own land. Acts still to come lie under the clouds.', 'Act II has a padlock: open it with the act or the full game, and its first region is free.', 'Act II has its own daily region, measured in leagues.', 'The Khatun, the people of Karsa and the places of act II now have their own artwork.']
+    },
     {
       v: '2.2', d: ['2 janvier 2027', '2 January 2027'],
       fr: ['Accueil : « Ouvrir l’Atlas » devient le bouton principal, suivi de la contrée du jour avec sa date.', '« Continuer la carte en cours » n’apparaît que si tu as déjà commencé une carte.', 'Autour de la carte d’accueil : navires, serpent de mer et oiseaux pour le royaume, yourtes et montagnes pour Karsa.'],
@@ -380,12 +386,13 @@
   }
 
   /* ───────────── navigation ───────────── */
-  var ECRANS = ['title', 'atlas', 'briefing', 'free', 'jours', 'histoire', 'game'];
+  var ECRANS = ['title', 'monde', 'atlas', 'briefing', 'free', 'jours', 'histoire', 'game'];
   function montreEcran(name) { if (name !== 'game') oteMarques(); S.screen = name; ECRANS.forEach(function (n) { $('#' + n).classList.toggle('on', n === name); }); }
   function go(name, ms) {
     if (name !== 'game') { VIT = null; clearInterval(tutTimer); tutTimer = null; }
     if (name === 'title') { buildTitle(); vitrineTitre(); }
-    montreEcran(name);
+    montreEcran(name); if (name === 'monde' || name === 'atlas') S.base = name;   /* où l'on revient en quittant une carte */
+    if (name === 'monde') renderMonde();
     if (name === 'atlas') renderAtlas();
     if (name === 'free') buildFreeList();
     if (name === 'jours') listeJours();
@@ -401,6 +408,7 @@
     var r, m, w = window.innerWidth, ht = window.innerHeight;
     if (S.screen === 'title') return GRAND.matches ? { px: Math.min(w * .52, ht * .86), pitch: 34, az: -.38, cx: w * .67, cy: ht * .63, x: 50, y: 48, k: 1 } : { px: Math.max(w * 1.12, ht * .5), pitch: 36, az: -.38, cx: w * .5, cy: ht * .585, x: 50, y: 50, k: 1 };
     if (S.screen === 'atlas') { r = rect($('#a-stage')); return { px: Math.min(r.width * (GRAND.matches ? .84 : 1.02), r.height * 1.25), pitch: 50, cx: r.left + r.width / 2, cy: r.top + r.height * .56, x: 50, y: atl.y, k: 1 }; }
+    if (S.screen === 'monde') { r = rect($('#m-stage')); return { px: Math.min(r.width * .88, r.height * .74), pitch: 70, cx: r.left + r.width / 2, cy: r.top + r.height * .5, x: 50, y: 61, k: 1 }; }
     if (S.screen === 'briefing') { r = rect($('#l-stage')); return { px: Math.min(r.width * .76, r.height * 1.1), pitch: 40, az: .3, cx: r.left + r.width / 2, cy: r.top + r.height * .54, x: 50, y: 50, k: 1 }; }
     if (S.screen !== 'game') return null;
     if (S.phase === 'result') return vueVerdict();
@@ -425,7 +433,7 @@
     var v = vueDe(); if (!v) return Promise.resolve();
     W3.derive = S.screen === 'title' ? .09 : (S.screen === 'briefing' ? .05 : (S.screen === 'game' && S.phase === 'result' && S.resultView === 'final' ? .06 : 0));
     W3.ciel(S.screen === 'title');
-    synchro(); return W3.va(S.screen === 'atlas' ? W3.roys[atl.act] : W3.val, v, ms);
+    synchro(); return W3.va(S.screen === 'atlas' ? W3.roys[atl.act] : (S.screen === 'monde' ? W3.roys[0] : W3.val), v, ms);
   }
   /* phrase trop longue pour sa carte : un cran plus petit, puis deux, puis lignes serrées ; au-delà, elle défile */
   function ajuste() {
@@ -472,7 +480,7 @@
   function bandeaux() { $('#game').classList.toggle('zoome', zoom.z > 1.01 && !S.relief && S.phase === 'play'); }
   function synchro() {
     bandeaux();
-    var V = scene(); if (!V || !W3 || S.screen === 'atlas' || S.screen === 'free' || S.screen === 'jours') return;
+    var V = scene(); if (!V || !W3 || S.screen === 'atlas' || S.screen === 'monde' || S.screen === 'free' || S.screen === 'jours') return;
     var L = V.level; pinceau(L, V.fini, V.strokes, L.free ? S.free.cur.id + ':' + V.strokes.length + ':' + JSON.stringify(V.strokes[V.strokes.length - 1] || 0).length : '');
     if (posesDe !== String(L.id)) { Object.keys(poses).forEach(function (id) { W3.ote(W3.val, poses[id]); }); poses = {}; posesDe = String(L.id); }
     var T = tailleTampon(L), id;
@@ -529,9 +537,9 @@
       h('p', { text: t('tagline') })
     ]));
     var d = new Date(), fait = save.explore.daily[Gen.dailySeed()], ouvert = exploreUnlocked(), c = carteEnCours();
-    var jour = h('button', { class: 'btn', id: 'btn-jour0', disabled: ouvert ? null : true, onclick: function () { audio(); sfx('pick'); if (fait) go('jours'); else openDaily(); } }, [
+    var jour = h('button', { class: 'btn', id: 'btn-jour0', disabled: ouvert ? null : true, onclick: function () { audio(); sfx('pick'); S.joursActe = 1; if (fait) go('jours'); else openDaily(); } }, [
       h('span', { text: t('dailyTitle') + ' (' + d.toLocaleDateString(I.locale(), { day: '2-digit', month: '2-digit', year: 'numeric' }) + ')' }), fait ? etoiles(fait.stars) : (ouvert ? null : h('small', { text: t('dailyLater') }))]);
-    var suite = c && h('button', { class: 'btn', id: 'btn-suite', onclick: function () { audio(); sfx('pick'); if (c.idx < 0) openDaily(); else openBriefing(c.idx); } }, [h('span', { text: t('resumeMap') }), h('small', { text: c.nom })]);
+    var suite = c && h('button', { class: 'btn', id: 'btn-suite', onclick: function () { audio(); sfx('pick'); if (c.idx < 0) openDaily(-1 - c.idx); else openBriefing(c.idx); } }, [h('span', { text: t('resumeMap') }), h('small', { text: c.nom })]);
     el.appendChild(h('nav', {}, [
       h('button', { class: 'btn primary big', id: 'btn-play', text: t('openAtlas'), onclick: function () { audio(); sfx('pick'); ouvreAtlas(); } }),
       jour, suite,
@@ -541,19 +549,28 @@
     el.appendChild(h('button', { class: 'langchip', id: 'btn-langchip', 'aria-label': t('lang') + ' : ' + langName(I.lang), onclick: function () { openLang(null); } }, [h('b', { text: I.lang.toUpperCase() })]));
   }
   /* première visite : l'histoire de l'acte I d'abord, puis l'atlas */
-  function ouvreAtlas() { if (!histoireLue(1) && !Object.keys(save.progress).length) openHistoire(1, function () { go('atlas'); }); else go('atlas'); }
+  function ouvreAtlas() { if (!histoireLue(1) && !Object.keys(save.progress).length) openHistoire(1, function () { go('monde'); }); else go('monde'); }
   /* une carte est « en cours » dès qu'on y a fait quelque chose : lieu posé, tracé, doute, question ou éclaireur */
   function entamee(ip) {
     if (!ip) return false; var plein = function (o) { return Object.keys(o || {}).some(function (k) { return o[k]; }); };
     return plein(ip.placed) || Object.keys(ip.drawn || {}).some(function (k) { return ip.drawn[k] && ip.drawn[k].length > 1; }) || plein(ip.asked) || ip.scoutsUsed > 0 || plein(ip.suspects) || plein(ip.pins);
   }
   function carteEnCours() {
-    var best = null, auj = 'gd-' + Gen.dailySeed(); function voir(id, idx, nom) { var ip = save.inprogress[id]; if (entamee(ip) && (!best || (ip.t || 0) > best.t)) best = { idx: idx, nom: nom, t: ip.t || 0 }; }
-    LEVELS.forEach(function (L, k) { if (unlocked(k)) voir(L.id, k, loc(L.title)); }); voir(auj, -1, t('dailyTitle')); return best;
+    var best = null; function voir(id, idx, nom) { var ip = save.inprogress[id]; if (entamee(ip) && (!best || (ip.t || 0) > best.t)) best = { idx: idx, nom: nom, t: ip.t || 0 }; }
+    LEVELS.forEach(function (L, k) { if (unlocked(k)) voir(L.id, k, loc(L.title)); }); [1, 2, 3, 4].forEach(function (a) { if (possede(a)) voir(idJour(Gen.dailySeed(), a), -1 - a, tc('dailyTitle', { act: a })); }); return best;
   }
 
   /* ───────────── atlas ───────────── */
-  function unlocked(idx) { if (idx === 0) return true; var p = save.progress[LEVELS[idx - 1].id]; return !!(p && p.stars >= 1); }
+  /* une contrée s'ouvre après la précédente ; dans un acte payant, seule la première est offerte */
+  function unlocked(idx) {
+    if (idx === 0) return true; var p = save.progress[LEVELS[idx - 1].id], a = acteDe(LEVELS[idx]);
+    return !!(p && p.stars >= 1) && (possede(a) || acteDe(LEVELS[idx - 1]) !== a);
+  }
+  function possede(a) { var A = save.achats || {}; return a === 1 || !!(A[Achats.produit(a)] || A[Achats.PACK]); }
+  function acteFini(a) { var F = window.Royaume.feuilles.filter(function (f) { return f.act === a; })[0]; return !!F && F.contrees.every(function (c) { var p = save.progress[c.id]; return p && p.stars >= 1; }); }
+  /* « nuages » : l'acte d'avant n'est pas fini ; « cadenas » : à acheter ; « ouvert » */
+  function etatActe(a) { return a > 1 && !acteFini(a - 1) ? 'nuages' : (possede(a) ? 'ouvert' : 'cadenas'); }
+  function premiere(a) { var i = -1; LEVELS.forEach(function (L, k) { if (i < 0 && acteDe(L) === a) i = k; }); return i; }
   function ico(name, cls) { var s = Art.src('ui.' + name); return s ? h('img', { class: 'ico' + (cls ? ' ' + cls : ''), src: s, alt: '', draggable: 'false' }) : null; }
   function starImgs(n, cls, anim) {
     var a = [];
@@ -568,7 +585,7 @@
   var FB = {
     precedent: '<path d="M15 4 7 12l8 8"/>', suivant: '<path d="m9 4 8 8-8 8"/>',
     annuler: '<path d="M9 3L4 8l5 5M4 8h10a6 6 0 010 12h-3"/>', corbeille: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
-    reglages: '<path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/>', retour: '<path d="M14 4l-8 8 8 8M6 12h14"/>',
+    reglages: '<path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/>', cadenas: '<path d="M5 11h14v10H5zM8 11V7a4 4 0 018 0v4M12 15v2.5"/>', retour: '<path d="M14 4l-8 8 8 8M6 12h14"/>',
     crayon: '<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>', gomme: '<path d="M4 16l9-9 6 6-6 6H8zM9 11l5 5M14 19h6"/>', partage: '<path d="M12 15V4M8 8l4-4 4 4M5 12v8h14v-8"/>'
   };
   function uiIcon(name) { var e = h('span', { class: 'tr', 'aria-hidden': 'true' }); e.innerHTML = '<svg viewBox="0 0 24 24">' + FB[name] + '</svg>'; return e; }
@@ -615,7 +632,7 @@
     var el = $('#atlas'), neuf = !$('#a-stage');
     if (neuf || el.getAttribute('data-l') !== I.lang) {
       clear(el); el.setAttribute('data-l', I.lang);
-      el.appendChild(barre(h('div', { id: 'a-acte' }), function () { buildTitle(); go('title'); }));
+      el.appendChild(barre(h('div', { id: 'a-acte' }), function () { go('monde'); }));
       var st = h('div', { id: 'a-stage' }, [h('div', { id: 'a-lab' }), h('button', { class: 'btn', id: 'a-hist', text: t('story'), onclick: function () { audio(); sfx('rustle'); openHistoire(atl.act, function () { go('atlas'); }, true); } })]); el.appendChild(st);
       el.appendChild(h('section', { id: 'a-fiche', class: 'papier', 'aria-live': 'polite' }));
       el.appendChild(h('nav', { id: 'a-nav' })); gestesAtlas(st);
@@ -626,7 +643,7 @@
     var tete = $('#a-acte'), C = contreesActe(atl.act); clear(tete);
     [-1, 0, 1].forEach(function (d) {
       if (!d) { tete.appendChild(h('h2', {}, [h('small', { text: t('actN', { n: ROMAN[atl.act] }) }), h('span', { text: nomActe(atl.act) })])); return; }
-      var la = window.Royaume.feuilles.some(function (F) { return F.act === atl.act + d; });
+      var la = window.Royaume.feuilles.some(function (F) { return F.act === atl.act + d; }) && etatActe(atl.act + d) !== 'nuages';
       tete.appendChild(h('button', { class: 'ic', id: d < 0 ? 'a-prec' : 'a-suiv', disabled: la ? null : true, 'aria-label': la ? t('actN', { n: ROMAN[atl.act + d] }) + ', ' + nomActe(atl.act + d) : null, onclick: function () { tourneActe(d); } }, [uiIcon(d < 0 ? 'precedent' : 'suivant')]));
     });
     $('#a-hist').style.visibility = C[0].ok ? '' : 'hidden';
@@ -636,24 +653,99 @@
       if (!L) { lab.appendChild(h('button', { id: 'region-' + c.id, 'data-id': c.id, 'aria-label': t('region', { n: c.id }) + ', ' + t('soonLand') }, [h('b', { class: 'num', text: String(c.id) })])); return; }
       lab.appendChild(h('button', { id: 'region-' + L.id, 'data-id': L.id, 'aria-label': t('region', { n: L.id }) + ', ' + (ok ? loc(L.title) : t('locked')) }, ok ? [h('span', { text: loc(L.title) }), p ? etoiles(p.stars) : null] : [h('b', { class: 'num', text: String(L.id) })]));
     });
-    var nav = $('#a-nav'), dj = exploreUnlocked(), seed = Gen.dailySeed(), dd = save.explore.daily[seed]; clear(nav);
-    nav.appendChild(h('button', { class: 'btn', id: 'region-daily', disabled: dj ? null : true, onclick: function () { audio(); sfx('pick'); if (dd) go('jours'); else openDaily(); } }, [h('span', { text: t('dailyTitle') }), dj && dd ? etoiles(dd.stars) : null]));
-    nav.appendChild(h('button', { class: 'btn', id: 'region-free', disabled: freeUnlocked() ? null : true, text: t('freeMode'), onclick: function () { audio(); sfx('pick'); go('free'); } }));
-    nav.appendChild(h('button', { class: 'btn', id: 'btn-orlan', text: t('orlanNotes'), onclick: openOrlan }));
+    var nav = $('#a-nav'); clear(nav); boutonsAtlas(possede(atl.act) ? atl.act : 1).forEach(function (b) { nav.appendChild(b); });
     choisit(atl.id, true);
+  }
+  /* sous l'atlas et la carte du monde ; chaque acte acheté a sa propre contrée du jour */
+  function boutonsAtlas(a, pre) {
+    pre = pre || ''; var dj = exploreUnlocked(), dd = save.explore.daily[cleJour(Gen.dailySeed(), a)];
+    return [
+      h('button', { class: 'btn', id: pre + 'region-daily', disabled: dj ? null : true, onclick: function () { audio(); sfx('pick'); S.joursActe = a; if (dd) go('jours'); else openDaily(a); } }, [h('span', { text: tc('dailyTitle', { act: a }) }), dj && dd ? etoiles(dd.stars) : null]),
+      h('button', { class: 'btn', id: pre + 'region-free', disabled: freeUnlocked() ? null : true, text: t('freeMode'), onclick: function () { audio(); sfx('pick'); go('free'); } }),
+      h('button', { class: 'btn', id: pre + 'btn-orlan', text: t('orlanNotes'), onclick: openOrlan })
+    ];
   }
   /* passer d'une feuille à l'autre : sur la prochaine contrée à relever de cet acte, sinon la première */
   function tourneActe(d) {
-    var F = window.Royaume.feuilles.filter(function (f) { return f.act === atl.act + d; })[0]; if (!F) return;
-    var q = LEVELS[prochaine()].id; atl.id = F.contrees.some(function (c) { return c.id === q; }) ? q : F.contrees[0].id;
-    audio(); sfx('rustle'); renderAtlas(); vaVue(0);
+    var a = atl.act + d, e = a > 0 && window.Royaume.feuilles.some(function (f) { return f.act === a; }) ? etatActe(a) : 'nuages'; if (e === 'nuages') return; audio();
+    if (e === 'cadenas' && !entame(a)) { openAchat(a); return; }
+    vise(a); sfx('rustle'); renderAtlas(); vaVue(0);
+  }
+  /* la contrée montrée en arrivant sur un acte : la prochaine à relever, sinon la première */
+  function vise(a) { var F = window.Royaume.feuille(a), q = LEVELS[prochaine()].id; atl.id = F.contrees.some(function (c) { return c.id === q; }) ? q : F.contrees[0].id; }
+  function entame(a) { return LEVELS.some(function (L) { return acteDe(L) === a && save.progress[L.id]; }); }
+
+  /* ───────────── la carte du monde : un territoire par acte ───────────── */
+  var mCle = '', MACT = window.Royaume.monde.actes;
+  function peupleMonde() {
+    var cle = MACT.map(function (m) { return etatActe(m.act) === 'nuages' ? 0 : 1; }).join(''); if (!W3 || cle === mCle) return;
+    var f = W3.roys[0], vus = save.monde || (save.monde = {}), partis = []; mCle = cle; f.pops.slice().forEach(function (P) { W3.ote(f, P); });
+    MACT.forEach(function (m) {
+      var cache = etatActe(m.act) === 'nuages', part = !cache && m.nuees && !vus[m.act];
+      if (!cache) m.decor.forEach(function (d) { W3.pose(f, Art.src(d[0].indexOf('monde.') ? Art.tampon(d[0], m.act) : d[0]), d[1], d[2], d[3], { sol: SOL[d[0]] }); });
+      if (cache || part) m.nuees.forEach(function (n, i) { var P = W3.pose(f, Art.src('monde.nuage'), n[0], n[1], n[2], { large: true, base: 1.5 + (i % 3) * 1.4, nuage: 1, x0: n[0], i: i + m.act * 3 }); if (part) partis.push({ P: P, s: n[0] < m.x ? -1 : 1, x: n[0] }); });
+      if (part) vus[m.act] = 1;
+    });
+    if (!partis.length) return; persist();                 /* l'acte vient de s'ouvrir : les nuages s'écartent sous les yeux du joueur */
+    setTimeout(function () { sfx('rustle'); }, 700);
+    W3.anim(2200, function (q) { partis.forEach(function (c) { c.P.x0 = c.x + c.s * q * q * 42; c.P.scale = 1 - q * q; }); }, 700).then(function () { partis.forEach(function (c) { W3.ote(f, c.P); }); });
+  }
+  function renderMonde() {
+    var el = $('#monde'); clear(el);
+    el.appendChild(barre(t('worldTitle'), function () { buildTitle(); go('title'); }));
+    var lab = h('div', { id: 'm-lab' }, MACT.map(function (m) {
+      var a = m.act, e = etatActe(a), got = 0, tot = 0; LEVELS.forEach(function (L) { if (acteDe(L) === a) { tot += 3; var p = save.progress[L.id]; got += p && p.stars || 0; } });
+      return h('button', { class: e, id: 'acte-' + a, 'data-act': a, onclick: function () { choisitActe(a); } }, [
+        e === 'ouvert' ? null : h('span', { class: 'cad' }, [uiIcon('cadenas')]), h('small', { text: t('actN', { n: ROMAN[a] }) }), e === 'nuages' ? h('span', { class: 'sr', text: t('locked') }) : h('b', { text: nomActe(a) }),
+        e === 'ouvert' || got ? h('span', { class: 'pts' }, [ico('etoile', 'xs'), got + ' / ' + tot]) : null]);
+    }));
+    var st = h('div', { id: 'm-stage' }, [lab]); el.appendChild(st);
+    /* toucher le territoire vaut toucher son nom */
+    st.addEventListener('click', function (e) { if (e.target.closest('button') || !W3) return; var p = W3.prend(e.clientX, e.clientY), b = null, d = 27; if (!p) return; MACT.forEach(function (m) { var q = Math.hypot(m.x - p.x, m.y - p.y); if (q < d) { d = q; b = m; } }); if (b) choisitActe(b.act); });
+    el.appendChild(h('nav', { id: 'm-nav', class: 'trio' }, boutonsAtlas(1, 'm-')));
+    peupleMonde();
+  }
+  function choisitActe(a) {
+    var e = etatActe(a); audio();
+    if (e === 'nuages') { sfx('low'); toast(t('finishAct', { n: ROMAN[a - 1] })); var c = $('#acte-' + a + ' .cad'); if (c) { c.classList.remove('non'); void c.offsetWidth; c.classList.add('non'); } return; }
+    if (e === 'cadenas') { openAchat(a); return; }
+    sfx('pick'); vise(a); go('atlas');
+  }
+  /* l'achat d'un acte : l'acte seul, le jeu complet, ou la première contrée offerte */
+  function openAchat(a) {
+    var H = HISTOIRES[a], i = premiere(a), p = i >= 0 && save.progress[LEVELS[i].id], deja = [2, 3, 4].some(possede), fait = p && p.stars >= 1;
+    function offre(id, nom, sous, cls) { return h('button', { class: 'btn offre' + cls, id: 'achat-' + id, onclick: function () { achete(id, a); } }, [h('span', {}, [h('b', { text: nom }), h('small', { text: sous })]), h('span', { class: 'prix', text: Achats.prix(id, I.locale()) })]); }
+    modal([
+      H ? h('img', { class: 'vue', src: Art.src('scenes.' + H.scene), alt: '' }) : null, h('small', { text: t('actN', { n: ROMAN[a] }) }), h('h2', { text: nomActe(a) || t('actN', { n: ROMAN[a] }) }),
+      h('p', { text: t('buyAct' + a) }), h('p', { class: 'help', text: t('buyDaily') }),
+      offre(Achats.produit(a), t('actN', { n: ROMAN[a] }), t('buyOne'), ' primary'),
+      deja ? null : offre(Achats.PACK, t('buyAll'), t('buyAllSub'), ''),
+      i < 0 ? null : h('button', { class: 'btn', id: 'btn-essai', text: t(fait ? 'seeMap' : 'playFirst'), onclick: function () { sfx('pick'); closeModal(); if (fait) { vise(a); atl.id = LEVELS[i].id; go('atlas'); } else openBriefing(i); } }),
+      h('p', { class: 'help', text: t(Achats.essai ? 'buyTest' : 'buyOnce') }),
+      Achats.essai ? null : h('button', { class: 'linkbtn', id: 'btn-restaurer', text: t('restore'), onclick: function () { recoit(Achats.restaurer(), a); } }),
+      h('button', { class: 'linkbtn', id: 'btn-close', text: t('notNow'), onclick: closeModal })
+    ]);
+  }
+  function achete(id, a) { sfx('pick'); recoit(Achats.acheter(id), a); }
+  var achatEnCours = false;
+  function recoit(promesse, a) {
+    if (achatEnCours) return; achatEnCours = true;
+    promesse.then(function (ids) {
+      achatEnCours = false; save.achats = save.achats || {}; ids.forEach(function (id) { save.achats[id] = true; }); persistNow();
+      if (!possede(a)) { toast(t('nothingRestored')); return; }
+      closeModal(); sfx('chime'); buzz([20, 40, 20]); toast(t('actOpen', { n: ROMAN[a] })); atlCles = {}; vise(a); go('atlas');
+    }, function (e) { achatEnCours = false; if (!e || e.code !== 'ANNULE') toast(t('buyFail')); });
   }
   function choisit(id, muet) {
     var i = -1, f = $('#a-fiche'); LEVELS.forEach(function (x, k) { if (x.id === id) i = k; }); atl.id = id; clear(f);
     var L = LEVELS[i], p = L && save.progress[L.id], ok = L && unlocked(i), ip = L && entamee(save.inprogress[L.id]);
     [].forEach.call($('#a-lab').children, function (b) { b.classList.toggle('ici', +b.getAttribute('data-id') === id); });
     var a = atl.act, got = 0, tot = 0; LEVELS.forEach(function (x) { if ((x.act || 1) === a) { tot += 3; var q = save.progress[x.id]; if (q) got += q.stars || 0; } });
-    if (!ok) f.appendChild(h('img', { src: Art.src('monde.nuage'), alt: '', class: 'n' })), f.appendChild(h('div', {}, [h('small', { text: t('region', { n: id }) }), h('h3', { text: t(L ? 'unknownLand' : 'soonLand') }), h('p', { text: L ? t('unknownText', { n: LEVELS[i - 1].id }) : t('soonText') })]));
+    var payer = !possede(a) && id !== window.Royaume.feuille(a).contrees[0].id;
+    if (!ok) {
+      f.appendChild(h('img', { src: Art.src('monde.nuage'), alt: '', class: 'n' })); f.appendChild(h('div', {}, [h('small', { text: t('region', { n: id }) }), h('h3', { text: t(L || payer ? 'unknownLand' : 'soonLand') }), h('p', { text: payer ? t('needAct', { n: ROMAN[a] }) : (L ? t('unknownText', { n: LEVELS[i - 1].id }) : t('soonText')) })]));
+      if (payer) f.appendChild(h('div', { class: 'act' }, [h('button', { class: 'btn primary', id: 'a-achat', onclick: function () { audio(); openAchat(a); } }, [uiIcon('cadenas'), t('unlockAct', { n: ROMAN[a] })])]));
+    }
     else {
       var img = (p && p.map && thumbFor(L, p)) || Art.src('scenes.contree' + L.id) || Art.src('scenes.' + L.scene);
       f.appendChild(h('img', { src: img, alt: '' }));
@@ -669,6 +761,7 @@
   }
   /* les noms des contrées suivent la carte */
   function suitAtlas() {
+    if (S.screen === 'monde') { var ms = $('#m-stage'); if (!ms) return; var mo = rect(ms); [].forEach.call($('#m-lab').children, function (b) { var m = MACT.filter(function (q) { return q.act === +b.getAttribute('data-act'); })[0], p = W3.lieu(m.x, m.y); b.style.transform = 'translate(' + (p.x - mo.left).toFixed(1) + 'px,' + (p.y - mo.top).toFixed(1) + 'px) translate(-50%,-50%)'; }); return; }
     if (S.screen !== 'atlas') return; var st = $('#a-stage'); if (!st) return; var o = rect(st);
     [].forEach.call($('#a-lab').children, function (b) { var c = lieuAtlas(+b.getAttribute('data-id')), p = W3.lieu(c.x, c.y - 1.5), l = b.offsetWidth / 2 + 2, x = clamp(p.x - o.left, l, Math.max(l, o.width - l)), y = p.y - o.top; b.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,0)'; b.style.visibility = y < 0 || y > o.height - 20 ? 'hidden' : ''; });
   }
@@ -704,7 +797,7 @@
     var H = HISTOIRES[a], el = $('#histoire'); S.histoire = { act: a, suite: suite, relire: relire }; clear(el);
     var part = function () { save.histoires = save.histoires || {}; save.histoires[a] = true; persist(); musicStopOnce(); sfx('pick'); suite(); };
     el.style.backgroundImage = 'url("' + Art.src('monde.' + window.Royaume.feuille(a).mer) + '")';
-    el.appendChild(barre(t('actN', { n: ROMAN[a] }), function () { musicStopOnce(); if (relire) go('atlas'); else { buildTitle(); go('title'); } }));
+    el.appendChild(barre(t('actN', { n: ROMAN[a] }), function () { musicStopOnce(); if (relire) go('atlas'); else if (a > 1) go('monde'); else { buildTitle(); go('title'); } }));
     el.appendChild(h('article', { class: 'papier' }, [h('div', { class: 'corps' }, [
       h('img', { class: 'vue', src: Art.src('scenes.' + H.scene), alt: '' }), h('h2', { text: loc(H.titre) }), h('p', { class: 'intro', text: loc(H.intro) })
     ].concat(H.parts.map(function (q) { return h('div', { class: 'men' }, [portraitKey(q.portrait) || h('span', { class: 'em', 'aria-hidden': 'true', text: q.emoji }), h('p', {}, [h('b', { text: loc(q.t) + ' ' }), loc(q.x)])]); }))),
@@ -714,7 +807,7 @@
 
   /* ───────────── carte d'une contrée terminée : en relief, à partager ou à refaire ───────────── */
   function ecranLettre(titre, corps, retour) {
-    var el = $('#briefing'); clear(el); el.appendChild(barre(titre, retour || function () { go('atlas'); }));
+    var el = $('#briefing'); clear(el); el.appendChild(barre(titre, retour || function () { go(S.base); }));
     el.appendChild(h('div', { id: 'l-stage' })); el.appendChild(h('section', { id: 'l-corps', class: 'papier' }, corps));
   }
   function openFinished(idx) {
@@ -742,7 +835,7 @@
     ];
   }
   function openBriefing(idx, G) {
-    var L = G || LEVELS[idx]; S.brief = { idx: idx, L: G || null };
+    var L = G || LEVELS[idx]; S.brief = { idx: idx, L: G || null }; if (!G) { atl.id = L.id; S.base = 'atlas'; }
     if (entamee(save.inprogress[L.id])) { startLevel(idx, true, G); return; }
     if (!G && !idx && !save.tutDone && !Object.keys(save.progress).length && window.Levels.tuto) { if (histoireLue(1)) startTuto(); else openHistoire(1, startTuto); return; }
     if (!G && !histoireLue(acteDe(L))) { openHistoire(acteDe(L), function () { openBriefing(idx); }); return; }
@@ -818,7 +911,7 @@
   /* Rien ne recouvre le parchemin : la carte en haut, une ligne d'aide, les témoignages, puis ceux qui parlent. */
   function buildGame() {
     var g = $('#game'); clear(g);
-    g.appendChild(barre(h('h2', { id: 'g-title' }), function () { if (S.free) { leaveFree(); return; } if (S.phase === 'play') persistProgress(); go('atlas'); }, 'btn-exit'));
+    g.appendChild(barre(h('h2', { id: 'g-title' }), function () { if (S.free) { leaveFree(); return; } if (S.phase === 'play') persistProgress(); go(S.base); }, 'btn-exit'));
     g.appendChild(h('div', { id: 'tutbub', style: 'display:none' }));
     g.appendChild(h('div', { id: 'stage', role: 'img', 'aria-label': t('viewMine') }));
     g.appendChild(h('div', { id: 'bas' }, [
@@ -1246,8 +1339,8 @@
     if (liarCase) p.appendChild(h('p', { class: 'help', text: t('thirdStarNeed') }));
     var suite = !L.gen && LEVELS[S.levelIdx + 1] && R.stars >= 1, fin = !L.gen && !LEVELS[S.levelIdx + 1] && R.stars >= 1, autre = suite && acteDe(LEVELS[S.levelIdx + 1]) !== acteDe(L), plat = S.resultView === 'diff';
     p.appendChild(h('div', { class: 'act' }, [
-      suite ? h('button', { class: 'btn primary', id: 'btn-next', text: autre ? t('toAct', { n: ROMAN[acteDe(L) + 1] }) : t('next'), onclick: function () { sfx('pick'); openBriefing(S.levelIdx + 1); } })
-        : (R.stars ? h('button', { class: 'btn primary', id: 'btn-atlas', text: t('atlasShort'), onclick: function () { go('atlas'); } }) : null),
+      suite ? h('button', { class: 'btn primary', id: 'btn-next', text: autre ? t('toAct', { n: ROMAN[acteDe(L) + 1] }) : (unlocked(S.levelIdx + 1) ? t('next') : t('unlockAct', { n: ROMAN[acteDe(L)] })), onclick: function () { sfx('pick'); if (autre) go('monde'); else if (unlocked(S.levelIdx + 1)) openBriefing(S.levelIdx + 1); else openAchat(acteDe(L)); } })
+        : (R.stars ? h('button', { class: 'btn primary', id: 'btn-atlas', text: t('atlasShort'), onclick: function () { go(S.base); } }) : null),
       h('button', { class: 'btn' + (R.stars ? '' : ' primary'), id: 'btn-fix', text: t('fix'), onclick: corriger }),
       h('button', { class: 'btn', id: 'btn-vue', text: plat ? t('seeRelief') : t('viewDiff'), onclick: function () { S.resultView = plat ? 'final' : 'diff'; vueMarques(); sfx('rustle'); renderResult(); draw(); vaVue(900); } })
     ]));
@@ -1409,7 +1502,7 @@
   }
   function refreshUI() {
     applySettings(); buildTitle(); if (S.screen === 'title') vitrineTitre();
-    if (S.screen === 'atlas') renderAtlas(); else if (S.screen === 'free') buildFreeList(); else if (S.screen === 'jours') listeJours();
+    if (S.screen === 'monde') renderMonde(); else if (S.screen === 'atlas') renderAtlas(); else if (S.screen === 'free') buildFreeList(); else if (S.screen === 'jours') listeJours();
     else if (S.screen === 'game' && S.level) renderAll();
     else if (S.screen === 'histoire') openHistoire(S.histoire.act, S.histoire.suite, S.histoire.relire);
     else if (S.screen === 'briefing' && S.brief) { if (S.brief.vue) openFinished(S.brief.idx); else openBriefing(S.brief.idx, S.brief.L); }
@@ -1506,7 +1599,7 @@
       h('div', { class: 'btnrow' }, [
         h('button', { class: 'btn', text: t('notYet'), onclick: openSettings }),
         h('button', { class: 'btn primary', id: 'btn-reset-yes', text: t('resetYes'), onclick: function () {
-          var lang = save.settings; save = defaultSave(); save.settings = lang; try { localStorage.removeItem(KEY); localStorage.removeItem(KEY + '.bak'); } catch (e) {} try { if (window.Cloud) window.Cloud.wipe(); } catch (e) {} persist(); S.level = null; closeModal(); buildTitle(); go('title'); } })
+          var lang = save.settings, achats = save.achats; save = defaultSave(); save.settings = lang; if (achats) save.achats = achats; mCle = ''; try { localStorage.removeItem(KEY); localStorage.removeItem(KEY + '.bak'); } catch (e) {} try { if (window.Cloud) window.Cloud.wipe(); } catch (e) {} persist(); S.level = null; closeModal(); buildTitle(); go('title'); } })
       ])
     ]);
   }
@@ -1829,18 +1922,23 @@
   /* ───────────── contrée du jour (générée) ───────────── */
   function exploreUnlocked() { return freeUnlocked(); }
   function dayLabel(seed) { var d = new Date(Math.floor(seed / 10000), Math.floor(seed / 100) % 100 - 1, seed % 100); try { return d.toLocaleDateString(I.locale(), { day: 'numeric', month: 'long' }); } catch (e) { return String(seed); } }
-  function genLabel(L) { return t('dailyTitle') + ' · ' + dayLabel(L.gen.seed); }
-  function genMake(seed, diff, daily) { var L = Gen.make(seed, diff); L.gen.daily = !!daily; if (daily) L.id = 'gd-' + seed; return L; }
+  /* rangement : la date (20270102) pour l'acte 1, précédée de l'acte pour les autres (220270102) */
+  function cleJour(seed, a) { return a > 1 ? a * 1e8 + seed : seed; }
+  function dateJour(cle) { return cle % 1e8; }
+  function acteJour(cle) { return Math.floor(cle / 1e8) || 1; }
+  function idJour(seed, a) { return 'gd' + (a > 1 ? a : '') + '-' + seed; }
+  function genLabel(L) { return tc('dailyTitle', L) + ' · ' + dayLabel(L.gen.seed); }
+  function genMake(seed, a) { var L = Gen.make(seed, Gen.dailyDiff(seed), a); L.gen.daily = true; L.id = idJour(seed, a); return L; }
   function seedPrev(seed) { var d = new Date(Math.floor(seed / 10000), Math.floor(seed / 100) % 100 - 1, seed % 100); d.setDate(d.getDate() - 1); return Gen.dailySeed(d); }
   function genRecord(L, sc, stars, map) {
-    var ex = save.explore, g = L.gen;
+    var ex = save.explore, g = L.gen, a = acteDe(L), cle = cleJour(g.seed, a);
     if (g.daily) {
-      var pd = ex.daily[g.seed];
-      ex.daily[g.seed] = { score: Math.max(sc.score, pd ? pd.score : 0), stars: Math.max(stars, pd ? pd.stars : 0) };
+      var pd = ex.daily[cle];
+      ex.daily[cle] = { score: Math.max(sc.score, pd ? pd.score : 0), stars: Math.max(stars, pd ? pd.stars : 0) };
       if (stars >= 1 && ex.lastDaily !== g.seed) { ex.streak = ex.lastDaily === seedPrev(g.seed) ? (ex.streak || 0) + 1 : 1; ex.lastDaily = g.seed; }
-      var keys = Object.keys(ex.daily).sort(); while (keys.length > 60) delete ex.daily[keys.shift()];
-      var J = save.jours = save.jours || {}, old = J[g.seed];
-      if (!old || old.sig !== signature(L) || map.score >= old.map.score) { J[g.seed] = { map: map, sig: signature(L) }; delete joursVus[g.seed]; }
+      var keys = Object.keys(ex.daily).filter(function (k) { return acteJour(+k) === a; }).sort(); while (keys.length > 60) delete ex.daily[keys.shift()];
+      var J = save.jours = save.jours || {}, old = J[cle];
+      if (!old || old.sig !== signature(L) || map.score >= old.map.score) { J[cle] = { map: map, sig: signature(L) }; delete joursVus[cle]; }
       Object.keys(J).forEach(function (k) { if (!ex.daily[k]) delete J[k]; });
     }
   }
@@ -1849,22 +1947,21 @@
     try { if (navigator.share) { navigator.share({ text: txt }).catch(function () {}); return; } } catch (e) {}
     try { navigator.clipboard.writeText(txt).then(function () { toast(t('copied')); }, function () { toast(txt); }); } catch (e) { toast(txt); }
   }
-  function openDaily() {
-    var seed = Gen.dailySeed(), L = genMake(seed, Gen.dailyDiff(seed), true);
-    openBriefing(-2, L);
+  function openDaily(a) {
+    S.joursActe = a = a || 1; openBriefing(-2, genMake(Gen.dailySeed(), a));
   }
   /* ───────────── contrées du jour déjà relevées ───────────── */
   /* La contrée se recalcule depuis sa date ; la signature vérifie que c'est bien celle qui a été jouée. */
   function signature(L) { return graine(L.places.map(function (p) { return p.id + p.truth; }).join(';')); }
   var joursL = {}, joursVus = {}, veille = null;
-  function contreeDu(seed) { return joursL[seed] || (joursL[seed] = genMake(+seed, Gen.dailyDiff(+seed), true)); }
+  function contreeDu(seed) { return joursL[seed] || (joursL[seed] = genMake(dateJour(+seed), acteJour(+seed))); }
   function finaleDu(seed) { var j = (save.jours || {})[seed]; if (!j) return null; var L = contreeDu(seed); return j.sig === signature(L) ? finalFor(L, j.map) : null; }
   function listeJours() {
-    var el = $('#jours'), ex = save.explore, auj = Gen.dailySeed(), seeds = Object.keys(ex.daily).map(Number).sort(function (a, b) { return b - a; }); clear(el); if (veille) veille.disconnect();
-    el.appendChild(barre(t('dailyPast'), function () { go('atlas'); }));
+    var el = $('#jours'), ex = save.explore, a = S.joursActe || 1, jour = Gen.dailySeed(), auj = cleJour(jour, a), seeds = Object.keys(ex.daily).map(Number).filter(function (k) { return acteJour(k) === a; }).sort(function (a, b) { return b - a; }); clear(el); if (veille) veille.disconnect();
+    el.appendChild(barre(a > 1 ? tc('dailyTitle', { act: a }) : t('dailyPast'), function () { go(S.base); }));
     var body = h('div', { class: 'corps' }), fait = !!ex.daily[auj]; el.appendChild(body);
-    body.appendChild(h('p', { class: 'lead', text: t(fait ? 'dailyDone' : 'dailyTodo') + (ex.streak > 1 && (ex.lastDaily === auj || ex.lastDaily === seedPrev(auj)) ? ' ' + t('streak', { n: ex.streak }) + '.' : '') }));
-    body.appendChild(h('button', { class: 'btn primary', id: 'btn-jour', text: entamee(save.inprogress['gd-' + auj]) ? t('resume') : t(fait ? 'dailyRedo' : 'setOut'), onclick: function () { audio(); sfx('pick'); openDaily(); } }));
+    body.appendChild(h('p', { class: 'lead', text: t(fait ? 'dailyDone' : 'dailyTodo') + (ex.streak > 1 && (ex.lastDaily === jour || ex.lastDaily === seedPrev(jour)) ? ' ' + t('streak', { n: ex.streak }) + '.' : '') }));
+    body.appendChild(h('button', { class: 'btn primary', id: 'btn-jour', text: entamee(save.inprogress[idJour(jour, a)]) ? t('resume') : t(fait ? 'dailyRedo' : 'setOut'), onclick: function () { audio(); sfx('pick'); openDaily(a); } }));
     /* les vignettes se dessinent une à une, quand leur ligne arrive à l'écran */
     var file = [], occupe = false;
     function suivante() {
@@ -1876,9 +1973,9 @@
     function sansCarte(b) { b.disabled = true; b.querySelector('.sub').textContent = t('dailyNoMap'); b.querySelector('.thumb').appendChild(h('img', { src: Art.src('monde.nuage'), alt: '' })); }
     veille = window.IntersectionObserver ? new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { veille.unobserve(x.target); file.push(x.target); } }); if (!occupe) suivante(); }, { root: body, rootMargin: '120px' }) : null;
     seeds.forEach(function (s) {
-      var d = ex.daily[s], a = (save.jours || {})[s], b = h('button', { class: 'fc-open', 'data-jour': s, onclick: function () { audio(); sfx('pick'); openJour(s); } }, [
-        h('span', { class: 'thumb' }), h('span', { class: 'meta' }, [h('span', { class: 'nm', text: s === auj ? t('today') : dayLabel(s) }), h('span', { class: 'jr' }, [etoiles(d.stars), ' ' + Math.round(d.score) + '\u00a0%']), h('span', { class: 'sub', text: a ? t('viewMine') : '' })])]);
-      body.appendChild(h('div', { class: 'freecard papier' }, [b])); if (!a) sansCarte(b); else if (veille) veille.observe(b); else file.push(b);
+      var d = ex.daily[s], carte = (save.jours || {})[s], b = h('button', { class: 'fc-open', 'data-jour': s, onclick: function () { audio(); sfx('pick'); openJour(s); } }, [
+        h('span', { class: 'thumb' }), h('span', { class: 'meta' }, [h('span', { class: 'nm', text: s === auj ? t('today') : dayLabel(dateJour(s)) }), h('span', { class: 'jr' }, [etoiles(d.stars), ' ' + Math.round(d.score) + '\u00a0%']), h('span', { class: 'sub', text: carte ? t('viewMine') : '' })])]);
+      body.appendChild(h('div', { class: 'freecard papier' }, [b])); if (!carte) sansCarte(b); else if (veille) veille.observe(b); else file.push(b);
     });
     if (!veille) suivante();
   }
@@ -1899,7 +1996,7 @@
   function freeThumb(m) { var key = m.id + ':' + m.t; if (!freeThumbs[key]) freeThumbs[key] = makeThumb(finalFree(m)); return freeThumbs[key]; }
   function buildFreeList() {
     var el = $('#free'); if (!el) return; clear(el);
-    el.appendChild(barre(t('freeMode'), function () { go('atlas'); }));
+    el.appendChild(barre(t('freeMode'), function () { go(S.base); }));
     var body = h('div', { class: 'corps' });
     body.appendChild(h('p', { class: 'lead', text: t('freeIntro') }));
     body.appendChild(h('button', { class: 'btn primary', id: 'btn-free-new', text: t('freeNew'), onclick: newFree }));
@@ -1984,9 +2081,9 @@
     window.addEventListener('pagehide', function () { persistNow(); });
     dlgWatch();
     try { if (window.Cloud) window.Cloud.start(function () { return save; }, mergeRemote); } catch (e) {}
-    Art.preload();
+    Art.preload(); Achats.lire();
     applySettings(); buildTitle(); buildGame();
-    try { W3 = window.Monde($('#gl'), { nuage: Art.src('monde.nuage'), feuilles: Royaume.feuilles.map(function (F) { return { act: F.act, src: Art.src('monde.' + F.image), mer: Art.src('monde.' + F.mer), fond: parseInt(FONDS[F.act].slice(1), 16), W: F.W, H: F.H }; }) }); W3.image = suitAtlas; } catch (e) { console.error(e); }
+    try { W3 = window.Monde($('#gl'), { nuage: Art.src('monde.nuage'), feuilles: Royaume.feuilles.concat(Royaume.monde).map(function (F) { return { act: F.act, src: Art.src('monde.' + F.image), mer: Art.src('monde.' + F.mer), fond: parseInt((FONDS[F.act] || FONDS[1]).slice(1), 16), W: F.W, H: F.H }; }) }); W3.image = suitAtlas; } catch (e) { console.error(e); }
     go('title');
     /* les noms et les lettres du cadre attendent les polices */
     try { Promise.all(['600 20px "Grenze Gotisch"', '700 20px "Grenze Gotisch"', 'italic 20px Grenze', '600 20px Grenze'].map(function (f) { return document.fonts.load(f); })).then(function () { feuilles = {}; papierCle = ''; ajuste(); draw(); }, function () {}); } catch (e) {}
@@ -1994,7 +2091,7 @@
     var pnDelay = studioSplash() ? 3300 : 900;
     (function () {                                  /* contrées du jour des jours passés : abandonnées */
       var keep = { };
-      keep['gd-' + Gen.dailySeed()] = 1;
+      [1, 2, 3, 4].forEach(function (a) { keep[idJour(Gen.dailySeed(), a)] = 1; });
       Object.keys(save.inprogress).forEach(function (k) { if (/^g/.test(k) && !keep[k]) delete save.inprogress[k]; });
     })();
     if (!save.pnV) { var had = Object.keys(save.progress).length > 0 || Object.keys(save.inprogress).length > 0; if (had) setTimeout(function () { if (!$('#modal').classList.contains('on')) openNotes(); }, pnDelay); else { save.pnV = VERSION; persist(); } }
@@ -2004,11 +2101,12 @@
     /* Bouton retour du téléphone (hub Keismey Studio, voir ks-back.js) */
     function onBack() {
       if ($('#modal').classList.contains('on')) { closeModal(); return null; }
-      if (S.screen === 'game') { if (S.free) leaveFree(); else { persistProgress(); go('atlas'); } return null; }
+      if (S.screen === 'game') { if (S.free) leaveFree(); else { persistProgress(); go(S.base); } return null; }
       if (S.screen === 'briefing' && S.brief && S.brief.vue && S.brief.L) { go('jours'); return null; }
-      if (S.screen === 'histoire') { musicStopOnce(); if (!S.histoire.relire) { buildTitle(); go('title'); return null; } }
-      if (S.screen === 'histoire' || S.screen === 'briefing' || S.screen === 'free' || S.screen === 'jours') { go('atlas'); return null; }
-      if (S.screen === 'atlas') { buildTitle(); go('title'); return null; }
+      if (S.screen === 'histoire') { musicStopOnce(); if (!S.histoire.relire) { if (S.histoire.act > 1) { go('monde'); return null; } buildTitle(); go('title'); return null; } }
+      if (S.screen === 'histoire' || S.screen === 'briefing' || S.screen === 'free' || S.screen === 'jours') { go(S.base); return null; }
+      if (S.screen === 'atlas') { go('monde'); return null; }
+      if (S.screen === 'monde') { buildTitle(); go('title'); return null; }
       if (APPLI) return 'hub';   /* appli : retour depuis l'écran titre = fermer, comme toute appli Android */
       modal([
         h('h2', { text: t('leaveT') }), h('p', { class: 'hint', text: t('leaveX') }),
@@ -2024,7 +2122,7 @@
       lang: function () { return ksLang(); },
       title: function () { return S.screen === 'title' && !$('#modal').classList.contains('on'); }
     });
-    window.__cart = { openHistoire: openHistoire, tourneActe: tourneActe, renderResult: renderResult, startTuto: startTuto, tutCheck: tutCheck, openKing: openKing, W3: W3, coupe: coupe, tisser: tisser, versCarte: versCarte, cartes: function () { return CARTES; }, openFinished: openFinished, choisit: choisit, startFree: startFree, newFree: newFree, openDaily: openDaily, openJour: openJour, soupcons: soupcons, corriger: corriger, mus: mus, playOnce: playOnce, sfx: sfx, S: S, save: function () { return save; }, zoom: zoom, startLevel: startLevel, openBriefing: openBriefing, go: go, doSubmit: doSubmit, placeAt: placeAt, snap: snap, draw: draw, changed: changed, askWitness: askWitness, useScout: useScout, renderAll: renderAll, setLang: function (l) { save.settings.lang = l; refreshUI(); } };
+    window.__cart = { openHistoire: openHistoire, tourneActe: tourneActe, renderResult: renderResult, startTuto: startTuto, tutCheck: tutCheck, openKing: openKing, W3: W3, coupe: coupe, tisser: tisser, versCarte: versCarte, cartes: function () { return CARTES; }, openFinished: openFinished, choisit: choisit, startFree: startFree, openAchat: openAchat, etatActe: etatActe, choisitActe: choisitActe, newFree: newFree, openDaily: openDaily, openJour: openJour, soupcons: soupcons, corriger: corriger, mus: mus, playOnce: playOnce, sfx: sfx, S: S, save: function () { return save; }, zoom: zoom, startLevel: startLevel, openBriefing: openBriefing, go: go, doSubmit: doSubmit, placeAt: placeAt, snap: snap, draw: draw, changed: changed, askWitness: askWitness, useScout: useScout, renderAll: renderAll, setLang: function (l) { save.settings.lang = l; refreshUI(); } };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

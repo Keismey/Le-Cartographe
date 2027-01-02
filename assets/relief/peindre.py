@@ -69,6 +69,9 @@ S = 9; M = 7
 def feuilles():
     return json.loads(subprocess.check_output(['node', '-e', 'console.log(JSON.stringify(require(process.argv[1]).feuilles))', ICI + '/../../src/royaume.js']))
 
+def carte_monde():
+    return json.loads(subprocess.check_output(['node', '-e', 'console.log(JSON.stringify(require(process.argv[1]).monde))', ICI + '/../../src/royaume.js']))
+
 def grille(f):
     W, H = f['W'], f['H']; w, h = int((W + 2 * M) * S), int((H + 2 * M) * S)
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); X = xx / S - M; Y = H + M - yy / S
@@ -149,6 +152,30 @@ def karsa(f):
     for rv in ([[55, 120], [47, 109], [34, 90], [16, 84], [-.6, 78]],): curve(rv, 15, INK); curve(rv, 11, (120, 190, 200))
     chemin(curve, R); save(frame(fin(), S, M, W, H), 'karsa.webp', deckle(h, w, 88), 86)
 
+def mappemonde(f):
+    """la carte du monde : un territoire par acte, séparés par des bras de mer, et du blanc pour la suite"""
+    W, H, w, h, X, Y, inside = grille(f); img = paper(h, w, 25)
+    big = fbm(h, w, 130, 261); mid = fbm(h, w, 40, 271); gran = noise(h, w, 1.4, 281)
+    def terre(ovales): return np.max([r - np.hypot((X - x) / a, (Y - y) / b) for x, y, a, b, r in ovales], axis=0) + big * 1.5 + mid * 1.3
+    T = [terre([(34, 23, 1.35, .95, 19), (53, 22, 1.1, .9, 14)]), terre([(29, 62, 1.15, 1, 21), (39, 57, 1.1, .8, 14)]),
+         terre([(78, 64, .85, 1.15, 19), (74, 52, 1, .9, 11)]), terre([(52, 107, 1.75, .78, 17.5), (36, 111, 1, .8, 13)])]
+    for ix, iy, ir in ((9, 92, 3.4), (16, 97, 2.2), (78, 21, 4), (86, 27, 2.6), (90, 99, 3)): T.append(ir - np.hypot(X - ix, (Y - iy) * 1.15) + mid * .8)
+    for i in range(4):                                     # un chenal entre deux territoires, sauf au col du Nord (actes 1 et 2)
+        autres = np.max([T[j] for j in range(4) if j != i and i + j != 1], axis=0); T[i] = np.minimum(T[i], (T[i] - autres) * .7 - .9)
+    g = np.max(T, axis=0); land = g > 0; quoi = np.argmax(np.stack(T), 0)
+    out = nd.distance_transform_edt(~land) / S; inn = nd.distance_transform_edt(land) / S
+    img = eau(img, ~land & inside, out, inside, (104, 184, 182), (24, 82, 104), big, gran)
+    img = wash(img, land * inside * (.12 + .03 * big), (236, 220, 170))
+    for i, c in enumerate([(160, 200, 122), (226, 158, 92), (166, 156, 206), (232, 150, 156)]):
+        m = (quoi == i) & land & inside; img = wash(img, m * (.42 + .5 * np.exp(-inn / 2.4) + .07 * mid + .03 * gran), c)
+    col = nd.distance_transform_edt(quoi != 0) / S; img = ink(img, (quoi == 1) * land * inside * (col < .45) * (np.sin(X * 3.1) > -.35) * .8, (120, 40, 48))
+    img = ink(img, inside * line(np.where(land, inn, -out) * S, 3.0) * .95, INK)
+    img = ink(img, land * inside * (inn < 1.0) * (np.sin((X + Y) * 9) > .55) * .3, INK)
+    curve, fin = plume(img, H)                              # la route d'Orlan, d'un acte à l'autre
+    for a, b in (([36, 20], [30, 61]), ([32, 61], [75, 61]), ([77, 61], [54, 102])):
+        curve([a, [(a[0] + b[0]) / 2 + (b[1] - a[1]) * .14, (a[1] + b[1]) / 2 - (b[0] - a[0]) * .14], b], 6, (200, 50, 32), 27)
+    save(frame(fin(), S, M, W, H), 'mappemonde.webp', deckle(h, w, 98), 86)
+
 def cloud():
     w, h = 520, 270; yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); f = np.full((h, w), -1e3, np.float32)
     C = [(95, 175, 62), (165, 118, 78), (262, 92, 86), (350, 128, 74), (425, 178, 60), (260, 180, 78), (175, 188, 62), (345, 192, 60)]
@@ -173,5 +200,8 @@ def sea(nom='mer', fond=(33, 128, 120), sombre=(20, 100, 96), clair=(66, 156, 14
     im.resize((n, n), Image.LANCZOS).save(OUT + nom + '.webp', quality=90)
 
 if __name__ == '__main__':
-    A, B = feuilles(); royaume(A); karsa(B); cloud(); sea()
+    import sys
+    A, B = feuilles(); mappemonde(carte_monde())
+    if '--monde' in sys.argv: sys.exit()
+    royaume(A); karsa(B); cloud(); sea()
     sea('sable', (138, 78, 48), (114, 60, 36), (166, 102, 66), 4, 13)   # les dunes qui entourent la carte de l'acte 2

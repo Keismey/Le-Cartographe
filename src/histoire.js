@@ -38,7 +38,7 @@
       ]
     },
     2: {
-      scene: 'voyageurs', musique: 'fin-publier',
+      scene: 'contree9', musique: 'fin-publier',
       emoji: '👸', chef: { calme: 'khatoun', content: 'khatoun_contente', ravi: 'khatoun_ravie', severe: 'khatoun_severe', furieux: 'khatoun_severe' },
       titre: { fr: 'Les Lieues du Nord', en: 'The Northern Leagues', es: 'Las Leguas del Norte', de: 'Die Meilen des Nordens', pt: 'As Léguas do Norte' },
       intro: {

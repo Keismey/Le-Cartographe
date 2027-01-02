@@ -15,6 +15,8 @@ TAMPONS = {
     'k-refuge': ('stamps2', ['vignes', 'pressoir', 'ferme', 'peche', 'chapelle', 'refuge']),
     'k-decors': ('stamps2', ['bois_clair', 'prairie', 'dunes', 'mesa', 'colline', 'montagne']),
 }
+# dessins ajourés : le fond blanc s'y voit au travers et doit partir aussi
+AJOURES = ('bois_clair', 'pressoir', 'source', 'village', 'pont', 'port', 'pilotis', 'peche', 'prairie')
 PORTRAITS = {
     'k-khatoun': ['khatoun', 'khatoun_contente', 'khatoun_ravie', 'khatoun_severe'],
     'k-portraits-1': ['saina', 'ostrik', 'kesh', 'oumak'],
@@ -40,11 +42,11 @@ if __name__ == '__main__':
     for nom, (groupe, types) in TAMPONS.items():
         f = planche(nom)
         if not f: absentes.append(nom); continue
-        for k, v in decoupe.sprites(f, types, 3, 2, 200).items(): range_(groupe + '-' + k, v['src'])
+        for k, v in decoupe.sprites(f, types, 3, 2, 200, holes=('bois_clair',), trous=AJOURES).items(): range_(groupe + '-' + k, v['src'])
     for nom, qui in PORTRAITS.items():
         f = planche(nom)
         if not f: absentes.append(nom); continue
-        for k, v in decoupe.portraits(f, qui, 256).items(): range_('portraits-' + k, v)
+        for k, v in decoupe.portraits(f, qui, 256, propre=True).items(): range_('portraits-' + k, v)
     for nom, scene in SCENES.items():
         f = planche(nom)
         if not f: absentes.append(nom); continue
