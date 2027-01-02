@@ -2,7 +2,7 @@
 
 Jeu navigateur mobile d'enquête et de cartographie (Keismey Studio) : des témoins décrivent un pays, certains se trompent ; tu recoupes leurs phrases, poses les lieux, traces les rivières, puis remets ta carte au roi.
 
-**État : v2.4.3** (carte en relief) — 16 contrées (actes 1 et 2 complets), contrée du jour, mode libre, en français, anglais, espagnol, allemand et portugais (Brésil). Installable en application (PWA), jouable hors ligne après la première visite.
+**État : v2.5** (carte en relief) — 16 contrées (actes 1 et 2 complets), contrée du jour, mode libre, en français, anglais, espagnol, allemand et portugais (Brésil). Installable en application (PWA), jouable hors ligne après la première visite.
 
 Jouer : https://keismey.github.io/Le-Cartographe/
 
@@ -51,7 +51,7 @@ GitHub Pages sert la racine de la branche `main` (`.nojekyll` présent). `build.
   - `process.py` : découpe les planches du royaume et régénère `src/assets.js` (Python, numpy, Pillow, scipy) ; `decoupe.py` : fonctions de découpe communes
   - `actes.py` : images propres à un acte. Poser les planches dans `raw/` (`k-steppe.png`…, noms de `data.js`), lancer `python3 assets/actes.py --voir controle.png`, puis le build. Les images vont dans `actes/` (`stamps2-village.webp`, `portraits-saina.webp`, `scenes-contree9.webp`) et `build.js` les ajoute au jeu. `Art.tampon(type, acte)` prend l'image de l'acte si elle existe, sinon celle du royaume ; dans le mode libre, `village@2` est le village de Karsa. Un emoji disparaît dès que le portrait existe.
   - `data.js`, `build-assets.js` (génère `assets-page.html` et `assets-prompts.md`), `music-prompts.md` : prompts utilisés pour les images et les musiques
-  - `relief/` : images de la carte en relief et leurs scripts (`peindre.py`, `accueil.js` pour ce qui entoure la carte d'accueil) ; `polices/` : Grenze et Grenze Gotisch (licence OFL)
+  - `relief/` : images de la carte en relief et leurs scripts (`peindre.py`, `accueil.py` pour le tableau de l'accueil, animé par `src/accueil.js`, `decor.py` pour vérifier que rien ne déborde en mer) ; `polices/` : Grenze et Grenze Gotisch (licence OFL)
 - `music/` à la racine : les musiques, en un seul exemplaire. `build.js` les lit là (empreinte `?v=` pour le cache) et les copie dans `dist/music/` ; pour changer une musique, remplacer le fichier dans `music/` puis relancer le build.
 - `icon-*.png`, `cover.webp`, `og.jpg` à la racine : fichiers publiés (`og.jpg` : image de partage 1200×630 ; `cover.webp` : image de couverture)
 

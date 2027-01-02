@@ -6,7 +6,6 @@
      va / cadre    déplace la caméra vers une vue { x, y, px, pitch, az, cx, cy, k } : px = pixels pour 100 unités, k = 0 à plat, 1 dressé
      prend / lieu  écran → carte et carte → écran
      encre / encree  calque à dessiner par-dessus le papier (canvas 2D)
-     accueil(clé, liste)  ce qui flotte autour de la carte sur l'écran d'accueil
    Sans WebGL2, une version à plat garde les mêmes fonctions : le jeu reste jouable. */
 (function (root) {
   'use strict';
@@ -16,7 +15,7 @@
 
   root.Monde = function (canvas, src) {
     const vue = { x: 0, z: 0, pitch: 90, az: 0, ox: 0, oy: 0, px: 100 };
-    let rangs = 0, balance = 0, sale = true, tw = null, W = 1, H = 1, actif = null, ciel = 0, cielV = 0, houle = 0, acte = src.feuilles[0].act;
+    let rangs = 0, balance = 0, sale = true, tw = null, W = 1, H = 1, actif = null, houle = 0, acte = src.feuilles[0].act;
     const anims = [];
     let R3 = null;
     try { if (root.THREE && !root.SANS_3D) R3 = relief(); } catch (e) { console.warn('relief indisponible', e); R3 = null; }
@@ -122,9 +121,9 @@
         decor(f) { table.material.map = motif(f.mer); table.material.needsUpdate = true; scene.background.set(f.fond); scene.fog.color.set(f.fond); },
         pose(f, P) { const m = P.m = new T.Mesh(unite, new T.MeshBasicMaterial({ map: tex(P.src), transparent: true, alphaTest: .02, depthTest: false, depthWrite: false, side: T.DoubleSide, fog: true })); m.rotation.order = 'YXZ'; m.castShadow = true; m.customDepthMaterial = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map: tex(P.src), alphaTest: .5, side: T.DoubleSide }); f.g.add(m); },
         /* images chargées, envoyées à la carte graphique et ombres calculées d'avance, une à une entre deux images affichées */
-        charge(liste) {
+        charge(liste, fini) {
           const q = src.feuilles.filter(f => f.act < 1).map(f => f.src).concat(liste.map(c => c.src)), ombre = {}; liste.forEach(c => { ombre[c.src] = !c.sol; }); q.forEach(tex);
-          const suite = n => { if (!q.length) return; const u = q[0], im = tex(u).image; if (im && im.complete !== false && im.width) { q.shift(); R.initTexture(tex(u)); if (ombre[u]) R.initTexture(silhouette(u, im).map); n = 0; } else if (n > 40) { q.shift(); n = 0; } else if (n && n % 4 === 0) q.push(q.shift()); setTimeout(suite, n ? 50 : 12, n + 1); };
+          const suite = n => { if (!q.length) { if (fini) fini(); return; } const u = q[0], im = tex(u).image; if (im && im.complete !== false && im.width) { q.shift(); R.initTexture(tex(u)); if (ombre[u]) R.initTexture(silhouette(u, im).map); n = 0; } else if (n > 40) { q.shift(); n = 0; } else if (n && n % 4 === 0) q.push(q.shift()); setTimeout(suite, n ? 50 : 12, n + 1); };
           setTimeout(suite, 30, 0);
         },
         ote(f, P) { f.g.remove(P.m); P.m.material.dispose(); P.m.customDepthMaterial.dispose(); [P.o1, P.o2].forEach(m => { if (m) { f.g.remove(m); m.material.dispose(); } }); },
@@ -145,7 +144,7 @@
       const roys = {}; src.feuilles.forEach(f => { roys[f.act] = F(f.W, f.H, 7, f.src, false); });
       const s = () => vue.px / 100, X = a => W / 2 + vue.ox + (a - actif.W / 2 - vue.x) * s(), Y = b => H / 2 + vue.oy + (actif.H / 2 - b - vue.z) * s();
       return {
-        val: F(100, 100, M, null, true), roys, decor(f) { fond = '#' + f.fond.toString(16).padStart(6, '0'); }, pose(f, P) { P.im = img(P.src); }, charge(l) { l.forEach(c => img(c.src)); }, ote() {}, montre() {}, encree() {},
+        val: F(100, 100, M, null, true), roys, decor(f) { fond = '#' + f.fond.toString(16).padStart(6, '0'); }, pose(f, P) { P.im = img(P.src); }, charge(l, fini) { l.forEach(c => img(c.src)); if (fini) setTimeout(fini, 600); }, ote() {}, montre() {}, encree() {},
         taille() { d = Math.min(devicePixelRatio || 1, 2); canvas.width = W * d; canvas.height = H * d; },
         peint() {
           x.setTransform(d, 0, 0, d, 0, 0); x.fillStyle = fond; x.fillRect(0, 0, W, H); const f = actif, g = [X(-f.M), Y(f.H + f.M), (f.W + 2 * f.M) * s(), (f.H + 2 * f.M) * s()];
@@ -159,17 +158,13 @@
     /* ───────── commun ───────── */
     function pose(f, u, x, y, size, o) { const P = Object.assign({ src: u, x, y, size, k: null, lift: 0, scale: 1, base: 0, large: false, plat: 0, sol: false, retard: 0, cache: false, dessus: false, rang: rangs++ }, o); moteur.pose(f, P); f.pops.push(P); sale = true; return P; }
     function ote(f, P) { moteur.ote(f, P); f.pops = f.pops.filter(q => q !== P); sale = true; }
-    const nuees = [[10, 62, 22, 19], [86, 88, 20, 15], [66, 26, 17, 21], [97, 60, 20, 19]].map((c, i) => pose(val, src.nuage, c[0], c[1], c[2], { large: true, base: c[3], k: 1, scale: 0, x0: c[0], i }));
-    /* autour de la carte, sur l'écran d'accueil : bateaux, yourtes, oiseaux… ; champs en plus : vx (dérive), dx (ampleur), ty (tangage) */
-    let scene = [], sceneCle = '';
-    function accueil(cle, liste) { if (cle === sceneCle) return; sceneCle = cle; scene.forEach(P => ote(val, P)); scene = liste.map((q, i) => pose(val, q.src, q.x, q.y, q.size, Object.assign({ k: 1, scale: 0, sol: true, x0: q.x, y0: q.y, b0: q.base || 0, i, dx: 0, ty: 0, vx: .1 }, q))); }
     function taille() { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || (w === W && h === H)) return; W = w; H = h; moteur.taille(); sale = true; }
     const but = (f, v) => ({ x: (v.x == null ? f.W / 2 : v.x) - f.W / 2, z: f.H / 2 - (v.y == null ? f.H / 2 : v.y), px: Math.max(20, v.px), pitch: v.pitch == null ? 90 : v.pitch, az: v.az || 0, ox: v.cx - W / 2, oy: v.cy - H / 2 });
     const finit = () => { if (!tw) return; const t = tw; tw = null; t.f.k = t.k1; t.res(); };
     const monde = {
-      val, roys, vue, accueil, relief: !!R3, derive: 0, image: null, pose, ote, charge: moteur.charge,
+      val, roys, vue, relief: !!R3, derive: 0, dort: false, image: null, pose, ote, charge: moteur.charge,
       decor(a) { const f = src.feuilles.find(q => q.act === a) || src.feuilles[0]; if (f.act !== acte) { acte = f.act; moteur.decor(f); sale = true; } },
-      sale() { sale = true; }, ciel(on) { ciel = on ? 1 : 0; sale = true; },
+      sale() { sale = true; },
       va(f, v, ms) {
         taille(); const saut = actif !== f || !ms || calme.matches; finit(); actif = f; moteur.montre(f); const a = but(f, v), k1 = v.k == null ? f.k : v.k;
         if (saut) { Object.assign(vue, a); f.k = k1; sale = true; return Promise.resolve(); }
@@ -181,16 +176,15 @@
       encre() { return { c: val.encre.getContext('2d'), s: RES / (100 + 2 * M), M }; }, encree() { moteur.encree(); sale = true; }
     };
     function image(dt) {
-      taille(); let vif = sale; sale = false;
+      taille(); let vif = sale; sale = false; if (monde.dort && !vif) return;      /* derrière l'accueil, rien ne bouge */
       if (tw) {
         tw.t += dt; const t = Math.min(1, tw.t / tw.ms), e = doux(t); for (const k in tw.a) vue[k] = lerp(tw.de[k], tw.a[k], e);
         vue.px = Math.exp(lerp(Math.log(tw.de.px), Math.log(tw.a.px), e)); tw.f.k = lerp(tw.k0, tw.k1, t); vif = true; if (t === 1) finit();
       }
       for (let i = anims.length - 1; i >= 0; i--) { const a = anims[i]; a.t += dt; if (a.t < 0) continue; const t = Math.min(1, a.t / a.ms); a.f(t); vif = true; if (t === 1) { anims.splice(i, 1); a.res(); } }
-      if (cielV !== ciel) { cielV = calme.matches ? ciel : (ciel > cielV ? Math.min(ciel, cielV + dt / 900) : Math.max(ciel, cielV - dt / 500)); vif = true; }
       let az = 0; if (!calme.matches && R3 && (monde.derive || actif !== val)) { houle += dt / 1000; vif = true; az = monde.derive * Math.sin(houle * .22); }
       if (!vif) return; vue.az += az; balance = az;
-      if (actif === val) nuees.forEach(P => { P.scale = cielV; P.x = P.x0 + Math.sin(houle * .16 + P.i * 2) * 5; }), scene.forEach(P => { P.scale = cielV; P.x = P.x0 + Math.sin(houle * P.vx + P.i * 2.3) * P.dx; P.base = P.b0 + Math.sin(houle * 1.1 + P.i * 1.9) * P.ty; }); else actif.pops.forEach(P => { if (P.nuage) P.x = P.x0 + Math.sin(houle * .3 + P.i * 1.7) * 1.8; else if (P.vx) P.x = P.x0 + Math.sin(houle * P.vx * 2 + P.i * 2.3) * P.dx; });
+      if (actif !== val) actif.pops.forEach(P => { if (P.nuage) P.x = P.x0 + Math.sin(houle * .3 + P.i * 1.7) * 1.8; else if (P.vx) P.x = P.x0 + Math.sin(houle * P.vx * 2 + P.i * 2.3) * P.dx; });
       moteur.peint(); if (monde.image) monde.image(); vue.az -= az; balance = 0;
     }
     let avant = 0; (function boucle(t) { const dt = Math.min(200, (t || 0) - avant); avant = t || 0; if (!document.hidden) image(dt); requestAnimationFrame(boucle); })(0);
