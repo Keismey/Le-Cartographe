@@ -295,8 +295,13 @@
   }
 
   /* ───────────── notes de mise à jour (la plus récente en premier) ───────────── */
-  var VERSION = '2.3.1';
+  var VERSION = '2.4';
   var PATCH_NOTES = [
+    {
+      v: '2.4', d: ['2 janvier 2027', '2 January 2027'],
+      fr: ['Six nouvelles contrées, du Marais des Deux Langues au Refuge d’Orlan : l’acte II est complet.', 'De nouveaux témoins : Nadia l’interprète, Maro la batelière, Selim le saunier, Anselme le vigneron.', 'Au bout de l’acte, une lettre d’Orlan.'],
+      en: ['Six new regions, from the Marsh of Two Tongues to Orlan’s Refuge: act II is complete.', 'New witnesses: Nadia the interpreter, Maro the boatwoman, Selim the salt worker, Anselme the winegrower.', 'At the end of the act, a letter from Orlan.']
+    },
     {
       v: '2.3.1', d: ['2 janvier 2027', '2 January 2027'],
       fr: ['Carte du monde redessinée : plus grande, peuplée de villes, de montagnes, de navires et de créatures, avec de vrais cadenas.', 'Cartes du Royaume et de Karsa repeintes : les lieux se dressent, les noms sont sur des étiquettes.', 'On change d’acte par la carte du monde : les flèches ont disparu.'],
@@ -1341,7 +1346,8 @@
       h('button', { class: 'btn' + (R.stars ? '' : ' primary'), id: 'btn-fix', text: t('fix'), onclick: corriger }),
       h('button', { class: 'btn', id: 'btn-vue', text: plat ? t('seeRelief') : t('viewDiff'), onclick: function () { S.resultView = plat ? 'final' : 'diff'; vueMarques(); sfx('rustle'); renderResult(); draw(); vaVue(900); } })
     ]));
-    if (fin) p.appendChild(h('p', { class: 'help', id: 'suite-bientot', text: t('soonText') }));
+    if (fin) p.appendChild(h('p', { class: 'help', id: 'suite-bientot', text: acteFini(acteDe(L)) ? t('soonAct', { n: ROMAN[acteDe(L) + 1] }) : t('soonText') }));
+    if (L.letter && R.stars >= 1) p.appendChild(h('div', { class: 'men', id: 'lettre-orlan' }, [portraitKey('orlan_dos'), h('p', {}, [h('b', { text: t('orlanLetter') + '. ' }), I.q(loc(L.letter))])]));
     if (plat) p.appendChild(h('p', { class: 'help leg' }, [h('i'), t('legendTruth')]));
     L.faulty.forEach(function (id) {
       var w = L.witnesses.filter(function (x) { return x.id === id; })[0];
