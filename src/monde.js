@@ -2,7 +2,7 @@
    Monde(canvas, { nuage, feuilles: [{ act, src, mer, fond, W, H }] }) renvoie :
      val, roys     la feuille de la contrée (100 × 100) et celles de l'atlas, par acte ; val.feuille(canvas) change le papier de la contrée
      decor(acte)   ce qui entoure la carte : la mer pour l'acte 1, les dunes pour l'acte 2
-     pose / ote    une découpe de papier (tampon) ; ses champs x, y, size, lift, scale, cache se modifient à la main puis sale()
+     pose / ote    une découpe de papier (tampon) ; face: true la garde tournée vers le regard, jamais écrasée ; ses champs x, y, size, lift, scale, cache se modifient à la main puis sale()
      va / cadre    déplace la caméra vers une vue { x, y, px, pitch, az, cx, cy, k } : px = pixels pour 100 unités, k = 0 à plat, 1 dressé
      prend / lieu  écran → carte et carte → écran
      encre / encree  calque à dessiner par-dessus le papier (canvas 2D)
@@ -102,8 +102,8 @@
         for (const P of f.pops) {
           const im = P.m.material.map.image, s = P.cache ? 0 : P.scale; if (!im || !im.width || s < .01) { P.m.visible = false; sansOmbre(P); continue; }
           P.m.visible = true; const r = im.width / im.height, g = P.size * s * lerp(P.plat || 1, 1, f.k), w = P.large || r > 1 ? g : g * r, h = w / r;
-          const k0 = P.k == null ? f.k : P.k, k = doux(Math.max(0, Math.min(1, k0 * (1 + P.retard) - P.retard)));
-          P.m.scale.set(w, h, 1); P.m.rotation.x = -Math.PI / 2 * (1 - k); P.m.rotation.y = vue.az * k;
+          const k0 = P.k == null ? f.k : P.k, k = P.face ? 1 : doux(Math.max(0, Math.min(1, k0 * (1 + P.retard) - P.retard)));
+          P.m.scale.set(w, h, 1); P.m.rotation.x = P.face ? -vue.pitch * Math.PI / 180 : -Math.PI / 2 * (1 - k); P.m.rotation.y = vue.az * k;
           P.m.position.set(X(f, P.x), .62 + P.lift + P.base * k + (1 - k) * (.1 + (f.H - P.y) * .004 + (P.plat ? 0 : .5)), Z(f, P.y) + h * .5 * (1 - k));
           P.m.castShadow = k < .3; if (P.dessus || k < .02) sansOmbre(P); else ombres(f, P, w, h, k * Math.min(1, s));   /* à plat, seule la découpe soulevée porte une ombre */
         }
@@ -184,7 +184,7 @@
       if (cielV !== ciel) { cielV = calme.matches ? ciel : (ciel > cielV ? Math.min(ciel, cielV + dt / 900) : Math.max(ciel, cielV - dt / 500)); vif = true; }
       let az = 0; if (!calme.matches && R3 && (monde.derive || actif !== val)) { houle += dt / 1000; vif = true; az = monde.derive * Math.sin(houle * .22); }
       if (!vif) return; vue.az += az; balance = az;
-      if (actif === val) nuees.forEach(P => { P.scale = cielV; P.x = P.x0 + Math.sin(houle * .16 + P.i * 2) * 5; }), scene.forEach(P => { P.scale = cielV; P.x = P.x0 + Math.sin(houle * P.vx + P.i * 2.3) * P.dx; P.base = P.b0 + Math.sin(houle * 1.1 + P.i * 1.9) * P.ty; }); else actif.pops.forEach(P => { if (P.nuage) P.x = P.x0 + Math.sin(houle * .3 + P.i * 1.7) * 1.8; });
+      if (actif === val) nuees.forEach(P => { P.scale = cielV; P.x = P.x0 + Math.sin(houle * .16 + P.i * 2) * 5; }), scene.forEach(P => { P.scale = cielV; P.x = P.x0 + Math.sin(houle * P.vx + P.i * 2.3) * P.dx; P.base = P.b0 + Math.sin(houle * 1.1 + P.i * 1.9) * P.ty; }); else actif.pops.forEach(P => { if (P.nuage) P.x = P.x0 + Math.sin(houle * .3 + P.i * 1.7) * 1.8; else if (P.vx) P.x = P.x0 + Math.sin(houle * P.vx * 2 + P.i * 2.3) * P.dx; });
       moteur.peint(); if (monde.image) monde.image(); vue.az -= az; balance = 0;
     }
     let avant = 0; (function boucle(t) { const dt = Math.min(200, (t || 0) - avant); avant = t || 0; if (!document.hidden) image(dt); requestAnimationFrame(boucle); })(0);
