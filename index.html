@@ -45,16 +45,18 @@ h1, h2, h3 { font-family: "Grenze Gotisch", Grenze, serif; font-weight: 600; lin
 .top h2 { flex: 1; text-align: center; font-size: calc(26px * var(--fs)); }
 
 /* titre */
-#title { justify-content: space-between; align-items: center; color: var(--paper); text-align: center; }
-#title h1 { font-size: min(18.6vw, 15vh, 150px); line-height: .8; font-weight: 700; letter-spacing: -.01em; margin-top: min(9vh, 76px); text-shadow: 0 3px 0 var(--deep); }
+#title { justify-content: space-between; align-items: center; color: var(--ink); text-align: center; background: #e9dfc2; }
+.tableau { position: absolute; inset: 0; overflow: hidden; } .tableau > * { position: absolute; max-width: none; } .tableau canvas { inset: 0; width: 100%; height: 100%; } #title header, #title nav { position: relative; }
+#title header { text-shadow: 0 0 2px #fbf4de, 0 0 10px #fbf4de, 0 0 22px #fbf4ded0; }
+#title h1 { font-size: min(18.6vw, 15vh, 150px); line-height: .8; font-weight: 700; letter-spacing: -.01em; margin-top: min(7vh, 60px); text-shadow: 0 2px 0 #fbf4de, 0 0 14px #fbf4de, 0 0 30px #fbf4deb0; }
 #title h1 span { display: block; font-size: .56em; line-height: .95; }
 #title header p { text-wrap: balance; font-size: calc(20px * var(--fs)); margin-top: 18px; padding: 0 16px; }
-#title nav { display: grid; gap: 8px; width: min(100% - 40px, 400px); margin-bottom: max(12px, 2vh); }
+#title nav { display: grid; gap: 8px; width: min(100% - 84px, 360px); margin-bottom: max(12px, 2vh); }
 #title nav .btn:not(.big) { flex-direction: column; gap: 3px; } #title nav small { font-size: .78em; font-weight: 400; } #title nav .et { display: inline-flex; }
 .em { line-height: 1; text-align: center; } .roi .em { font-size: 68px; width: 92px; flex: none; } #result .haut > .em { font-size: 80px; } .men > .em { font-size: 44px; } #histoire .men > .em { font-size: 62px; }
 .btn.big { grid-column: 1/-1; min-height: 68px; font-size: calc(30px * var(--fs)); font-family: "Grenze Gotisch"; }
-.ver { grid-column: 1/-1; font-size: 15px; text-shadow: 0 1px 2px var(--deep); }
-.langchip { position: absolute; right: 8px; top: calc(env(safe-area-inset-top, 0px) + 6px); min-width: 48px; min-height: 48px; color: var(--paper); font-size: 18px; }
+.ver { grid-column: 1/-1; font-size: 15px; }
+.langchip { position: absolute; right: 8px; top: calc(env(safe-area-inset-top, 0px) + 6px); min-width: 48px; min-height: 48px; color: var(--ink); font-size: 18px; text-shadow: 0 0 8px #fbf4de; }
 
 /* carte du monde */
 #m-stage { flex: 1; position: relative; overflow: hidden; }
@@ -278,6 +280,7 @@ input[type=text], textarea { width: 100%; min-height: 50px; font: inherit; color
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 @media (max-width: 360px) { .ruban > svg { height: calc(37px * var(--fs)); } }
+@media (max-height: 620px) { #title header p { display: none; } }
 </style></head><body><canvas id="gl" aria-hidden="true"></canvas><div id="app"></div><div id="modal"></div><div id="toast" role="status"></div><script>/* Keismey Studio — outils communs aux jeux du hub (même fichier dans chaque jeu).
 
    KS.support()                      ouvre la page de soutien (Ko-fi) dans un nouvel onglet
@@ -950,7 +953,7 @@ input[type=text], textarea { width: 100%; min-height: 50px; font: inherit; color
 })();
 </script><script src="js/three.min.js?v=8d767ddf"></script><script>window.STUDIO_LOGO="data:image/webp;base64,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";
 ;
-window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3","w":180,"h":127},"ferme":{"src":"img/stamps-ferme.webp?v=67c4fbbf","w":200,"h":118},"auberge":{"src":"img/stamps-auberge.webp?v=9cdfc677","w":156,"h":174},"chapelle":{"src":"img/stamps-chapelle.webp?v=279d202e","w":143,"h":152},"abbaye":{"src":"img/stamps-abbaye.webp?v=f1fd7863","w":196,"h":178},"tannerie":{"src":"img/stamps-tannerie.webp?v=090dec3d","w":178,"h":119},"moulin":{"src":"img/stamps-moulin.webp?v=0bcf7097","w":133,"h":176},"pont":{"src":"img/stamps-pont.webp?v=a146084f","w":185,"h":112},"pont_casse":{"src":"img/stamps-pont_casse.webp?v=df5f014f","w":189,"h":116},"gue":{"src":"img/stamps-gue.webp?v=ce4ddf06","w":200,"h":117},"source":{"src":"img/stamps-source.webp?v=cec080ac","w":161,"h":118},"lac":{"src":"img/stamps-lac.webp?v=575ed7e5","w":177,"h":114},"montagne":{"src":"img/stamps-montagne.webp?v=dc4f6a8f","w":194,"h":146},"colline":{"src":"img/stamps-colline.webp?v=83cd312c","w":197,"h":93},"col":{"src":"img/stamps-col.webp?v=f1420396","w":199,"h":117},"falaise":{"src":"img/stamps-falaise.webp?v=0a6ea548","w":192,"h":155},"marais":{"src":"img/stamps-marais.webp?v=15d55ce3","w":200,"h":139},"rochers":{"src":"img/stamps-rochers.webp?v=5e0680a0","w":195,"h":110},"tour":{"src":"img/stamps-tour.webp?v=ac670236","w":61,"h":177},"fort":{"src":"img/stamps-fort.webp?v=3e99aa71","w":169,"h":138},"ville_fortifiee":{"src":"img/stamps-ville_fortifiee.webp?v=ae8e9a13","w":200,"h":127},"chateau":{"src":"img/stamps-chateau.webp?v=56f092ef","w":193,"h":199},"mine":{"src":"img/stamps-mine.webp?v=0bc065b9","w":168,"h":141},"ruines":{"src":"img/stamps-ruines.webp?v=f0b954e4","w":178,"h":155},"phare":{"src":"img/stamps-phare.webp?v=64f09347","w":71,"h":186},"port":{"src":"img/stamps-port.webp?v=60985d7b","w":188,"h":165},"crique":{"src":"img/stamps-crique.webp?v=9ccf8cfe","w":197,"h":155},"epave":{"src":"img/stamps-epave.webp?v=56b5de3f","w":200,"h":171},"ile":{"src":"img/stamps-ile.webp?v=99a66e53","w":183,"h":174},"plage_noire":{"src":"img/stamps-plage_noire.webp?v=f05dd13e","w":196,"h":149},"carriere":{"src":"img/stamps-carriere.webp?v=e0b04ed3","w":200,"h":162},"val_perdu":{"src":"img/stamps-val_perdu.webp?v=dd142bdd","w":197,"h":155},"croisee":{"src":"img/stamps-croisee.webp?v=b32c0202","w":186,"h":149},"fin_route":{"src":"img/stamps-fin_route.webp?v=fc741802","w":177,"h":132},"prairie":{"src":"img/stamps-prairie.webp?v=4c1936e5","w":195,"h":111},"pierres":{"src":"img/stamps-pierres.webp?v=1f4d9810","w":177,"h":134},"bois_clair":{"src":"img/stamps-bois_clair.webp?v=af1823ca","w":170,"h":155},"foret_sombre":{"src":"img/stamps-foret_sombre.webp?v=d69bf5b9","w":179,"h":152},"chene":{"src":"img/stamps-chene.webp?v=977420fa","w":200,"h":178},"cabane_bucheron":{"src":"img/stamps-cabane_bucheron.webp?v=93938e15","w":176,"h":128},"cabane_sorciere":{"src":"img/stamps-cabane_sorciere.webp?v=c90b2caf","w":132,"h":152},"mare":{"src":"img/stamps-mare.webp?v=0cf5b2f1","w":170,"h":114}},"ui":{"plume":{"src":"img/ui-plume.webp?v=d5a32858","w":116,"h":139},"jeton_eclaireur":{"src":"img/ui-jeton_eclaireur.webp?v=867703fe","w":138,"h":139},"etoile":{"src":"img/ui-etoile.webp?v=a82b359f","w":137,"h":132},"etoile_vide":{"src":"img/ui-etoile_vide.webp?v=90ef307e","w":132,"h":127},"fanion":{"src":"img/ui-fanion.webp?v=86b9d673","w":118,"h":138},"sceau_rubans":{"src":"img/ui-sceau_rubans.webp?v=58e15619","w":135,"h":160},"verdict_ok":"img/ui-verdict_ok.webp?v=9e562048","verdict_presque":"img/ui-verdict_presque.webp?v=a5a7559d","verdict_rate":"img/ui-verdict_rate.webp?v=96f6cf41"},"portraits":{"odo":"img/portraits-odo.webp?v=976191e7","bartolo":"img/portraits-bartolo.webp?v=66a957d8","pip":"img/portraits-pip.webp?v=b7d1614c","odile":"img/portraits-odile.webp?v=0313c8da","gaspard":"img/portraits-gaspard.webp?v=0482e730","rufus":"img/portraits-rufus.webp?v=5c1e14d9","hermance":"img/portraits-hermance.webp?v=7eba4a18","roi":"img/portraits-roi.webp?v=ac4eb3e5","roi_furieux":"img/portraits-roi_furieux.webp?v=d2fec7c4","roi_severe":"img/portraits-roi_severe.webp?v=98a774d0","roi_content":"img/portraits-roi_content.webp?v=8532de16","roi_ravi":"img/portraits-roi_ravi.webp?v=71c788f7","orlan":"img/portraits-orlan.webp?v=db5360b2","orlan_triste":"img/portraits-orlan_triste.webp?v=21363827","orlan_clin":"img/portraits-orlan_clin.webp?v=3e01f147","orlan_dos":"img/portraits-orlan_dos.webp?v=2652693a","morgane":"img/portraits-morgane.webp?v=d783e82c","valmont":"img/portraits-valmont.webp?v=a8455f88","barbedouce":"img/portraits-barbedouce.webp?v=1ddeaf3a","orlan_sage":"img/portraits-orlan_sage.webp?v=c758668f","yann":"img/portraits-yann.webp?v=5827c525","lise":"img/portraits-lise.webp?v=3c76e213","marcos":"img/portraits-marcos.webp?v=75d53083","brigitte":"img/portraits-brigitte.webp?v=d560924a","tom":"img/portraits-tom.webp?v=c5e9f04f","hugo":"img/portraits-hugo.webp?v=49454d50","gil":"img/portraits-gil.webp?v=567d9a0e","fee":"img/portraits-fee.webp?v=8a4c3992","bateliere":"img/portraits-bateliere.webp?v=b484c605","kesh":"img/portraits-kesh.webp?v=bea93270","khatoun":"img/portraits-khatoun.webp?v=9ab76b49","khatoun_contente":"img/portraits-khatoun_contente.webp?v=2056687a","khatoun_ravie":"img/portraits-khatoun_ravie.webp?v=68ff728f","khatoun_severe":"img/portraits-khatoun_severe.webp?v=603d4e26","nadia":"img/portraits-nadia.webp?v=fa9e3e9f","ostrik":"img/portraits-ostrik.webp?v=ee81937f","oumak":"img/portraits-oumak.webp?v=1b36997b","saina":"img/portraits-saina.webp?v=f227e0ad","saunier":"img/portraits-saunier.webp?v=b1663b79","vigneron":"img/portraits-vigneron.webp?v=485c3ddb"},"scenes":{"moulins":"img/scenes-moulins.webp?v=e7e94cb5","riviere":"img/scenes-riviere.webp?v=bd786558","chateau":"img/scenes-chateau.webp?v=5912b100","falaise":"img/scenes-falaise.webp?v=34240065","paturage":"img/scenes-paturage.webp?v=d5bd0e5c","foret_nuit":"img/scenes-foret_nuit.webp?v=bdf8de97","iles":"img/scenes-iles.webp?v=510eb791","ruines":"img/scenes-ruines.webp?v=bf8faa74","voyageurs":"img/scenes-voyageurs.webp?v=f37cb5db","enveloppe":"img/scenes-enveloppe.webp?v=a0f0e1b9","contree10":"img/scenes-contree10.webp?v=f3fc3692","contree11":"img/scenes-contree11.webp?v=c19ed83f","contree12":"img/scenes-contree12.webp?v=396ec0af","contree13":"img/scenes-contree13.webp?v=685ccf78","contree9":"img/scenes-contree9.webp?v=32bf1b41"},"icon":"img/icon.webp?v=aff6dfd6","monde":{"baleine":"img/monde-baleine.webp?v=049943c5","barque":"img/monde-barque.webp?v=14315075","bateau":"img/monde-bateau.webp?v=9c2b317a","cadenas":"img/monde-cadenas.webp?v=43afddbd","cadenas_gris":"img/monde-cadenas_gris.webp?v=ec8dafb0","dragon":"img/monde-dragon.webp?v=165c1a73","karsa":"img/monde-karsa.webp?v=acc70053","mappemonde":"img/monde-mappemonde.webp?v=83dfb337","mer":"img/monde-mer.webp?v=fd5fc7b7","mouettes":"img/monde-mouettes.webp?v=30a819d7","navire":"img/monde-navire.webp?v=b4ae5284","nuage":"img/monde-nuage.webp?v=768d33d5","oiseaux":"img/monde-oiseaux.webp?v=5c32e647","pic1":"img/monde-pic1.webp?v=8baff96f","pic2":"img/monde-pic2.webp?v=4cb97e6d","pic3":"img/monde-pic3.webp?v=ac1526bc","portulan":"img/monde-portulan.webp?v=c3410987","royaume":"img/monde-royaume.webp?v=b4906cde","ruban":"img/monde-ruban.webp?v=d73946ef","sable":"img/monde-sable.webp?v=e1b69821","serpent":"img/monde-serpent.webp?v=267db8f0","vagues":"img/monde-vagues.webp?v=3924d9a3","yourte":"img/monde-yourte.webp?v=64b66a79"},"stamps2":{"auberge":"img/stamps2-auberge.webp?v=4c925016","bois_clair":"img/stamps2-bois_clair.webp?v=dfbbb5ec","chapelle":"img/stamps2-chapelle.webp?v=6ae5b523","cite_pont":"img/stamps2-cite_pont.webp?v=9f055a42","col":"img/stamps2-col.webp?v=a0b0317c","colline":"img/stamps2-colline.webp?v=5aca47e8","croisee":"img/stamps2-croisee.webp?v=7ecf6af4","dunes":"img/stamps2-dunes.webp?v=eb23a1ee","ferme":"img/stamps2-ferme.webp?v=2aba9d8c","fort":"img/stamps2-fort.webp?v=52736044","lac":"img/stamps2-lac.webp?v=a04bfcf2","marais":"img/stamps2-marais.webp?v=19e0d044","marche":"img/stamps2-marche.webp?v=b234b6b0","mesa":"img/stamps2-mesa.webp?v=845dc124","mine":"img/stamps2-mine.webp?v=d6a9c587","montagne":"img/stamps2-montagne.webp?v=972fe372","peche":"img/stamps2-peche.webp?v=2deff3f8","pierres":"img/stamps2-pierres.webp?v=567c3c58","pilotis":"img/stamps2-pilotis.webp?v=e882f67c","pont":"img/stamps2-pont.webp?v=3c22962a","port":"img/stamps2-port.webp?v=8651a319","prairie":"img/stamps2-prairie.webp?v=e66f7616","pressoir":"img/stamps2-pressoir.webp?v=57c0bac8","refuge":"img/stamps2-refuge.webp?v=1b8b7ae7","ruines":"img/stamps2-ruines.webp?v=aba47f86","salines":"img/stamps2-salines.webp?v=4eb89d8b","source":"img/stamps2-source.webp?v=8e629956","tour":"img/stamps2-tour.webp?v=03c155c5","vignes":"img/stamps2-vignes.webp?v=8eb74192","village":"img/stamps2-village.webp?v=3dd55cd6"}};
+window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3","w":180,"h":127},"ferme":{"src":"img/stamps-ferme.webp?v=67c4fbbf","w":200,"h":118},"auberge":{"src":"img/stamps-auberge.webp?v=9cdfc677","w":156,"h":174},"chapelle":{"src":"img/stamps-chapelle.webp?v=279d202e","w":143,"h":152},"abbaye":{"src":"img/stamps-abbaye.webp?v=f1fd7863","w":196,"h":178},"tannerie":{"src":"img/stamps-tannerie.webp?v=090dec3d","w":178,"h":119},"moulin":{"src":"img/stamps-moulin.webp?v=0bcf7097","w":133,"h":176},"pont":{"src":"img/stamps-pont.webp?v=a146084f","w":185,"h":112},"pont_casse":{"src":"img/stamps-pont_casse.webp?v=df5f014f","w":189,"h":116},"gue":{"src":"img/stamps-gue.webp?v=ce4ddf06","w":200,"h":117},"source":{"src":"img/stamps-source.webp?v=cec080ac","w":161,"h":118},"lac":{"src":"img/stamps-lac.webp?v=575ed7e5","w":177,"h":114},"montagne":{"src":"img/stamps-montagne.webp?v=dc4f6a8f","w":194,"h":146},"colline":{"src":"img/stamps-colline.webp?v=83cd312c","w":197,"h":93},"col":{"src":"img/stamps-col.webp?v=f1420396","w":199,"h":117},"falaise":{"src":"img/stamps-falaise.webp?v=0a6ea548","w":192,"h":155},"marais":{"src":"img/stamps-marais.webp?v=15d55ce3","w":200,"h":139},"rochers":{"src":"img/stamps-rochers.webp?v=5e0680a0","w":195,"h":110},"tour":{"src":"img/stamps-tour.webp?v=ac670236","w":61,"h":177},"fort":{"src":"img/stamps-fort.webp?v=3e99aa71","w":169,"h":138},"ville_fortifiee":{"src":"img/stamps-ville_fortifiee.webp?v=ae8e9a13","w":200,"h":127},"chateau":{"src":"img/stamps-chateau.webp?v=56f092ef","w":193,"h":199},"mine":{"src":"img/stamps-mine.webp?v=0bc065b9","w":168,"h":141},"ruines":{"src":"img/stamps-ruines.webp?v=f0b954e4","w":178,"h":155},"phare":{"src":"img/stamps-phare.webp?v=64f09347","w":71,"h":186},"port":{"src":"img/stamps-port.webp?v=60985d7b","w":188,"h":165},"crique":{"src":"img/stamps-crique.webp?v=9ccf8cfe","w":197,"h":155},"epave":{"src":"img/stamps-epave.webp?v=56b5de3f","w":200,"h":171},"ile":{"src":"img/stamps-ile.webp?v=99a66e53","w":183,"h":174},"plage_noire":{"src":"img/stamps-plage_noire.webp?v=f05dd13e","w":196,"h":149},"carriere":{"src":"img/stamps-carriere.webp?v=e0b04ed3","w":200,"h":162},"val_perdu":{"src":"img/stamps-val_perdu.webp?v=dd142bdd","w":197,"h":155},"croisee":{"src":"img/stamps-croisee.webp?v=b32c0202","w":186,"h":149},"fin_route":{"src":"img/stamps-fin_route.webp?v=fc741802","w":177,"h":132},"prairie":{"src":"img/stamps-prairie.webp?v=4c1936e5","w":195,"h":111},"pierres":{"src":"img/stamps-pierres.webp?v=1f4d9810","w":177,"h":134},"bois_clair":{"src":"img/stamps-bois_clair.webp?v=af1823ca","w":170,"h":155},"foret_sombre":{"src":"img/stamps-foret_sombre.webp?v=d69bf5b9","w":179,"h":152},"chene":{"src":"img/stamps-chene.webp?v=977420fa","w":200,"h":178},"cabane_bucheron":{"src":"img/stamps-cabane_bucheron.webp?v=93938e15","w":176,"h":128},"cabane_sorciere":{"src":"img/stamps-cabane_sorciere.webp?v=c90b2caf","w":132,"h":152},"mare":{"src":"img/stamps-mare.webp?v=0cf5b2f1","w":170,"h":114}},"ui":{"plume":{"src":"img/ui-plume.webp?v=d5a32858","w":116,"h":139},"jeton_eclaireur":{"src":"img/ui-jeton_eclaireur.webp?v=867703fe","w":138,"h":139},"etoile":{"src":"img/ui-etoile.webp?v=a82b359f","w":137,"h":132},"etoile_vide":{"src":"img/ui-etoile_vide.webp?v=90ef307e","w":132,"h":127},"fanion":{"src":"img/ui-fanion.webp?v=86b9d673","w":118,"h":138},"sceau_rubans":{"src":"img/ui-sceau_rubans.webp?v=58e15619","w":135,"h":160},"verdict_ok":"img/ui-verdict_ok.webp?v=9e562048","verdict_presque":"img/ui-verdict_presque.webp?v=a5a7559d","verdict_rate":"img/ui-verdict_rate.webp?v=96f6cf41"},"portraits":{"odo":"img/portraits-odo.webp?v=976191e7","bartolo":"img/portraits-bartolo.webp?v=66a957d8","pip":"img/portraits-pip.webp?v=b7d1614c","odile":"img/portraits-odile.webp?v=0313c8da","gaspard":"img/portraits-gaspard.webp?v=0482e730","rufus":"img/portraits-rufus.webp?v=5c1e14d9","hermance":"img/portraits-hermance.webp?v=7eba4a18","roi":"img/portraits-roi.webp?v=ac4eb3e5","roi_furieux":"img/portraits-roi_furieux.webp?v=d2fec7c4","roi_severe":"img/portraits-roi_severe.webp?v=98a774d0","roi_content":"img/portraits-roi_content.webp?v=8532de16","roi_ravi":"img/portraits-roi_ravi.webp?v=71c788f7","orlan":"img/portraits-orlan.webp?v=db5360b2","orlan_triste":"img/portraits-orlan_triste.webp?v=21363827","orlan_clin":"img/portraits-orlan_clin.webp?v=3e01f147","orlan_dos":"img/portraits-orlan_dos.webp?v=2652693a","morgane":"img/portraits-morgane.webp?v=d783e82c","valmont":"img/portraits-valmont.webp?v=a8455f88","barbedouce":"img/portraits-barbedouce.webp?v=1ddeaf3a","orlan_sage":"img/portraits-orlan_sage.webp?v=c758668f","yann":"img/portraits-yann.webp?v=5827c525","lise":"img/portraits-lise.webp?v=3c76e213","marcos":"img/portraits-marcos.webp?v=75d53083","brigitte":"img/portraits-brigitte.webp?v=d560924a","tom":"img/portraits-tom.webp?v=c5e9f04f","hugo":"img/portraits-hugo.webp?v=49454d50","gil":"img/portraits-gil.webp?v=567d9a0e","fee":"img/portraits-fee.webp?v=8a4c3992","bateliere":"img/portraits-bateliere.webp?v=b484c605","kesh":"img/portraits-kesh.webp?v=bea93270","khatoun":"img/portraits-khatoun.webp?v=9ab76b49","khatoun_contente":"img/portraits-khatoun_contente.webp?v=2056687a","khatoun_ravie":"img/portraits-khatoun_ravie.webp?v=68ff728f","khatoun_severe":"img/portraits-khatoun_severe.webp?v=603d4e26","nadia":"img/portraits-nadia.webp?v=fa9e3e9f","ostrik":"img/portraits-ostrik.webp?v=ee81937f","oumak":"img/portraits-oumak.webp?v=1b36997b","saina":"img/portraits-saina.webp?v=f227e0ad","saunier":"img/portraits-saunier.webp?v=b1663b79","vigneron":"img/portraits-vigneron.webp?v=485c3ddb"},"scenes":{"moulins":"img/scenes-moulins.webp?v=e7e94cb5","riviere":"img/scenes-riviere.webp?v=bd786558","chateau":"img/scenes-chateau.webp?v=5912b100","falaise":"img/scenes-falaise.webp?v=34240065","paturage":"img/scenes-paturage.webp?v=d5bd0e5c","foret_nuit":"img/scenes-foret_nuit.webp?v=bdf8de97","iles":"img/scenes-iles.webp?v=510eb791","ruines":"img/scenes-ruines.webp?v=bf8faa74","voyageurs":"img/scenes-voyageurs.webp?v=f37cb5db","enveloppe":"img/scenes-enveloppe.webp?v=a0f0e1b9","contree10":"img/scenes-contree10.webp?v=f3fc3692","contree11":"img/scenes-contree11.webp?v=c19ed83f","contree12":"img/scenes-contree12.webp?v=396ec0af","contree13":"img/scenes-contree13.webp?v=685ccf78","contree14":"img/scenes-contree14.webp?v=60cdaffd","contree15":"img/scenes-contree15.webp?v=8c0fb8da","contree16":"img/scenes-contree16.webp?v=f3260d70","contree9":"img/scenes-contree9.webp?v=32bf1b41"},"icon":"img/icon.webp?v=aff6dfd6","monde":{"accueil":"img/monde-accueil.webp?v=b2d24e65","accueil_ailes":"img/monde-accueil_ailes.webp?v=48ca9b4c","accueil_eau":"img/monde-accueil_eau.webp?v=e38d8dd9","accueil_vie":"img/monde-accueil_vie.webp?v=4e8df0c1","baleine":"img/monde-baleine.webp?v=049943c5","barque":"img/monde-barque.webp?v=14315075","cadenas":"img/monde-cadenas.webp?v=43afddbd","cadenas_gris":"img/monde-cadenas_gris.webp?v=ec8dafb0","dragon":"img/monde-dragon.webp?v=165c1a73","karsa":"img/monde-karsa.webp?v=acc70053","mappemonde":"img/monde-mappemonde.webp?v=83dfb337","mer":"img/monde-mer.webp?v=fd5fc7b7","mouettes":"img/monde-mouettes.webp?v=30a819d7","navire":"img/monde-navire.webp?v=b4ae5284","nuage":"img/monde-nuage.webp?v=768d33d5","pic1":"img/monde-pic1.webp?v=8baff96f","pic2":"img/monde-pic2.webp?v=4cb97e6d","pic3":"img/monde-pic3.webp?v=ac1526bc","royaume":"img/monde-royaume.webp?v=b4906cde","ruban":"img/monde-ruban.webp?v=d73946ef","sable":"img/monde-sable.webp?v=e1b69821","vagues":"img/monde-vagues.webp?v=3924d9a3"},"stamps2":{"auberge":"img/stamps2-auberge.webp?v=4c925016","bois_clair":"img/stamps2-bois_clair.webp?v=dfbbb5ec","chapelle":"img/stamps2-chapelle.webp?v=6ae5b523","cite_pont":"img/stamps2-cite_pont.webp?v=9f055a42","col":"img/stamps2-col.webp?v=a0b0317c","colline":"img/stamps2-colline.webp?v=5aca47e8","croisee":"img/stamps2-croisee.webp?v=7ecf6af4","dunes":"img/stamps2-dunes.webp?v=eb23a1ee","ferme":"img/stamps2-ferme.webp?v=2aba9d8c","fort":"img/stamps2-fort.webp?v=52736044","lac":"img/stamps2-lac.webp?v=a04bfcf2","marais":"img/stamps2-marais.webp?v=19e0d044","marche":"img/stamps2-marche.webp?v=b234b6b0","mesa":"img/stamps2-mesa.webp?v=845dc124","mine":"img/stamps2-mine.webp?v=d6a9c587","montagne":"img/stamps2-montagne.webp?v=972fe372","peche":"img/stamps2-peche.webp?v=2deff3f8","pierres":"img/stamps2-pierres.webp?v=567c3c58","pilotis":"img/stamps2-pilotis.webp?v=e882f67c","pont":"img/stamps2-pont.webp?v=3c22962a","port":"img/stamps2-port.webp?v=8651a319","prairie":"img/stamps2-prairie.webp?v=e66f7616","pressoir":"img/stamps2-pressoir.webp?v=57c0bac8","refuge":"img/stamps2-refuge.webp?v=1b8b7ae7","ruines":"img/stamps2-ruines.webp?v=aba47f86","salines":"img/stamps2-salines.webp?v=4eb89d8b","source":"img/stamps2-source.webp?v=8e629956","tour":"img/stamps2-tour.webp?v=03c155c5","vignes":"img/stamps2-vignes.webp?v=8eb74192","village":"img/stamps2-village.webp?v=3dd55cd6"}};
 
 ;
 /* Le Cartographe — moteur pur (indices, évaluation, recalage, score).
@@ -3175,7 +3178,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
     fr: {
       title: 'Le Cartographe', titleA: 'Le', titleB: 'Cartographe',
       tagline: 'Dessine le monde, un témoignage à la fois.',
-      version: 'v2.4.3',
+      version: 'v2.5',
       /* carte du monde et achat des actes */
       worldTitle: 'Carte du monde', actSoon: 'L’acte {n} arrivera dans une prochaine mise à jour.', finishAct: 'Finis l’acte {n} pour écarter les nuages.', buyAct2: 'Huit contrées au-delà du col, où l’on compte en lieues. La Khatoun sait quelle route Orlan a prise.', buyAct3: 'Huit contrées déjà dessinées par Orlan, avec des erreurs à retrouver.', buyAct4: 'Huit contrées où la boussole s’affole. Au bout, Orlan.', buyDaily: 'L’achat ouvre aussi une contrée du jour propre à cet acte.', buyOne: 'Cet acte seulement', buyAll: 'Jeu complet', buyAllSub: 'Actes II, III et IV', playFirst: 'Jouer la première contrée', seeMap: 'Revoir la première contrée', buyTest: 'Version d’essai : l’achat est simulé, rien n’est débité.', buyOnce: 'Un seul paiement, pour toujours.', restore: 'Restaurer mes achats', notNow: 'Plus tard', nothingRestored: 'Aucun achat à restaurer.', actOpen: 'L’acte {n} est ouvert !', buyFail: 'L’achat n’a pas abouti. Rien n’a été débité.', needAct: 'La suite de l’acte {n} est à débloquer.', unlockAct: 'Débloquer l’acte {n}', dailyTitle2: 'Contrée du jour de Karsa',
       openAtlas: 'Ouvrir l’Atlas', resumeMap: 'Continuer la carte en cours', dailyLater: 'après la première contrée',
@@ -3338,7 +3341,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
     en: {
       title: 'The Cartographer', titleA: 'The', titleB: 'Cartographer',
       tagline: 'Draw the world, one testimony at a time.',
-      version: 'v2.4.3',
+      version: 'v2.5',
       /* carte du monde et achat des actes */
       worldTitle: 'World map', actSoon: 'Act {n} will arrive in a future update.', finishAct: 'Finish act {n} to clear the clouds.', buyAct2: 'Eight regions beyond the pass, where people count in leagues. The Khatun knows which road Orlan took.', buyAct3: 'Eight regions already drawn by Orlan, with mistakes to track down.', buyAct4: 'Eight regions where the compass goes wild. At the end, Orlan.', buyDaily: 'Buying it also opens a daily region just for this act.', buyOne: 'This act only', buyAll: 'Full game', buyAllSub: 'Acts II, III and IV', playFirst: 'Play the first region', seeMap: 'See the first region again', buyTest: 'Trial version: the purchase is simulated, nothing is charged.', buyOnce: 'One payment, yours forever.', restore: 'Restore my purchases', notNow: 'Later', nothingRestored: 'No purchase to restore.', actOpen: 'Act {n} is open!', buyFail: 'The purchase did not go through. Nothing was charged.', needAct: 'The rest of act {n} has to be unlocked.', unlockAct: 'Unlock act {n}', dailyTitle2: 'Daily region of Karsa',
       openAtlas: 'Open the Atlas', resumeMap: 'Continue the current map', dailyLater: 'after the first region',
@@ -3563,7 +3566,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
   var ui = {
       title: 'El Cartógrafo', titleA: 'El', titleB: 'Cartógrafo',
       tagline: 'Dibuja el mundo, un testimonio cada vez.',
-      version: 'v2.4.3',
+      version: 'v2.5',
       /* carte du monde et achat des actes */
       worldTitle: 'Mapa del mundo', actSoon: 'El acto {n} llegará en una próxima actualización.', finishAct: 'Termina el acto {n} para despejar las nubes.', buyAct2: 'Ocho comarcas más allá del paso, donde se cuenta en leguas. La Jatún sabe qué camino tomó Orlan.', buyAct3: 'Ocho comarcas ya dibujadas por Orlan, con errores por descubrir.', buyAct4: 'Ocho comarcas donde la brújula enloquece. Al final, Orlan.', buyDaily: 'La compra abre también una comarca del día propia de este acto.', buyOne: 'Solo este acto', buyAll: 'Juego completo', buyAllSub: 'Actos II, III y IV', playFirst: 'Jugar la primera comarca', seeMap: 'Volver a ver la primera comarca', buyTest: 'Versión de prueba: la compra es simulada, no se cobra nada.', buyOnce: 'Un solo pago, para siempre.', restore: 'Restaurar mis compras', notNow: 'Más tarde', nothingRestored: 'No hay compras que restaurar.', actOpen: '¡El acto {n} está abierto!', buyFail: 'La compra no se completó. No se ha cobrado nada.', needAct: 'El resto del acto {n} está por desbloquear.', unlockAct: 'Desbloquear el acto {n}', dailyTitle2: 'Comarca del día de Karsa',
       openAtlas: 'Abrir el Atlas', resumeMap: 'Continuar el mapa en curso', dailyLater: 'tras la primera comarca',
@@ -4537,7 +4540,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
   var ui = {
       title: 'Der Kartograf', titleA: 'Der', titleB: 'Kartograf',
       tagline: 'Zeichne die Welt, Zeugenaussage für Zeugenaussage.',
-      version: 'v2.4.3',
+      version: 'v2.5',
       /* carte du monde et achat des actes */
       worldTitle: 'Weltkarte', actSoon: 'Akt {n} kommt mit einem späteren Update.', finishAct: 'Schließe Akt {n} ab, um die Wolken zu vertreiben.', buyAct2: 'Acht Gebiete jenseits des Passes, wo man in Meilen rechnet. Die Khatun weiß, welchen Weg Orlan nahm.', buyAct3: 'Acht Gebiete, die Orlan schon gezeichnet hat, mit Fehlern, die du finden musst.', buyAct4: 'Acht Gebiete, in denen der Kompass verrücktspielt. Am Ende: Orlan.', buyDaily: 'Der Kauf öffnet auch ein eigenes Gebiet des Tages für diesen Akt.', buyOne: 'Nur dieser Akt', buyAll: 'Komplettes Spiel', buyAllSub: 'Akte II, III und IV', playFirst: 'Erstes Gebiet spielen', seeMap: 'Erstes Gebiet ansehen', buyTest: 'Testversion: Der Kauf ist simuliert, es wird nichts abgebucht.', buyOnce: 'Einmal zahlen, für immer behalten.', restore: 'Käufe wiederherstellen', notNow: 'Später', nothingRestored: 'Keine Käufe zum Wiederherstellen.', actOpen: 'Akt {n} ist offen!', buyFail: 'Der Kauf wurde nicht abgeschlossen. Es wurde nichts abgebucht.', needAct: 'Der Rest von Akt {n} muss freigeschaltet werden.', unlockAct: 'Akt {n} freischalten', dailyTitle2: 'Gebiet des Tages in Karsa',
       openAtlas: 'Atlas öffnen', resumeMap: 'Aktuelle Karte fortsetzen', dailyLater: 'nach dem ersten Gebiet',
@@ -5511,7 +5514,7 @@ window.ASSETS = {"stamps":{"village":{"src":"img/stamps-village.webp?v=d72173f3"
   var ui = {
       title: 'O Cartógrafo', titleA: 'O', titleB: 'Cartógrafo',
       tagline: 'Desenhe o mundo, um depoimento de cada vez.',
-      version: 'v2.4.3',
+      version: 'v2.5',
       /* carte du monde et achat des actes */
       worldTitle: 'Mapa do mundo', actSoon: 'O ato {n} chegará em uma próxima atualização.', finishAct: 'Termine o ato {n} para afastar as nuvens.', buyAct2: 'Oito regiões além do desfiladeiro, onde se conta em léguas. A Khatun sabe que estrada Orlan tomou.', buyAct3: 'Oito regiões já desenhadas por Orlan, com erros a descobrir.', buyAct4: 'Oito regiões onde a bússola enlouquece. No fim, Orlan.', buyDaily: 'A compra também abre uma região do dia só deste ato.', buyOne: 'Só este ato', buyAll: 'Jogo completo', buyAllSub: 'Atos II, III e IV', playFirst: 'Jogar a primeira região', seeMap: 'Rever a primeira região', buyTest: 'Versão de teste: a compra é simulada, nada é cobrado.', buyOnce: 'Um só pagamento, para sempre.', restore: 'Restaurar minhas compras', notNow: 'Mais tarde', nothingRestored: 'Nenhuma compra para restaurar.', actOpen: 'O ato {n} está aberto!', buyFail: 'A compra não foi concluída. Nada foi cobrado.', needAct: 'O resto do ato {n} precisa ser desbloqueado.', unlockAct: 'Desbloquear o ato {n}', dailyTitle2: 'Região do dia de Karsa',
       openAtlas: 'Abrir o Atlas', resumeMap: 'Continuar o mapa em andamento', dailyLater: 'depois da primeira região',
@@ -7096,7 +7099,6 @@ void main(){
      va / cadre    déplace la caméra vers une vue { x, y, px, pitch, az, cx, cy, k } : px = pixels pour 100 unités, k = 0 à plat, 1 dressé
      prend / lieu  écran → carte et carte → écran
      encre / encree  calque à dessiner par-dessus le papier (canvas 2D)
-     accueil(clé, liste)  ce qui flotte autour de la carte sur l'écran d'accueil
    Sans WebGL2, une version à plat garde les mêmes fonctions : le jeu reste jouable. */
 (function (root) {
   'use strict';
@@ -7106,7 +7108,7 @@ void main(){
 
   root.Monde = function (canvas, src) {
     const vue = { x: 0, z: 0, pitch: 90, az: 0, ox: 0, oy: 0, px: 100 };
-    let rangs = 0, balance = 0, sale = true, tw = null, W = 1, H = 1, actif = null, ciel = 0, cielV = 0, houle = 0, acte = src.feuilles[0].act;
+    let rangs = 0, balance = 0, sale = true, tw = null, W = 1, H = 1, actif = null, houle = 0, acte = src.feuilles[0].act;
     const anims = [];
     let R3 = null;
     try { if (root.THREE && !root.SANS_3D) R3 = relief(); } catch (e) { console.warn('relief indisponible', e); R3 = null; }
@@ -7212,9 +7214,9 @@ void main(){
         decor(f) { table.material.map = motif(f.mer); table.material.needsUpdate = true; scene.background.set(f.fond); scene.fog.color.set(f.fond); },
         pose(f, P) { const m = P.m = new T.Mesh(unite, new T.MeshBasicMaterial({ map: tex(P.src), transparent: true, alphaTest: .02, depthTest: false, depthWrite: false, side: T.DoubleSide, fog: true })); m.rotation.order = 'YXZ'; m.castShadow = true; m.customDepthMaterial = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map: tex(P.src), alphaTest: .5, side: T.DoubleSide }); f.g.add(m); },
         /* images chargées, envoyées à la carte graphique et ombres calculées d'avance, une à une entre deux images affichées */
-        charge(liste) {
+        charge(liste, fini) {
           const q = src.feuilles.filter(f => f.act < 1).map(f => f.src).concat(liste.map(c => c.src)), ombre = {}; liste.forEach(c => { ombre[c.src] = !c.sol; }); q.forEach(tex);
-          const suite = n => { if (!q.length) return; const u = q[0], im = tex(u).image; if (im && im.complete !== false && im.width) { q.shift(); R.initTexture(tex(u)); if (ombre[u]) R.initTexture(silhouette(u, im).map); n = 0; } else if (n > 40) { q.shift(); n = 0; } else if (n && n % 4 === 0) q.push(q.shift()); setTimeout(suite, n ? 50 : 12, n + 1); };
+          const suite = n => { if (!q.length) { if (fini) fini(); return; } const u = q[0], im = tex(u).image; if (im && im.complete !== false && im.width) { q.shift(); R.initTexture(tex(u)); if (ombre[u]) R.initTexture(silhouette(u, im).map); n = 0; } else if (n > 40) { q.shift(); n = 0; } else if (n && n % 4 === 0) q.push(q.shift()); setTimeout(suite, n ? 50 : 12, n + 1); };
           setTimeout(suite, 30, 0);
         },
         ote(f, P) { f.g.remove(P.m); P.m.material.dispose(); P.m.customDepthMaterial.dispose(); [P.o1, P.o2].forEach(m => { if (m) { f.g.remove(m); m.material.dispose(); } }); },
@@ -7235,7 +7237,7 @@ void main(){
       const roys = {}; src.feuilles.forEach(f => { roys[f.act] = F(f.W, f.H, 7, f.src, false); });
       const s = () => vue.px / 100, X = a => W / 2 + vue.ox + (a - actif.W / 2 - vue.x) * s(), Y = b => H / 2 + vue.oy + (actif.H / 2 - b - vue.z) * s();
       return {
-        val: F(100, 100, M, null, true), roys, decor(f) { fond = '#' + f.fond.toString(16).padStart(6, '0'); }, pose(f, P) { P.im = img(P.src); }, charge(l) { l.forEach(c => img(c.src)); }, ote() {}, montre() {}, encree() {},
+        val: F(100, 100, M, null, true), roys, decor(f) { fond = '#' + f.fond.toString(16).padStart(6, '0'); }, pose(f, P) { P.im = img(P.src); }, charge(l, fini) { l.forEach(c => img(c.src)); if (fini) setTimeout(fini, 600); }, ote() {}, montre() {}, encree() {},
         taille() { d = Math.min(devicePixelRatio || 1, 2); canvas.width = W * d; canvas.height = H * d; },
         peint() {
           x.setTransform(d, 0, 0, d, 0, 0); x.fillStyle = fond; x.fillRect(0, 0, W, H); const f = actif, g = [X(-f.M), Y(f.H + f.M), (f.W + 2 * f.M) * s(), (f.H + 2 * f.M) * s()];
@@ -7249,17 +7251,13 @@ void main(){
     /* ───────── commun ───────── */
     function pose(f, u, x, y, size, o) { const P = Object.assign({ src: u, x, y, size, k: null, lift: 0, scale: 1, base: 0, large: false, plat: 0, sol: false, retard: 0, cache: false, dessus: false, rang: rangs++ }, o); moteur.pose(f, P); f.pops.push(P); sale = true; return P; }
     function ote(f, P) { moteur.ote(f, P); f.pops = f.pops.filter(q => q !== P); sale = true; }
-    const nuees = [[10, 62, 22, 19], [86, 88, 20, 15], [66, 26, 17, 21], [97, 60, 20, 19]].map((c, i) => pose(val, src.nuage, c[0], c[1], c[2], { large: true, base: c[3], k: 1, scale: 0, x0: c[0], i }));
-    /* autour de la carte, sur l'écran d'accueil : bateaux, yourtes, oiseaux… ; champs en plus : vx (dérive), dx (ampleur), ty (tangage) */
-    let scene = [], sceneCle = '';
-    function accueil(cle, liste) { if (cle === sceneCle) return; sceneCle = cle; scene.forEach(P => ote(val, P)); scene = liste.map((q, i) => pose(val, q.src, q.x, q.y, q.size, Object.assign({ k: 1, scale: 0, sol: true, x0: q.x, y0: q.y, b0: q.base || 0, i, dx: 0, ty: 0, vx: .1 }, q))); }
     function taille() { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || (w === W && h === H)) return; W = w; H = h; moteur.taille(); sale = true; }
     const but = (f, v) => ({ x: (v.x == null ? f.W / 2 : v.x) - f.W / 2, z: f.H / 2 - (v.y == null ? f.H / 2 : v.y), px: Math.max(20, v.px), pitch: v.pitch == null ? 90 : v.pitch, az: v.az || 0, ox: v.cx - W / 2, oy: v.cy - H / 2 });
     const finit = () => { if (!tw) return; const t = tw; tw = null; t.f.k = t.k1; t.res(); };
     const monde = {
-      val, roys, vue, accueil, relief: !!R3, derive: 0, image: null, pose, ote, charge: moteur.charge,
+      val, roys, vue, relief: !!R3, derive: 0, dort: false, image: null, pose, ote, charge: moteur.charge,
       decor(a) { const f = src.feuilles.find(q => q.act === a) || src.feuilles[0]; if (f.act !== acte) { acte = f.act; moteur.decor(f); sale = true; } },
-      sale() { sale = true; }, ciel(on) { ciel = on ? 1 : 0; sale = true; },
+      sale() { sale = true; },
       va(f, v, ms) {
         taille(); const saut = actif !== f || !ms || calme.matches; finit(); actif = f; moteur.montre(f); const a = but(f, v), k1 = v.k == null ? f.k : v.k;
         if (saut) { Object.assign(vue, a); f.k = k1; sale = true; return Promise.resolve(); }
@@ -7271,20 +7269,178 @@ void main(){
       encre() { return { c: val.encre.getContext('2d'), s: RES / (100 + 2 * M), M }; }, encree() { moteur.encree(); sale = true; }
     };
     function image(dt) {
-      taille(); let vif = sale; sale = false;
+      taille(); let vif = sale; sale = false; if (monde.dort && !vif) return;      /* derrière l'accueil, rien ne bouge */
       if (tw) {
         tw.t += dt; const t = Math.min(1, tw.t / tw.ms), e = doux(t); for (const k in tw.a) vue[k] = lerp(tw.de[k], tw.a[k], e);
         vue.px = Math.exp(lerp(Math.log(tw.de.px), Math.log(tw.a.px), e)); tw.f.k = lerp(tw.k0, tw.k1, t); vif = true; if (t === 1) finit();
       }
       for (let i = anims.length - 1; i >= 0; i--) { const a = anims[i]; a.t += dt; if (a.t < 0) continue; const t = Math.min(1, a.t / a.ms); a.f(t); vif = true; if (t === 1) { anims.splice(i, 1); a.res(); } }
-      if (cielV !== ciel) { cielV = calme.matches ? ciel : (ciel > cielV ? Math.min(ciel, cielV + dt / 900) : Math.max(ciel, cielV - dt / 500)); vif = true; }
       let az = 0; if (!calme.matches && R3 && (monde.derive || actif !== val)) { houle += dt / 1000; vif = true; az = monde.derive * Math.sin(houle * .22); }
       if (!vif) return; vue.az += az; balance = az;
-      if (actif === val) nuees.forEach(P => { P.scale = cielV; P.x = P.x0 + Math.sin(houle * .16 + P.i * 2) * 5; }), scene.forEach(P => { P.scale = cielV; P.x = P.x0 + Math.sin(houle * P.vx + P.i * 2.3) * P.dx; P.base = P.b0 + Math.sin(houle * 1.1 + P.i * 1.9) * P.ty; }); else actif.pops.forEach(P => { if (P.nuage) P.x = P.x0 + Math.sin(houle * .3 + P.i * 1.7) * 1.8; else if (P.vx) P.x = P.x0 + Math.sin(houle * P.vx * 2 + P.i * 2.3) * P.dx; });
+      if (actif !== val) actif.pops.forEach(P => { if (P.nuage) P.x = P.x0 + Math.sin(houle * .3 + P.i * 1.7) * 1.8; else if (P.vx) P.x = P.x0 + Math.sin(houle * P.vx * 2 + P.i * 2.3) * P.dx; });
       moteur.peint(); if (monde.image) monde.image(); vue.az -= az; balance = 0;
     }
     let avant = 0; (function boucle(t) { const dt = Math.min(200, (t || 0) - avant); avant = t || 0; if (!document.hidden) image(dt); requestAnimationFrame(boucle); })(0);
     addEventListener('resize', () => { sale = true; }); return monde;
+  };
+})(window);
+
+;
+/* L'écran d'accueil : le tableau « la carte qui devient paysage », animé.
+   Deux toiles superposées, cadrées ensemble : le tableau dans un nuanceur WebGL (l'eau coule, les nuages passent, le vent
+   agite les arbres, la lumière tourne), puis les petites choses dessinées (moulin, navire, oiseaux, fumées, poussières d'or).
+   Sans WebGL, le tableau reste une image fixe sous les petites choses. Tout s'arrête hors de l'accueil.
+   Coordonnées : celles du tableau, 756 × 1344. Images préparées par assets/relief/accueil.py.
+     var A = Accueil({ fond, eau, vie, ailes, navire }) ; A.toile (à poser dans l'écran) ; A.marche(oui) ; A.eveil() ; A.etincelles(x, y) */
+(function (root) {
+  'use strict';
+  var IW = 756, IH = 1344, HORIZON = 455;
+  var VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+  var FS = ['precision highp float;uniform sampler2D I,E,V,N;uniform vec4 C;uniform vec2 R;uniform float t,ev,par;',
+    'float n(vec2 p){return texture2D(N,p).r;}',
+    'void main(){',
+    ' vec2 s=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y),q=s/C.x+C.yz;q.x-=par*mix(.2,1.,smoothstep(440.,1100.,q.y));',
+    ' vec2 D=vec2(1./756.,1./1344.),u=q*D;vec3 vie=texture2D(V,u).rgb;',
+    /* le vent : par bouffées */
+    ' float raf=.55+.9*n(vec2(q.x*.0012-t*.05,q.y*.0009));q.x+=sin(t*2.1+q.x*.045+q.y*.06)*vie.g*1.9*raf;q.y+=cos(t*1.7+q.x*.07)*vie.g*.7*raf;',
+    /* l'aiguille de la boussole cherche le nord */
+    ' vec2 b=(q-vec2(614.7,940.6))/vec2(31.,20.5);float rb=length(b);if(rb<1.){float a=(sin(t*.83)*.2+sin(t*2.9)*.07)*(1.-smoothstep(.82,1.,rb));b=mat2(cos(a),sin(a),-sin(a),cos(a))*b;q=vec2(614.7,940.6)+b*vec2(31.,20.5);}',
+    ' u=q*D;vec3 e=texture2D(E,u).rgb;vec3 c;float eau=e.r;',
+    ' if(eau>.01){vec2 f=(e.gb-.502)*2.,w=vec2(n(q*.006+t*.02)-.5,n(q*.007+vec2(.4,-t*.024))-.5);float k=length(f);vec2 o=(f*17.*smoothstep(.2,.8,k)+w*9.*(1.-k*.6)+vec2(f.x*6.,0.))*eau;',
+    '  float a=fract(t*.42+n(q*.004)*.6),d=fract(a+.5);c=mix(texture2D(I,(q-o*(a-.5))*D).rgb,texture2D(I,(q-o*(d-.5))*D).rgb,abs(1.-2.*a));',
+    /* reflets : ils filent avec le courant, et scintillent au large */
+    '  float mer=step(q.y,600.)*step(q.x,290.);vec2 g=mix(vec2(dot(q,vec2(-f.y,f.x))*.05,dot(q,f)*.011-t*.28),vec2(q.x*.009+t*.012,q.y*.06),mer);',
+    '  float r=smoothstep(.6,.78,n(g))*.5+mer*smoothstep(.66,.74,n(q*vec2(.03,.11)+t*.03))*smoothstep(.55,.7,n(q*vec2(.05,.09)-t*.04))*.9;c=mix(c,vec3(1.,.99,.93),r*eau*.62);}',
+    ' else c=texture2D(I,u).rgb;',
+    /* nuages d'aquarelle */
+    ' float ciel=vie.r;if(ciel>.01){float h=clamp(q.y/455.,0.,1.);vec2 p=vec2(q.x*.00105,q.y*.0024);float a=n(p+vec2(-t*.0052,0.)),m=n(p*2.3+vec2(-t*.0083,.37)),d=smoothstep(.5,.72,a*.68+m*.36)*(1.-.55*h);',
+    '  float dessous=smoothstep(.5,.78,n(p+vec2(-t*.0052,-.045))*.68+m*.36);c=mix(c,mix(vec3(1.,.995,.97),vec3(.80,.85,.87),dessous*.0+(1.-dessous)*.42),d*ciel*.86);}',
+    /* leur ombre glisse sur le pays, sans toucher le parchemin */
+    ' float pays=(1.-ciel)*(1.-vie.b);float o=smoothstep(.5,.68,n(vec2(q.x*.0011-t*.009,q.y*.0021+.2)));c*=1.-o*.17*pays;c+=(1.-o)*pays*vec3(.035,.026,.0);',
+    /* rayons de soleil */
+    ' vec2 l=q-vec2(860.,-120.);float an=atan(l.x,l.y),ra=smoothstep(.44,.8,n(vec2(an*.62+t*.0035,t*.004)))*smoothstep(1500.,300.,length(l));c+=vec3(1.,.86,.56)*ra*.17*(1.-.6*vie.b);',
+    /* la frontière entre le papier et le pays respire */
+    ' float fr=exp(-pow((q.y-797.)/26.,2.))*step(150.,q.x)*step(q.x,612.);c+=vec3(1.,.8,.4)*fr*(.10+.10*sin(t*1.1))*(.4+n(vec2(q.x*.006,t*.05)));',
+    /* l'éveil : du croquis à l'encre vers la couleur, du parchemin vers le ciel */
+    ' if(ev<1.){float g=dot(c,vec3(.3,.55,.15)),y=1.-q.y/1344.+(n(q*.0032)-.5)*.34,k=smoothstep(y-.05,y+.1,ev*1.5-.2);vec3 cr=mix(vec3(.30,.20,.13),vec3(.97,.92,.80),smoothstep(.12,.82,g));c=mix(cr,c,k)+vec3(1.,.72,.3)*exp(-pow((y+.02-(ev*1.5-.2))/.035,2.))*.45;}',
+    ' c*=.985+.03*n(s*.011);gl_FragColor=vec4(c,1.);}'].join('\n');
+
+  /* bruit qui se répète sans couture : trois octaves, étalées de 0 à 1 */
+  function bruit() {
+    var T = 256, F = new Float32Array(T * T), g = 7, mn = 9, mx = -9;
+    function al() { g = (g * 16807) % 2147483647; return g / 2147483647; }
+    [[5, .55], [11, .28], [23, .17]].forEach(function (o) {
+      var n = o[0], G = []; for (var i = 0; i < n * n; i++) G.push(al());
+      for (var y = 0; y < T; y++) for (var x = 0; x < T; x++) {
+        var a = x * n / T, b = y * n / T, i0 = a | 0, j0 = b | 0, u = a - i0, v = b - j0; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); var i1 = (i0 + 1) % n, j1 = (j0 + 1) % n;
+        F[y * T + x] += o[1] * ((G[j0 * n + i0] * (1 - u) + G[j0 * n + i1] * u) * (1 - v) + (G[j1 * n + i0] * (1 - u) + G[j1 * n + i1] * u) * v);
+      }
+    });
+    F.forEach(function (v) { mn = Math.min(mn, v); mx = Math.max(mx, v); });
+    var D = new Uint8Array(T * T * 4); F.forEach(function (v, i) { D[i * 4] = D[i * 4 + 1] = D[i * 4 + 2] = (v - mn) / (mx - mn) * 255; D[i * 4 + 3] = 255; }); return D;
+  }
+
+  root.Accueil = function (src) {
+    var toile = document.createElement('div'), fixe = new Image(), cg = document.createElement('canvas'), cd = document.createElement('canvas'), x = cd.getContext('2d');
+    toile.className = 'tableau'; toile.setAttribute('aria-hidden', 'true'); fixe.alt = ''; fixe.draggable = false; toile.appendChild(fixe); toile.appendChild(cg); toile.appendChild(cd); cg.style.opacity = 0;
+    var calme = window.matchMedia('(prefers-reduced-motion: reduce)'), W = 0, H = 0, dg = 1, dd = 1, C = { s: 1, x: 0, y: 0 }, par = 0, vise = 0, va = false, rid = 0, avant = 0, t = 20, ev = 1, lent = .03, fin = 1, gl = null, U = {}, pret = false;
+    function charge(u) { var i = new Image(); i.src = u; return i; }
+    var img = { fond: fixe, eau: charge(src.eau), vie: charge(src.vie) }, ailes = charge(src.ailes), navire = charge(src.navire); fixe.src = src.fond;
+
+    function monte() {
+      try {
+        gl = cg.getContext('webgl', { alpha: false, antialias: false, depth: false, powerPreference: 'low-power' }); if (!gl) return;
+        var P = gl.createProgram(); [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]].forEach(function (q) { var s = gl.createShader(q[0]); gl.shaderSource(s, q[1]); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(s)); gl.attachShader(P, s); });
+        gl.linkProgram(P); gl.useProgram(P); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+        var a = gl.getAttribLocation(P, 'p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+        ['C', 'R', 't', 'ev', 'par'].forEach(function (n) { U[n] = gl.getUniformLocation(P, n); });
+        gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+        ['I', 'E', 'V', 'N'].forEach(function (n, i) {
+          gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); var bord = i === 3 ? gl.REPEAT : gl.CLAMP_TO_EDGE;
+          [[gl.TEXTURE_WRAP_S, bord], [gl.TEXTURE_WRAP_T, bord], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(function (q) { gl.texParameteri(gl.TEXTURE_2D, q[0], q[1]); });
+          if (i === 3) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 256, 0, gl.RGBA, gl.UNSIGNED_BYTE, bruit()); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, [img.fond, img.eau, img.vie][i]);
+          gl.uniform1i(gl.getUniformLocation(P, n), i);
+        });
+        pret = true; cg.style.opacity = 1;
+      } catch (e) { console.warn('accueil sans WebGL', e); gl = null; pret = false; cg.style.opacity = 0; }
+    }
+    cg.addEventListener('webglcontextlost', function (e) { e.preventDefault(); pret = false; cg.style.opacity = 0; }); cg.addEventListener('webglcontextrestored', monte);
+    Promise.all([img.fond, img.eau, img.vie].map(function (i) { return i.decode ? i.decode() : new Promise(function (ok, non) { i.onload = ok; i.onerror = non; }); })).then(function () { monte(); if (va) peint(0); }, function () {});
+
+    /* le tableau couvre l'écran ; en largeur, on garde l'horizon vers le milieu */
+    function cadre() {
+      var w = toile.clientWidth, h = toile.clientHeight; if (!w || (w === W && h === H)) return !!w; W = w; H = h;
+      var s = Math.max(W / (IW - 26), H / IH), vu = H / s; C.s = s; C.x = (IW - W / s) / 2; C.y = Math.max(0, Math.min(IH - vu, HORIZON - vu * .46));
+      var d = window.devicePixelRatio || 1; dg = Math.min(d, 1.6, Math.sqrt(1.5e6 / (W * H))) * fin; dd = Math.min(d, 2); cg.width = W * dg; cg.height = H * dg; cd.width = W * dd; cd.height = H * dd;
+      fixe.style.cssText = 'width:' + IW * s + 'px;height:' + IH * s + 'px;left:' + -C.x * s + 'px;top:' + -C.y * s + 'px'; return true;
+    }
+    function dep(y) { var k = Math.max(0, Math.min(1, (y - 440) / 660)); return .2 + .8 * k * k * (3 - 2 * k); }
+
+    /* ───────── les petites choses ───────── */
+    function al(a, b) { return a + Math.random() * (b - a); }
+    function halo(r, g, b) { var c = document.createElement('canvas'); c.width = c.height = 32; var q = c.getContext('2d'), d = q.createRadialGradient(16, 16, 0, 16, 16, 16); d.addColorStop(0, 'rgba(' + [r, g, b] + ',1)'); d.addColorStop(.28, 'rgba(' + [r, g, b] + ',.55)'); d.addColorStop(1, 'rgba(' + [r, g, b] + ',0)'); q.fillStyle = d; q.fillRect(0, 0, 32, 32); return c; }
+    /* un cœur clair dans un halo d'ambre : lisible aussi sur le papier crème */
+    function braise() { var c = document.createElement('canvas'); c.width = c.height = 48; var q = c.getContext('2d'), d = q.createRadialGradient(24, 24, 0, 24, 24, 24); [[0, '255,253,232,1'], [.16, '255,240,170,1'], [.3, '255,194,62,.85'], [.55, '246,160,38,.3'], [1, '240,150,30,0']].forEach(function (p) { d.addColorStop(p[0], 'rgba(' + p[1] + ')'); }); q.fillStyle = d; q.fillRect(0, 0, 48, 48); return c; }
+    var OR = braise(), FUMEE = halo(244, 238, 226), eclats = [];
+    var poussieres = []; for (var i = 0; i < 64; i++) poussieres.push({ x: al(60, 700), y: al(430, 1330), v: al(7, 19), r: al(1.3, 3.6), p: al(0, 6.3), l: al(4, 15) });
+    var CHEMINEES = [[314.5, 628, 1], [274, 662, .9], [637, 652, 1.1], [672, 666, 1]];
+    /* la route d'Orlan : du bas du parchemin jusqu'au château ; un trait de lumière la remonte */
+    var ROUTE = [[521, 1048], [535, 1015], [552, 990], [540, 968], [505, 952], [479, 938], [492, 918], [530, 906], [553, 888], [545, 862], [512, 838], [494, 815], [490, 795], [505, 768], [548, 742], [574, 722], [568, 704], [540, 697], null, [588, 668], [596, 648], [578, 630], [538, 618], [512, 608], [518, 588], [543, 578], [546, 568], [505, 558], [472, 551], [492, 535], [520, 527], [512, 512], [468, 500]];
+    var LR = [0]; for (i = 1; i < ROUTE.length; i++) LR[i] = LR[i - 1] + (ROUTE[i] && ROUTE[i - 1] ? Math.hypot(ROUTE[i][0] - ROUTE[i - 1][0], ROUTE[i][1] - ROUTE[i - 1][1]) * (ROUTE[i][1] < 800 ? 1.7 : 1) : 30);
+    function surRoute(d) { for (var i = 1; i < LR.length; i++) if (d <= LR[i]) { var a = ROUTE[i - 1], b = ROUTE[i], k = (d - LR[i - 1]) / (LR[i] - LR[i - 1]); return a && b ? [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k] : null; } return null; }
+    var VOLS = [{ n: 5, y: 372, v: 15, z: 1, d: 0 }, { n: 3, y: 415, v: 9, z: .62, d: 430 }, { n: 4, y: 330, v: 11, z: .74, d: 700 }], FEUILLES = []; for (i = 0; i < 7; i++) FEUILLES.push({ x: al(0, 900), y: al(560, 1150), v: al(26, 46), p: al(0, 6), r: al(3, 5.4), c: ['#b9742c', '#8a9a3c', '#c8963a', '#a8552c'][i % 4] });
+
+    function point(h, px, py, r, a) { if (a <= .01) return; x.globalAlpha = Math.min(1, a); x.drawImage(h, px - r, py - r, 2 * r, 2 * r); }
+    function dessine(dt) {
+      var k = C.s * dd; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cd.width, cd.height); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
+      function plan(y) { x.setTransform(k, 0, 0, k, (par * dep(y) - C.x) * k, -C.y * k); }
+      var vis = Math.max(0, Math.min(1, ev * 1.6 - .5)), i, j, a;
+      /* oiseaux */
+      plan(400); x.strokeStyle = '#4b3a33'; x.lineCap = 'round'; x.lineJoin = 'round';
+      VOLS.forEach(function (o, n) {
+        var X0 = (t * o.v + o.d) % 980 - 110, Y0 = o.y + Math.sin(t * .21 + n * 2) * 16;
+        for (i = 0; i < o.n; i++) { var g = (i + 1) >> 1, c = i % 2 ? 1 : -1, bx = X0 - g * 17 * o.z, by = Y0 + c * g * 9 * o.z + Math.sin(t * .9 + i) * 2, z = (5 + (i * 7 % 3) * .6) * o.z, pl = Math.sin(t * .55 + i * 1.3) > .45, b = pl ? -.25 : Math.sin(t * (7.5 + i * .4) + i * 2) * .95; x.globalAlpha = .8 * vis; x.lineWidth = 1.25 * o.z + .25; x.beginPath(); x.moveTo(bx - z * 1.7, by + b * z * .9); x.quadraticCurveTo(bx - z * .8, by - z * (.55 + b * .3), bx, by); x.quadraticCurveTo(bx + z * .8, by - z * (.55 + b * .3), bx + z * 1.7, by + b * z * .9); x.stroke(); }
+      });
+      /* le navire, au large du phare */
+      plan(500);
+      if (navire.naturalWidth) { var nx = 84 + Math.sin(t * .05) * 24, ny = 497 + Math.sin(t * .9) * .8, nh = 25, nw = nh * navire.naturalWidth / navire.naturalHeight; x.save(); x.globalAlpha = .96 * vis; x.translate(nx, ny); x.rotate(Math.sin(t * .8) * .045); x.scale(Math.cos(t * .05) < 0 ? -1 : 1, 1); x.drawImage(navire, -nw / 2, -nh, nw, nh); x.restore(); x.globalAlpha = .6 * vis; x.strokeStyle = '#f4fbf3'; x.lineWidth = .8; for (i = 0; i < 2; i++) { x.beginPath(); x.moveTo(nx - 9 - i * 2, ny - .4 + i * 1.7); x.quadraticCurveTo(nx, ny + 1.4 + i * 1.7 + Math.sin(t * 2 + i) * .5, nx + 9 + i, ny - .4 + i * 1.7); x.stroke(); } }
+      /* l'éclat du phare */
+      a = Math.pow(Math.max(0, Math.sin(t * .8)), 6); point(OR, 138.5, 484, 7 + a * 17, (.2 + a * .8) * vis);
+      /* fumées des cheminées */
+      plan(650);
+      CHEMINEES.forEach(function (c, n) { for (j = 0; j < 6; j++) { var q = (t * .13 + j / 6 + n * .37) % 1, e = q * 44 * c[2]; point(FUMEE, c[0] + Math.sin(q * 4 + n + t * .3) * 3 * q + q * q * 17, c[1] - e, 2 + q * 8.5, Math.sin(Math.PI * Math.min(1, q * 1.12)) * .5 * vis); } });
+      /* les ailes du moulin */
+      plan(627); if (ailes.naturalWidth) { x.save(); x.globalAlpha = 1; x.translate(394.1, 627.3); x.rotate(t * .55 + Math.sin(t * .31) * .35); x.drawImage(ailes, -37, -37, 74, 74); x.restore(); }
+      /* feuilles au vent */
+      FEUILLES.forEach(function (f, n) { f.x += f.v * dt * (.7 + .5 * Math.sin(t * .4 + n)); if (f.x > 820) { f.x = -60; f.y = al(540, 1100); } var fy = f.y + Math.sin(t * .9 + f.p) * 18 + f.x * .05; plan(fy); x.save(); x.globalAlpha = .9 * vis; x.translate(f.x, fy); x.rotate(t * 1.1 + f.p); x.scale(1, .35 + .6 * Math.abs(Math.sin(t * 1.9 + f.p))); x.fillStyle = f.c; x.strokeStyle = '#4b3324'; x.lineWidth = .7; x.beginPath(); x.moveTo(-f.r, 0); x.quadraticCurveTo(0, -f.r * .8, f.r, 0); x.quadraticCurveTo(0, f.r * .8, -f.r, 0); x.fill(); x.stroke(); x.restore(); });
+      /* lumière : la route, les poussières, les étincelles */
+      var tot = LR[LR.length - 1] + 260, d0 = (t * 105) % (tot + 260);
+      for (i = 0; i < 26; i++) { var p = surRoute(d0 - i * 7); if (!p) continue; plan(p[1]); point(OR, p[0], p[1], (i ? 7.5 - i * .2 : 12) * (p[1] < 800 ? .62 : 1), (1 - i / 26) * .8 * vis); }
+      if (d0 > tot - 262 && d0 < tot + 60) { plan(470); a = (d0 - tot + 262) / 322; point(OR, 482, 458, 40 + 60 * a, Math.sin(Math.PI * a) * .55 * vis); }
+      poussieres.forEach(function (m) { m.y -= m.v * dt; if (m.y < 400) { m.y = al(790, 1340); m.x = al(60, 700); } plan(m.y); var f = Math.min(1, (m.y - 400) / 90); point(OR, m.x + Math.sin(t * .5 + m.p) * m.l, m.y, m.r * 2.5, f * (.35 + .65 * Math.pow(.5 + .5 * Math.sin(t * 1.7 + m.p * 3), 2)) * vis); });
+      eclats = eclats.filter(function (q) { q.a += dt; if (q.a > q.d) return false; var m = q.a / q.d; q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 46 * dt; x.setTransform(k, 0, 0, k, -C.x * k, -C.y * k); point(OR, q.x, q.y, q.r * (1 - m * .6), 1 - m); return true; });
+      x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
+    }
+    function peint(dt) {
+      if (!cadre()) return; par += (vise + (calme.matches ? 0 : Math.sin(t * .17) * 4) - par) * Math.min(1, dt * 2.5);
+      if (pret) { gl.viewport(0, 0, cg.width, cg.height); gl.uniform4f(U.C, C.s * dg, C.x, C.y, 0); gl.uniform2f(U.R, cg.width, cg.height); gl.uniform1f(U.t, t); gl.uniform1f(U.ev, ev); gl.uniform1f(U.par, par); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+      dessine(dt);
+    }
+    function boucle(n) {
+      if (!va) return; rid = requestAnimationFrame(boucle); if (document.hidden || n - avant < 24) return;      /* une image sur deux suffit, et ménage la batterie */
+      var dt = Math.min(.1, (n - avant) / 1000); avant = n; t += dt;
+      if (pret && ev >= 1) { lent = lent * .95 + dt * .05; if (lent > .05 && fin > .5) { fin *= .75; lent = .03; W = 0; } }      /* téléphone modeste : un tableau moins fin plutôt que saccadé */
+      if (ev < 1) ev = Math.min(1, ev + dt / 2.6); peint(dt);
+    }
+    window.addEventListener('pointermove', function (e) { if (va && e.pointerType === 'mouse') vise = (.5 - e.clientX / window.innerWidth) * 15; });
+    window.addEventListener('deviceorientation', function (e) { if (va && e.gamma != null) vise = Math.max(-8, Math.min(8, -e.gamma * .3)); });
+    window.addEventListener('resize', function () { if (va) peint(0); }); document.addEventListener('visibilitychange', function () { avant = performance.now(); });
+    return {
+      toile: toile,
+      marche: function (oui) { if (oui === va) { if (va) peint(0); return; } va = oui; cancelAnimationFrame(rid); if (!va) return; if (calme.matches) { ev = 1; peint(0); [ailes, navire].forEach(function (i) { i.onload = function () { if (va) peint(0); }; }); return; } avant = performance.now(); rid = requestAnimationFrame(boucle); },
+      eveil: function () { if (!calme.matches) ev = 0; },
+      etincelles: function (sx, sy) { if (calme.matches || !W) return; var b = toile.getBoundingClientRect(), px = (sx - b.left) / C.s + C.x, py = (sy - b.top) / C.s + C.y; for (var i = 0; i < 16; i++) { var a = al(0, 6.3), v = al(18, 80); eclats.push({ x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 26, r: al(5, 11), a: 0, d: al(.7, 1.5) }); } }
+    };
   };
 })(window);
 
@@ -7669,8 +7825,13 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
   }
 
   /* ───────────── notes de mise à jour (la plus récente en premier) ───────────── */
-  var VERSION = '2.4.3';
+  var VERSION = '2.5';
   var PATCH_NOTES = [
+    {
+      v: '2.5', d: ['2 janvier 2027', '2 January 2027'],
+      fr: ['Nouvel accueil : une carte qui devient paysage. La rivière coule, les nuages passent, le moulin tourne, et une lumière remonte la route jusqu’au château.', 'Touche le tableau : il répond.', 'Trois nouvelles illustrations pour les contrées 14, 15 et 16.'],
+      en: ['New title screen: a map that turns into a landscape. The river flows, clouds drift, the windmill turns, and a light follows the road up to the castle.', 'Tap the painting: it answers.', 'Three new illustrations for regions 14, 15 and 16.']
+    },
     {
       v: '2.4.3', d: ['2 janvier 2027', '2 January 2027'],
       fr: ['Atlas : une contrée s’ouvre même si le doigt glisse un peu, et on peut toucher son dessin aussi bien que son nom.', 'Carte du monde : les lieux ne se chevauchent plus, et rien ne dépasse sous les nuages des actes III et IV.'],
@@ -7789,7 +7950,7 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
   function montreEcran(name) { if (name !== 'game') oteMarques(); S.screen = name; ECRANS.forEach(function (n) { $('#' + n).classList.toggle('on', n === name); }); }
   function go(name, ms) {
     if (name !== 'game') { VIT = null; clearInterval(tutTimer); tutTimer = null; }
-    if (name === 'title') { buildTitle(); vitrineTitre(); }
+    if (name === 'title') buildTitle();
     montreEcran(name); if (name === 'monde' || name === 'atlas') S.base = name;   /* où l'on revient en quittant une carte */
     if (name === 'monde') renderMonde();
     if (name === 'atlas') renderAtlas();
@@ -7799,13 +7960,13 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
   }
 
   /* ───────────── la carte : quelle vue pour quel écran ───────────── */
-  var W3 = null, VIT = null;                 /* VIT : carte montrée hors du relevé (titre, lettre, carte finie, verdict) */
+  var TAB = null;                            /* le tableau animé de l'accueil (src/accueil.js) */
+  var W3 = null, VIT = null;                 /* VIT : carte montrée hors du relevé (lettre, carte finie, verdict) */
   var GRAND = window.matchMedia('(min-width:860px),(orientation:landscape) and (max-height:560px)');
   var zoom = { z: 1, x: 50, y: 50 }, atl = { y: 47, id: null, act: 1 };
   function rect(el) { return el.getBoundingClientRect(); }
   function vueDe() {
     var r, m, w = window.innerWidth, ht = window.innerHeight;
-    if (S.screen === 'title') return GRAND.matches ? { px: Math.min(w * .52, ht * .86), pitch: 34, az: -.38, cx: w * .67, cy: ht * .63, x: 50, y: 48, k: 1 } : { px: Math.max(w * 1.12, ht * .5), pitch: 36, az: -.38, cx: w * .5, cy: ht * .585, x: 50, y: 50, k: 1 };
     if (S.screen === 'atlas') { r = rect($('#a-stage')); return { px: Math.min(r.width * (GRAND.matches ? .84 : 1.02), r.height * 1.25), pitch: 50, cx: r.left + r.width / 2, cy: r.top + r.height * .56, x: 50, y: atl.y, k: 1 }; }
     if (S.screen === 'monde') { r = rect($('#m-stage')); return { px: Math.min(r.width * .9, r.height * .6), pitch: 72, cx: r.left + r.width / 2, cy: r.top + r.height * .5, x: 50, y: 83, k: 1 }; }
     if (S.screen === 'briefing') { r = rect($('#l-stage')); return { px: Math.min(r.width * .76, r.height * 1.1), pitch: 40, az: .3, cx: r.left + r.width / 2, cy: r.top + r.height * .54, x: 50, y: 50, k: 1 }; }
@@ -7822,16 +7983,15 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
   }
   /* chaque acte a son décor autour de la carte : la mer du royaume, les dunes de Karsa */
   function ambiance() {
-    var s = S.screen, b = S.brief && (S.brief.L || LEVELS[S.brief.idx]), L = s === 'game' ? S.level : (s === 'briefing' ? b : (s === 'title' && VIT ? VIT.level : null));
+    var s = S.screen, b = S.brief && (S.brief.L || LEVELS[S.brief.idx]), L = s === 'game' ? S.level : (s === 'briefing' ? b : null);
     var a = s === 'atlas' ? atl.act : (s === 'histoire' ? S.histoire.act : (L && L.act || 1)); if (!HISTOIRES[a]) a = 1;
-    if (W3) W3.decor(a); if (s === 'title') setTimeout(function () { autour(a); }, 0); document.documentElement.setAttribute('data-acte', a);
-    var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', FONDS[a]);
+    if (W3) W3.decor(a); document.documentElement.setAttribute('data-acte', a);
+    var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', s === 'title' ? '#cfe2dd' : FONDS[a]);
   }
   function vaVue(ms) {
-    ambiance(); if (!W3) return Promise.resolve();
+    ambiance(); if (TAB) TAB.marche(S.screen === 'title'); if (!W3) return Promise.resolve(); W3.dort = S.screen === 'title';
     var v = vueDe(); if (!v) return Promise.resolve();
-    W3.derive = S.screen === 'title' ? .09 : (S.screen === 'briefing' ? .05 : (S.screen === 'game' && S.phase === 'result' && S.resultView === 'final' ? .06 : 0));
-    W3.ciel(S.screen === 'title');
+    W3.derive = S.screen === 'briefing' ? .05 : (S.screen === 'game' && S.phase === 'result' && S.resultView === 'final' ? .06 : 0);
     synchro(); return W3.va(S.screen === 'atlas' ? W3.roys[atl.act] : (S.screen === 'monde' ? W3.roys[0] : W3.val), v, ms);
   }
   /* phrase trop longue pour sa carte : un cran plus petit, puis deux, puis lignes serrées ; au-delà, elle défile */
@@ -7900,37 +8060,8 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
   function draw() { if (dirty) return; dirty = true; requestAnimationFrame(function () { dirty = false; synchro(); }); }
 
   /* ───────────── écran titre ───────────── */
-  /* derrière le titre : la dernière carte finie du joueur, sinon un pays de décor (pas une contrée du jeu) */
-  var PAYS = { id: 'titre', scale: 20, title: { fr: '', en: '' }, tbase: 'plain',
-    terrain: [{ k: 'mountain', c: [20, 82], r: [24, 14], rot: -12 }, { k: 'mountain', c: [84, 60], r: [12, 20], rot: 8 }, { k: 'forest', c: [24, 30], r: [18, 13], rot: 14 }, { k: 'forest', c: [66, 88], r: [14, 8] }, { k: 'field', c: [58, 22], r: [15, 8], rot: -14 }, { k: 'field', c: [44, 62], r: [11, 7], rot: 20 }, { k: 'water', c: [88, 12], r: [16, 12], rot: 20 }, { k: 'hill', c: [64, 48], r: [12, 7], rot: 10 }],
-    places: [['a', 'chateau', 47, 50], ['b', 'moulin', 30, 58], ['c', 'village', 70, 32], ['d', 'phare', 78, 14], ['e', 'chapelle', 60, 70], ['f', 'ferme', 44, 28]].map(function (p) { return { id: p[0], type: p[1], name: { fr: '', en: '' }, truth: [p[2], p[3]] }; }),
-    paths: [{ id: 'r', type: 'river', name: { fr: '', en: '' }, truth: [[16, 74], [28, 66], [38, 54], [40, 42], [54, 38], [62, 26], [80, 18]] }, { id: 's', type: 'road', name: { fr: '', en: '' }, truth: [[47, 48], [58, 58], [60, 69]] }] };
-  /* Ce qui entoure la carte sur l'accueil : la mer et ses navires pour le royaume, les yourtes et les pierres pour Karsa.
-     [image, x, y, taille, options] ; x et y : place dans la bande libre de l'écran, entre le titre et le bord de la carte (0 à 1). */
-  var AUTOUR = {
-    1: [['monde.bateau', .15, .78, 24, { dx: 5, vx: .13, ty: .6 }], ['monde.serpent', .5, .84, 29, { dx: 2.5, vx: .2, ty: .4 }], ['monde.bateau', .6, .3, 14, { dx: 4, vx: .1, ty: .4 }], ['monde.oiseaux', .8, .2, 16, { dx: 7, vx: .25, ty: 1.2 }], ['stamps.ile', .97, .5, 13, {}]],
-    2: [['monde.yourte', .13, .74, 21, {}], ['monde.yourte', .34, .5, 15, {}], ['monde.yourte', .58, .8, 19, {}], ['stamps.montagne', .5, .22, 15, {}], ['monde.oiseaux', .82, .22, 16, { dx: 7, vx: .25, ty: 1.2 }], ['stamps.pierres', .97, .5, 12, {}]]
-  };
-  function autour(a) {
-    var H = $('#title header'); if (!W3 || S.screen !== 'title' || !H) return; W3.cadre(vueDe());
-    var w = window.innerWidth, big = GRAND.matches, t1 = rect($('#title h1')), g = W3.lieu(0, 100), d = W3.lieu(100, 100), rose = W3.prend(big ? t1.right + (w - t1.right) * .3 : w / 2, big ? 40 : t1.bottom - t1.height * .4);
-    var x0 = big ? t1.right + 20 : 0, y0 = big ? 24 : rect(H).bottom + 6, L = [];
-    if (rose) L.push({ src: Art.src('monde.portulan'), x: rose.x, y: rose.y, size: 120, k: 0, large: true });
-    AUTOUR[a].forEach(function (q) {
-      var x = x0 + (w - x0) * q[1], bord = g.y + (d.y - g.y) * clamp((x - g.x) / (d.x - g.x || 1), 0, 1), p = W3.prend(x, y0 + Math.max(20, bord - y0) * q[2] + 14);
-      if (p && bord - y0 > 60) L.push(Object.assign({ src: Art.src(q[0].indexOf('stamps.') ? q[0] : Art.tampon(q[0].slice(7), a)), x: p.x, y: p.y, size: q[3] * clamp((bord - y0) / 150, .55, 1) }, q[4]));
-    });
-    W3.accueil([a, w, window.innerHeight, save.settings.textSize, I.lang].join(), L);
-  }
-  function vitrineTitre() {
-    var L = null, p = null;
-    LEVELS.forEach(function (x) { var q = save.progress[x.id]; if (q && q.map && q.stars >= 2 && (!p || (q.map.t || 0) > (p.map.t || 0))) { p = q; L = x; } });
-    if (L) VIT = Object.assign(finalFor(L, p.map), { fini: true });
-    else { var pl = {}, dr = {}; PAYS.places.forEach(function (x) { pl[x.id] = { x: x.truth[0], y: x.truth[1] }; }); PAYS.paths.forEach(function (x) { dr[x.id] = Core.toPts(x.truth); }); VIT = { level: PAYS, placed: pl, drawn: dr, fini: true, muet: true }; }
-    zoom.z = 1; zoom.x = zoom.y = 50;
-  }
   function buildTitle() {
-    var el = $('#title'); clear(el);
+    var el = $('#title'); clear(el); zoom.z = 1; zoom.x = zoom.y = 50; if (TAB) el.appendChild(TAB.toile);
     el.appendChild(h('header', {}, [
       h('h1', { 'aria-label': t('title') }, [h('span', { text: t('titleA') }), ' ' + t('titleB')]),
       h('p', { text: t('tagline') })
@@ -8087,7 +8218,8 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
     function met(n, a, sol) { var u = Art.src(n.indexOf('monde.') ? Art.tampon(n, a) : n); if (!vu[u]) { vu[u] = 1; l.push({ src: u, sol: sol }); } }
     met('monde.nuage', 1); M.actes.forEach(function (m) { m.decor.forEach(function (d) { met(d[0], m.act, SOL[d[0]]); }); }); M.large.forEach(function (d) { met(d[0], 1, true); });
     F.contrees.forEach(function (c) { met(c.mark, F.act, SOL[c.mark]); }); F.decor.forEach(function (d) { met(d[0], F.act, SOL[d[0]]); });
-    if (W3) W3.charge(l);
+    /* tout est prêt : la carte du monde se dessine une fois, cachée derrière l'accueil, pour s'ouvrir sans à-coup */
+    if (W3) W3.charge(l, function () { if (S.screen !== 'title') return; if (!MACT.some(function (m) { return m.nuees && etatActe(m.act) !== 'nuages' && !(save.monde || {})[m.act]; })) peupleMonde(); W3.va(W3.roys[0], { px: 300, pitch: 72, cx: 200, cy: 400, x: 50, y: 83, k: 1 }, 0); });
     ['ruban', 'cadenas', 'cadenas_gris'].forEach(function (n) { var i = new Image(); i.src = Art.src('monde.' + n); gardees.push(i); if (i.decode) i.decode().catch(function () {}); });
   }
   /* un ruban et son nom. Le dessin (460 × 99) garde ses deux bouts et n'étire que son milieu ; le texte suit la ligne médiane
@@ -8920,7 +9052,7 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
     document.title = t('title'); readColors();
   }
   function refreshUI() {
-    applySettings(); buildTitle(); if (S.screen === 'title') vitrineTitre();
+    applySettings(); buildTitle();
     if (S.screen === 'monde') renderMonde(); else if (S.screen === 'atlas') renderAtlas(); else if (S.screen === 'free') buildFreeList(); else if (S.screen === 'jours') listeJours();
     else if (S.screen === 'game' && S.level) renderAll();
     else if (S.screen === 'histoire') openHistoire(S.histoire.act, S.histoire.suite, S.histoire.relire);
@@ -9482,7 +9614,7 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
     var d = h('div', { class: 'studio-splash' }, [h('img', { src: window.STUDIO_LOGO, alt: 'Keismey Studio', draggable: 'false' })]);
     document.body.appendChild(d);
     var gone = false;
-    var end = function () { if (gone) return; gone = true; d.classList.add('out'); setTimeout(function () { d.remove(); }, 650); };
+    var end = function () { if (gone) return; gone = true; if (TAB) TAB.eveil(); d.classList.add('out'); setTimeout(function () { d.remove(); }, 650); };
     d.addEventListener('pointerdown', end);
     var im = d.querySelector('img'), arm = function () { setTimeout(end, 2400); };
     if (im.complete) arm(); else { im.onload = arm; im.onerror = end; }
@@ -9501,9 +9633,12 @@ window.MUSIC={"atlas":"music/atlas.mp3?v=210ad732","c1":"music/c1.mp3?v=7f4c8e33
     dlgWatch();
     try { if (window.Cloud) window.Cloud.start(function () { return save; }, mergeRemote); } catch (e) {}
     Art.preload(); Achats.lire();
-    applySettings(); buildTitle(); buildGame();
+    applySettings();
+    try { TAB = window.Accueil({ fond: Art.src('monde.accueil'), eau: Art.src('monde.accueil_eau'), vie: Art.src('monde.accueil_vie'), ailes: Art.src('monde.accueil_ailes'), navire: Art.src('monde.navire') }); } catch (e) { console.warn(e); }
+    $('#title').addEventListener('pointerdown', function (e) { if (TAB && !e.target.closest('button')) TAB.etincelles(e.clientX, e.clientY); });
+    buildTitle(); buildGame();
     try { W3 = window.Monde($('#gl'), { nuage: Art.src('monde.nuage'), feuilles: Royaume.feuilles.concat(Royaume.monde).map(function (F) { return { act: F.act, src: Art.src('monde.' + F.image), mer: Art.src('monde.' + F.mer), fond: parseInt((FONDS[F.act] || FONDS[1]).slice(1), 16), W: F.W, H: F.H }; }) }); W3.image = suitAtlas; } catch (e) { console.error(e); }
-    go('title'); setTimeout(chargeCartes, 250);
+    go('title'); setTimeout(chargeCartes, 900);
     /* les noms et les lettres du cadre attendent les polices */
     try { Promise.all(['600 20px "Grenze Gotisch"', '700 20px "Grenze Gotisch"', 'italic 20px Grenze', '600 20px Grenze'].map(function (f) { return document.fonts.load(f); })).then(function () { feuilles = {}; papierCle = ''; if (S.screen === 'monde') renderMonde(); ajuste(); draw(); }, function () {}); } catch (e) {}
     window.addEventListener('resize', function () { setTimeout(function () { recadre(); ambiance(); }, 60); });

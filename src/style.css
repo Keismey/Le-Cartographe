@@ -41,16 +41,18 @@ h1, h2, h3 { font-family: "Grenze Gotisch", Grenze, serif; font-weight: 600; lin
 .top h2 { flex: 1; text-align: center; font-size: calc(26px * var(--fs)); }
 
 /* titre */
-#title { justify-content: space-between; align-items: center; color: var(--paper); text-align: center; }
-#title h1 { font-size: min(18.6vw, 15vh, 150px); line-height: .8; font-weight: 700; letter-spacing: -.01em; margin-top: min(9vh, 76px); text-shadow: 0 3px 0 var(--deep); }
+#title { justify-content: space-between; align-items: center; color: var(--ink); text-align: center; background: #e9dfc2; }
+.tableau { position: absolute; inset: 0; overflow: hidden; } .tableau > * { position: absolute; max-width: none; } .tableau canvas { inset: 0; width: 100%; height: 100%; } #title header, #title nav { position: relative; }
+#title header { text-shadow: 0 0 2px #fbf4de, 0 0 10px #fbf4de, 0 0 22px #fbf4ded0; }
+#title h1 { font-size: min(18.6vw, 15vh, 150px); line-height: .8; font-weight: 700; letter-spacing: -.01em; margin-top: min(7vh, 60px); text-shadow: 0 2px 0 #fbf4de, 0 0 14px #fbf4de, 0 0 30px #fbf4deb0; }
 #title h1 span { display: block; font-size: .56em; line-height: .95; }
 #title header p { text-wrap: balance; font-size: calc(20px * var(--fs)); margin-top: 18px; padding: 0 16px; }
-#title nav { display: grid; gap: 8px; width: min(100% - 40px, 400px); margin-bottom: max(12px, 2vh); }
+#title nav { display: grid; gap: 8px; width: min(100% - 84px, 360px); margin-bottom: max(12px, 2vh); }
 #title nav .btn:not(.big) { flex-direction: column; gap: 3px; } #title nav small { font-size: .78em; font-weight: 400; } #title nav .et { display: inline-flex; }
 .em { line-height: 1; text-align: center; } .roi .em { font-size: 68px; width: 92px; flex: none; } #result .haut > .em { font-size: 80px; } .men > .em { font-size: 44px; } #histoire .men > .em { font-size: 62px; }
 .btn.big { grid-column: 1/-1; min-height: 68px; font-size: calc(30px * var(--fs)); font-family: "Grenze Gotisch"; }
-.ver { grid-column: 1/-1; font-size: 15px; text-shadow: 0 1px 2px var(--deep); }
-.langchip { position: absolute; right: 8px; top: calc(env(safe-area-inset-top, 0px) + 6px); min-width: 48px; min-height: 48px; color: var(--paper); font-size: 18px; }
+.ver { grid-column: 1/-1; font-size: 15px; }
+.langchip { position: absolute; right: 8px; top: calc(env(safe-area-inset-top, 0px) + 6px); min-width: 48px; min-height: 48px; color: var(--ink); font-size: 18px; text-shadow: 0 0 8px #fbf4de; }
 
 /* carte du monde */
 #m-stage { flex: 1; position: relative; overflow: hidden; }
@@ -274,3 +276,4 @@ input[type=text], textarea { width: 100%; min-height: 50px; font: inherit; color
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 @media (max-width: 360px) { .ruban > svg { height: calc(37px * var(--fs)); } }
+@media (max-height: 620px) { #title header p { display: none; } }

@@ -295,8 +295,13 @@
   }
 
   /* ───────────── notes de mise à jour (la plus récente en premier) ───────────── */
-  var VERSION = '2.4.3';
+  var VERSION = '2.5';
   var PATCH_NOTES = [
+    {
+      v: '2.5', d: ['2 janvier 2027', '2 January 2027'],
+      fr: ['Nouvel accueil : une carte qui devient paysage. La rivière coule, les nuages passent, le moulin tourne, et une lumière remonte la route jusqu’au château.', 'Touche le tableau : il répond.', 'Trois nouvelles illustrations pour les contrées 14, 15 et 16.'],
+      en: ['New title screen: a map that turns into a landscape. The river flows, clouds drift, the windmill turns, and a light follows the road up to the castle.', 'Tap the painting: it answers.', 'Three new illustrations for regions 14, 15 and 16.']
+    },
     {
       v: '2.4.3', d: ['2 janvier 2027', '2 January 2027'],
       fr: ['Atlas : une contrée s’ouvre même si le doigt glisse un peu, et on peut toucher son dessin aussi bien que son nom.', 'Carte du monde : les lieux ne se chevauchent plus, et rien ne dépasse sous les nuages des actes III et IV.'],
@@ -415,7 +420,7 @@
   function montreEcran(name) { if (name !== 'game') oteMarques(); S.screen = name; ECRANS.forEach(function (n) { $('#' + n).classList.toggle('on', n === name); }); }
   function go(name, ms) {
     if (name !== 'game') { VIT = null; clearInterval(tutTimer); tutTimer = null; }
-    if (name === 'title') { buildTitle(); vitrineTitre(); }
+    if (name === 'title') buildTitle();
     montreEcran(name); if (name === 'monde' || name === 'atlas') S.base = name;   /* où l'on revient en quittant une carte */
     if (name === 'monde') renderMonde();
     if (name === 'atlas') renderAtlas();
@@ -425,13 +430,13 @@
   }
 
   /* ───────────── la carte : quelle vue pour quel écran ───────────── */
-  var W3 = null, VIT = null;                 /* VIT : carte montrée hors du relevé (titre, lettre, carte finie, verdict) */
+  var TAB = null;                            /* le tableau animé de l'accueil (src/accueil.js) */
+  var W3 = null, VIT = null;                 /* VIT : carte montrée hors du relevé (lettre, carte finie, verdict) */
   var GRAND = window.matchMedia('(min-width:860px),(orientation:landscape) and (max-height:560px)');
   var zoom = { z: 1, x: 50, y: 50 }, atl = { y: 47, id: null, act: 1 };
   function rect(el) { return el.getBoundingClientRect(); }
   function vueDe() {
     var r, m, w = window.innerWidth, ht = window.innerHeight;
-    if (S.screen === 'title') return GRAND.matches ? { px: Math.min(w * .52, ht * .86), pitch: 34, az: -.38, cx: w * .67, cy: ht * .63, x: 50, y: 48, k: 1 } : { px: Math.max(w * 1.12, ht * .5), pitch: 36, az: -.38, cx: w * .5, cy: ht * .585, x: 50, y: 50, k: 1 };
     if (S.screen === 'atlas') { r = rect($('#a-stage')); return { px: Math.min(r.width * (GRAND.matches ? .84 : 1.02), r.height * 1.25), pitch: 50, cx: r.left + r.width / 2, cy: r.top + r.height * .56, x: 50, y: atl.y, k: 1 }; }
     if (S.screen === 'monde') { r = rect($('#m-stage')); return { px: Math.min(r.width * .9, r.height * .6), pitch: 72, cx: r.left + r.width / 2, cy: r.top + r.height * .5, x: 50, y: 83, k: 1 }; }
     if (S.screen === 'briefing') { r = rect($('#l-stage')); return { px: Math.min(r.width * .76, r.height * 1.1), pitch: 40, az: .3, cx: r.left + r.width / 2, cy: r.top + r.height * .54, x: 50, y: 50, k: 1 }; }
@@ -448,16 +453,15 @@
   }
   /* chaque acte a son décor autour de la carte : la mer du royaume, les dunes de Karsa */
   function ambiance() {
-    var s = S.screen, b = S.brief && (S.brief.L || LEVELS[S.brief.idx]), L = s === 'game' ? S.level : (s === 'briefing' ? b : (s === 'title' && VIT ? VIT.level : null));
+    var s = S.screen, b = S.brief && (S.brief.L || LEVELS[S.brief.idx]), L = s === 'game' ? S.level : (s === 'briefing' ? b : null);
     var a = s === 'atlas' ? atl.act : (s === 'histoire' ? S.histoire.act : (L && L.act || 1)); if (!HISTOIRES[a]) a = 1;
-    if (W3) W3.decor(a); if (s === 'title') setTimeout(function () { autour(a); }, 0); document.documentElement.setAttribute('data-acte', a);
-    var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', FONDS[a]);
+    if (W3) W3.decor(a); document.documentElement.setAttribute('data-acte', a);
+    var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', s === 'title' ? '#cfe2dd' : FONDS[a]);
   }
   function vaVue(ms) {
-    ambiance(); if (!W3) return Promise.resolve();
+    ambiance(); if (TAB) TAB.marche(S.screen === 'title'); if (!W3) return Promise.resolve(); W3.dort = S.screen === 'title';
     var v = vueDe(); if (!v) return Promise.resolve();
-    W3.derive = S.screen === 'title' ? .09 : (S.screen === 'briefing' ? .05 : (S.screen === 'game' && S.phase === 'result' && S.resultView === 'final' ? .06 : 0));
-    W3.ciel(S.screen === 'title');
+    W3.derive = S.screen === 'briefing' ? .05 : (S.screen === 'game' && S.phase === 'result' && S.resultView === 'final' ? .06 : 0);
     synchro(); return W3.va(S.screen === 'atlas' ? W3.roys[atl.act] : (S.screen === 'monde' ? W3.roys[0] : W3.val), v, ms);
   }
   /* phrase trop longue pour sa carte : un cran plus petit, puis deux, puis lignes serrées ; au-delà, elle défile */
@@ -526,37 +530,8 @@
   function draw() { if (dirty) return; dirty = true; requestAnimationFrame(function () { dirty = false; synchro(); }); }
 
   /* ───────────── écran titre ───────────── */
-  /* derrière le titre : la dernière carte finie du joueur, sinon un pays de décor (pas une contrée du jeu) */
-  var PAYS = { id: 'titre', scale: 20, title: { fr: '', en: '' }, tbase: 'plain',
-    terrain: [{ k: 'mountain', c: [20, 82], r: [24, 14], rot: -12 }, { k: 'mountain', c: [84, 60], r: [12, 20], rot: 8 }, { k: 'forest', c: [24, 30], r: [18, 13], rot: 14 }, { k: 'forest', c: [66, 88], r: [14, 8] }, { k: 'field', c: [58, 22], r: [15, 8], rot: -14 }, { k: 'field', c: [44, 62], r: [11, 7], rot: 20 }, { k: 'water', c: [88, 12], r: [16, 12], rot: 20 }, { k: 'hill', c: [64, 48], r: [12, 7], rot: 10 }],
-    places: [['a', 'chateau', 47, 50], ['b', 'moulin', 30, 58], ['c', 'village', 70, 32], ['d', 'phare', 78, 14], ['e', 'chapelle', 60, 70], ['f', 'ferme', 44, 28]].map(function (p) { return { id: p[0], type: p[1], name: { fr: '', en: '' }, truth: [p[2], p[3]] }; }),
-    paths: [{ id: 'r', type: 'river', name: { fr: '', en: '' }, truth: [[16, 74], [28, 66], [38, 54], [40, 42], [54, 38], [62, 26], [80, 18]] }, { id: 's', type: 'road', name: { fr: '', en: '' }, truth: [[47, 48], [58, 58], [60, 69]] }] };
-  /* Ce qui entoure la carte sur l'accueil : la mer et ses navires pour le royaume, les yourtes et les pierres pour Karsa.
-     [image, x, y, taille, options] ; x et y : place dans la bande libre de l'écran, entre le titre et le bord de la carte (0 à 1). */
-  var AUTOUR = {
-    1: [['monde.bateau', .15, .78, 24, { dx: 5, vx: .13, ty: .6 }], ['monde.serpent', .5, .84, 29, { dx: 2.5, vx: .2, ty: .4 }], ['monde.bateau', .6, .3, 14, { dx: 4, vx: .1, ty: .4 }], ['monde.oiseaux', .8, .2, 16, { dx: 7, vx: .25, ty: 1.2 }], ['stamps.ile', .97, .5, 13, {}]],
-    2: [['monde.yourte', .13, .74, 21, {}], ['monde.yourte', .34, .5, 15, {}], ['monde.yourte', .58, .8, 19, {}], ['stamps.montagne', .5, .22, 15, {}], ['monde.oiseaux', .82, .22, 16, { dx: 7, vx: .25, ty: 1.2 }], ['stamps.pierres', .97, .5, 12, {}]]
-  };
-  function autour(a) {
-    var H = $('#title header'); if (!W3 || S.screen !== 'title' || !H) return; W3.cadre(vueDe());
-    var w = window.innerWidth, big = GRAND.matches, t1 = rect($('#title h1')), g = W3.lieu(0, 100), d = W3.lieu(100, 100), rose = W3.prend(big ? t1.right + (w - t1.right) * .3 : w / 2, big ? 40 : t1.bottom - t1.height * .4);
-    var x0 = big ? t1.right + 20 : 0, y0 = big ? 24 : rect(H).bottom + 6, L = [];
-    if (rose) L.push({ src: Art.src('monde.portulan'), x: rose.x, y: rose.y, size: 120, k: 0, large: true });
-    AUTOUR[a].forEach(function (q) {
-      var x = x0 + (w - x0) * q[1], bord = g.y + (d.y - g.y) * clamp((x - g.x) / (d.x - g.x || 1), 0, 1), p = W3.prend(x, y0 + Math.max(20, bord - y0) * q[2] + 14);
-      if (p && bord - y0 > 60) L.push(Object.assign({ src: Art.src(q[0].indexOf('stamps.') ? q[0] : Art.tampon(q[0].slice(7), a)), x: p.x, y: p.y, size: q[3] * clamp((bord - y0) / 150, .55, 1) }, q[4]));
-    });
-    W3.accueil([a, w, window.innerHeight, save.settings.textSize, I.lang].join(), L);
-  }
-  function vitrineTitre() {
-    var L = null, p = null;
-    LEVELS.forEach(function (x) { var q = save.progress[x.id]; if (q && q.map && q.stars >= 2 && (!p || (q.map.t || 0) > (p.map.t || 0))) { p = q; L = x; } });
-    if (L) VIT = Object.assign(finalFor(L, p.map), { fini: true });
-    else { var pl = {}, dr = {}; PAYS.places.forEach(function (x) { pl[x.id] = { x: x.truth[0], y: x.truth[1] }; }); PAYS.paths.forEach(function (x) { dr[x.id] = Core.toPts(x.truth); }); VIT = { level: PAYS, placed: pl, drawn: dr, fini: true, muet: true }; }
-    zoom.z = 1; zoom.x = zoom.y = 50;
-  }
   function buildTitle() {
-    var el = $('#title'); clear(el);
+    var el = $('#title'); clear(el); zoom.z = 1; zoom.x = zoom.y = 50; if (TAB) el.appendChild(TAB.toile);
     el.appendChild(h('header', {}, [
       h('h1', { 'aria-label': t('title') }, [h('span', { text: t('titleA') }), ' ' + t('titleB')]),
       h('p', { text: t('tagline') })
@@ -713,7 +688,8 @@
     function met(n, a, sol) { var u = Art.src(n.indexOf('monde.') ? Art.tampon(n, a) : n); if (!vu[u]) { vu[u] = 1; l.push({ src: u, sol: sol }); } }
     met('monde.nuage', 1); M.actes.forEach(function (m) { m.decor.forEach(function (d) { met(d[0], m.act, SOL[d[0]]); }); }); M.large.forEach(function (d) { met(d[0], 1, true); });
     F.contrees.forEach(function (c) { met(c.mark, F.act, SOL[c.mark]); }); F.decor.forEach(function (d) { met(d[0], F.act, SOL[d[0]]); });
-    if (W3) W3.charge(l);
+    /* tout est prêt : la carte du monde se dessine une fois, cachée derrière l'accueil, pour s'ouvrir sans à-coup */
+    if (W3) W3.charge(l, function () { if (S.screen !== 'title') return; if (!MACT.some(function (m) { return m.nuees && etatActe(m.act) !== 'nuages' && !(save.monde || {})[m.act]; })) peupleMonde(); W3.va(W3.roys[0], { px: 300, pitch: 72, cx: 200, cy: 400, x: 50, y: 83, k: 1 }, 0); });
     ['ruban', 'cadenas', 'cadenas_gris'].forEach(function (n) { var i = new Image(); i.src = Art.src('monde.' + n); gardees.push(i); if (i.decode) i.decode().catch(function () {}); });
   }
   /* un ruban et son nom. Le dessin (460 × 99) garde ses deux bouts et n'étire que son milieu ; le texte suit la ligne médiane
@@ -1546,7 +1522,7 @@
     document.title = t('title'); readColors();
   }
   function refreshUI() {
-    applySettings(); buildTitle(); if (S.screen === 'title') vitrineTitre();
+    applySettings(); buildTitle();
     if (S.screen === 'monde') renderMonde(); else if (S.screen === 'atlas') renderAtlas(); else if (S.screen === 'free') buildFreeList(); else if (S.screen === 'jours') listeJours();
     else if (S.screen === 'game' && S.level) renderAll();
     else if (S.screen === 'histoire') openHistoire(S.histoire.act, S.histoire.suite, S.histoire.relire);
@@ -2108,7 +2084,7 @@
     var d = h('div', { class: 'studio-splash' }, [h('img', { src: window.STUDIO_LOGO, alt: 'Keismey Studio', draggable: 'false' })]);
     document.body.appendChild(d);
     var gone = false;
-    var end = function () { if (gone) return; gone = true; d.classList.add('out'); setTimeout(function () { d.remove(); }, 650); };
+    var end = function () { if (gone) return; gone = true; if (TAB) TAB.eveil(); d.classList.add('out'); setTimeout(function () { d.remove(); }, 650); };
     d.addEventListener('pointerdown', end);
     var im = d.querySelector('img'), arm = function () { setTimeout(end, 2400); };
     if (im.complete) arm(); else { im.onload = arm; im.onerror = end; }
@@ -2127,9 +2103,12 @@
     dlgWatch();
     try { if (window.Cloud) window.Cloud.start(function () { return save; }, mergeRemote); } catch (e) {}
     Art.preload(); Achats.lire();
-    applySettings(); buildTitle(); buildGame();
+    applySettings();
+    try { TAB = window.Accueil({ fond: Art.src('monde.accueil'), eau: Art.src('monde.accueil_eau'), vie: Art.src('monde.accueil_vie'), ailes: Art.src('monde.accueil_ailes'), navire: Art.src('monde.navire') }); } catch (e) { console.warn(e); }
+    $('#title').addEventListener('pointerdown', function (e) { if (TAB && !e.target.closest('button')) TAB.etincelles(e.clientX, e.clientY); });
+    buildTitle(); buildGame();
     try { W3 = window.Monde($('#gl'), { nuage: Art.src('monde.nuage'), feuilles: Royaume.feuilles.concat(Royaume.monde).map(function (F) { return { act: F.act, src: Art.src('monde.' + F.image), mer: Art.src('monde.' + F.mer), fond: parseInt((FONDS[F.act] || FONDS[1]).slice(1), 16), W: F.W, H: F.H }; }) }); W3.image = suitAtlas; } catch (e) { console.error(e); }
-    go('title'); setTimeout(chargeCartes, 250);
+    go('title'); setTimeout(chargeCartes, 900);
     /* les noms et les lettres du cadre attendent les polices */
     try { Promise.all(['600 20px "Grenze Gotisch"', '700 20px "Grenze Gotisch"', 'italic 20px Grenze', '600 20px Grenze'].map(function (f) { return document.fonts.load(f); })).then(function () { feuilles = {}; papierCle = ''; if (S.screen === 'monde') renderMonde(); ajuste(); draw(); }, function () {}); } catch (e) {}
     window.addEventListener('resize', function () { setTimeout(function () { recadre(); ambiance(); }, 60); });
