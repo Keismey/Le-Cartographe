@@ -2,7 +2,7 @@
 
 Jeu navigateur mobile d'enquête et de cartographie (Keismey Studio) : des témoins décrivent un pays, certains se trompent ; tu recoupes leurs phrases, poses les lieux, traces les rivières, puis remets ta carte au roi.
 
-**État : v2.3** (carte en relief) — 10 contrées (acte 2 en cours), contrée du jour, mode libre, en français, anglais, espagnol, allemand et portugais (Brésil). Installable en application (PWA), jouable hors ligne après la première visite.
+**État : v2.3.1** (carte en relief) — 10 contrées (acte 2 en cours), contrée du jour, mode libre, en français, anglais, espagnol, allemand et portugais (Brésil). Installable en application (PWA), jouable hors ligne après la première visite.
 
 Jouer : https://keismey.github.io/Le-Cartographe/
 
@@ -35,7 +35,7 @@ GitHub Pages sert la racine de la branche `main` (`.nojekyll` présent). `build.
   - Lexique : contrée = comarca / Gebiet / região ; Éclaireur = Explorador / Kundschafter / Batedor ; lieue = legua / Meile / légua.
 - `src/monde.js` : la scène (three.js, `src/lib/`) : une feuille posée sur la mer, à plat pendant le relevé, dressée en relief ailleurs. Sans WebGL, rendu 2D à plat (`window.SANS_3D = true` le force pour tester).
 - `src/feuille.js` : peint le papier d'une contrée à l'aquarelle (WebGL2, sinon `terrain.js`). Pendant le relevé, `zonesSures()` (`app.js`) ne laisse que les zones qui ne donnent aucun lieu ; le pays entier apparaît sur la carte finie.
-- Carte du monde (`Royaume.monde` dans `src/royaume.js`, `renderMonde` dans `src/app.js`) : un territoire par acte. `etatActe(a)` : « nuages » (acte d'avant pas fini), « cadenas » (à acheter), « ouvert ». Repeindre : `python3 assets/relief/peindre.py --monde`.
+- Carte du monde (`Royaume.monde` dans `src/royaume.js`, `renderMonde` dans `src/app.js`) : un territoire par acte. `etatActe(a)` : « nuages » (acte d'avant pas fini, ou acte sans contrées), « cadenas » (à acheter), « ouvert ». Repeindre : `python3 assets/relief/peindre.py --monde`. Navires, créatures, pics et ruban des noms : `assets/relief/monde.py` ; cadenas : `assets/relief/cadenas.js`.
 - `src/achats.js` : achat des actes (`acte_2`… et `pack_actes`). Sur le web, l'achat est simulé ; dans l'appli Android il passera par une extension `CartoBilling` (details, buy, restore) **qui reste à écrire** : sans elle, l'achat échoue proprement. La première contrée de chaque acte est gratuite.
 - Contrée du jour par acte : `Gen.make(graine, difficulté, acte)`. Celle de l'acte 1 est gratuite ; posséder l'acte 2 ouvre la sienne, en lieues. Ne pas changer l'ordre des tirages : les anciennes cartes sont recalculées depuis leur date.
 - `src/royaume.js` : les feuilles de l'atlas, une par acte (place des contrées, décor, mer ou dunes autour). Après un changement, `python3 assets/relief/peindre.py` repeint `royaume.webp`, `karsa.webp` et le reste (numpy, Pillow, scipy).
