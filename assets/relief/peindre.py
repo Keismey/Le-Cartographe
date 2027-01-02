@@ -194,7 +194,7 @@ def mappemonde(f):
     def terre(ovales): return np.max([r - np.hypot((X - x) / a, (Y - y) / b) for x, y, a, b, r in ovales], axis=0) + big * 1.5 + mid * 1.3
     T = [terre([(32, 26, 1.4, 1.08, 20), (52, 28, 1.1, 1, 15)]), terre([(28, 76, 1.2, 1.25, 21.5), (43, 74, 1, 1.25, 14), (32, 54, 1.3, 1, 8)]),
          terre([(80, 82, .85, 1.5, 17), (78, 66, .95, .9, 13)]), terre([(50, 133, 2.0, .98, 18), (33, 138, 1.1, .95, 15), (71, 138, 1.1, .9, 14)])]
-    for ix, iy, ir in ((7, 118, 3.2), (93, 47, 2.6), (62, 102, 2.2), (94, 9, 3.2), (6, 156, 3)): T.append(ir - np.hypot(X - ix, (Y - iy) * 1.15) + mid * .8)
+    for ix, iy, ir in ((62, 102, 2.2), (94, 9, 3.2), (6, 156, 3)): T.append(ir - np.hypot(X - ix, (Y - iy) * 1.15) + mid * .8)
     for i in range(4):                                     # un chenal entre deux territoires, sauf au col du Nord (actes 1 et 2)
         autres = np.max([T[j] for j in range(4) if j != i and i + j != 1], axis=0); T[i] = np.minimum(T[i], (T[i] - autres) * .7 - .9)
     g = np.max(T, axis=0); land = g > 0; quoi = np.argmax(np.stack(T), 0)

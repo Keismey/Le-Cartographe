@@ -295,8 +295,13 @@
   }
 
   /* ───────────── notes de mise à jour (la plus récente en premier) ───────────── */
-  var VERSION = '2.4';
+  var VERSION = '2.4.1';
   var PATCH_NOTES = [
+    {
+      v: '2.4.1', d: ['2 janvier 2027', '2 January 2027'],
+      fr: ['Carte du monde : les noms suivent la courbe des rubans, et le navire est détouré proprement.'],
+      en: ['World map: names now follow the curve of the ribbons, and the ship is cleanly cut out.']
+    },
     {
       v: '2.4', d: ['2 janvier 2027', '2 January 2027'],
       fr: ['Six nouvelles contrées, du Marais des Deux Langues au Refuge d’Orlan : l’acte II est complet.', 'De nouveaux témoins : Nadia l’interprète, Maro la batelière, Selim le saunier, Anselme le vigneron.', 'Au bout de l’acte, une lettre d’Orlan.'],
@@ -691,6 +696,14 @@
     setTimeout(function () { sfx('rustle'); }, 700);
     W3.anim(2200, function (q) { partis.forEach(function (c) { c.P.x0 = c.x + c.s * q * q * 42; c.P.scale = 1 - q * q; }); }, 700).then(function () { partis.forEach(function (c) { W3.ote(f, c.P); }); });
   }
+  /* un nom écrit sur l'arc du ruban ; tout est en em, il suit donc la taille du texte */
+  var regle = null, arcs = 0;
+  function courbe(txt) {
+    regle = regle || document.createElement('canvas').getContext('2d'); regle.font = '600 100px "Grenze Gotisch", serif';
+    var w = Math.ceil(regle.measureText(txt).width) + 6, id = 'arc' + (++arcs), b = h('b', { class: 'arc' });
+    b.innerHTML = '<svg viewBox="0 0 ' + w + ' 120" style="width:' + w / 100 + 'em" aria-hidden="true"><path id="' + id + '" fill="none" d="M0 98Q' + w / 2 + ' 62 ' + w + ' 98"/><text text-anchor="middle"><textPath href="#' + id + '" startOffset="50%"></textPath></text></svg>';
+    b.querySelector('textPath').textContent = txt; b.appendChild(h('span', { class: 'sr', text: txt })); return b;
+  }
   function renderMonde() {
     var el = $('#monde'); clear(el);
     el.appendChild(barre(t('worldTitle'), function () { buildTitle(); go('title'); }));
@@ -698,7 +711,7 @@
       var a = m.act, e = etatActe(a), got = 0, tot = 0; LEVELS.forEach(function (L) { if (acteDe(L) === a) { tot += 3; var p = save.progress[L.id]; got += p && p.stars || 0; } });
       return h('button', { class: e, id: 'acte-' + a, 'data-act': a, onclick: function () { choisitActe(a); } }, [
         e === 'ouvert' ? null : h('img', { class: 'cad', src: Art.src('monde.cadenas' + (e === 'nuages' ? '_gris' : '')), alt: t('locked'), draggable: 'false' }),
-        h('span', { class: 'ruban' }, [e === 'nuages' ? h('b', { text: t('actN', { n: ROMAN[a] }) }) : h('b', { text: nomActe(a) })]),
+        h('span', { class: 'ruban' }, [courbe(e === 'nuages' ? t('actN', { n: ROMAN[a] }) : nomActe(a))]),
         e === 'nuages' ? null : h('span', { class: 'score' }, [h('small', { text: t('actN', { n: ROMAN[a] }) }), e === 'ouvert' || got ? ico('etoile', 'xs') : null, e === 'ouvert' || got ? got + ' / ' + tot : null])]);
     }));
     var st = h('div', { id: 'm-stage' }, [lab]); el.appendChild(st);
@@ -2090,7 +2103,7 @@
     document.documentElement.style.setProperty('--ruban', 'url("' + new URL(Art.src('monde.ruban'), location.href).href + '")');
     go('title');
     /* les noms et les lettres du cadre attendent les polices */
-    try { Promise.all(['600 20px "Grenze Gotisch"', '700 20px "Grenze Gotisch"', 'italic 20px Grenze', '600 20px Grenze'].map(function (f) { return document.fonts.load(f); })).then(function () { feuilles = {}; papierCle = ''; ajuste(); draw(); }, function () {}); } catch (e) {}
+    try { Promise.all(['600 20px "Grenze Gotisch"', '700 20px "Grenze Gotisch"', 'italic 20px Grenze', '600 20px Grenze'].map(function (f) { return document.fonts.load(f); })).then(function () { feuilles = {}; papierCle = ''; if (S.screen === 'monde') renderMonde(); ajuste(); draw(); }, function () {}); } catch (e) {}
     window.addEventListener('resize', function () { setTimeout(function () { recadre(); ambiance(); }, 60); });
     var pnDelay = studioSplash() ? 3300 : 900;
     (function () {                                  /* contrées du jour des jours passés : abandonnées */
