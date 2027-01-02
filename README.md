@@ -2,7 +2,7 @@
 
 Jeu navigateur mobile d'enquête et de cartographie (Keismey Studio) : des témoins décrivent un pays, certains se trompent ; tu recoupes leurs phrases, poses les lieux, traces les rivières, puis remets ta carte au roi.
 
-**État : v2.7** (carte en relief) — 18 contrées (actes 1 et 2 complets, acte 3 commencé), contrée du jour, mode libre, en français, anglais, espagnol, allemand et portugais (Brésil). Installable en application (PWA), jouable hors ligne après la première visite.
+**État : v2.8** (carte en relief) — 24 contrées (actes 1 à 3 complets), contrée du jour, mode libre, en français, anglais, espagnol, allemand et portugais (Brésil). Installable en application (PWA), jouable hors ligne après la première visite.
 
 Jouer : https://keismey.github.io/Le-Cartographe/
 
@@ -28,7 +28,7 @@ GitHub Pages sert la racine de la branche `main` (`.nojekyll` présent). `build.
 - `src/core.js` : moteur pur (évaluation des indices, recalage, score), testé par `test/test.js`
 - `src/levels.js`, `levels-acte2.js`, `levels-acte3.js` : les contrées (données)
   - Acte 3, le brouillon : `draft = { places, paths, faux }` est posé d'avance sur la carte ; `faux` liste ce qu'Orlan a mis exprès au mauvais endroit, ce qui n'est pas dans `draft` reste à placer. Un élément est « encore au brouillon » tant qu'il est exactement à ses coordonnées de départ (cerné au crayon rouge). Étoiles : 0 si aucune erreur n'est corrigée, 1 au plus tant qu'il en reste une (`Core.stars`).
-  - Le cap de chaque erreur compte : mises bout à bout, elles traceront la route de la contrée 24 (17 : ouest ; 18 : nord).
+  - Le cap de chaque erreur compte : mises bout à bout depuis la Table des Brouillons, elles tracent la Route d'Orlan de la contrée 24, une étape par erreur : 17 ouest ; 18 nord ; 19 nord-ouest ; 20 nord (un tracé : cap donné par `draft.caps`) ; 21 nord-ouest ; 22 nord-est et sud-ouest, qui s'annulent ; 23 nord-ouest, nord, ouest. Changer une erreur oblige à changer la 24.
 - `src/gen.js` : générateur de contrées (contrée du jour ; 3 difficultés). Tire une carte, écrit des témoignages vrais en reliant chaque lieu à ceux déjà décrits, glisse des erreurs, puis ajoute des témoignages tant que le solveur trouve une carte trop éloignée de la vérité. La contrée du jour a la même graine pour tout le monde (la date) ; sa difficulté suit le jour de la semaine (lundi-mardi facile, week-end difficile).
 - `src/i18n.js` : textes FR/EN, notes de mise à jour ; `src/i18n-es.js`, `i18n-de.js`, `i18n-pt.js` : espagnol, allemand, portugais du Brésil
   - Langue : celle de l'appareil au premier lancement (anglais si elle n'est pas prise en charge), `?lang=es|de|pt|fr|en` dans l'adresse, pastille en haut à droite de l'écran titre ou Options.

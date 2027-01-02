@@ -238,7 +238,7 @@
         var q = level.draft.places[id], v = { x: pl.truth[0], y: pl.truth[1] }, w = { x: q[0], y: q[1] }, br = bearing(v, w), m = 999;
         for (var c in CAPS) { var d = angDiff(br, CAPS[c]); if (d < m) { m = d; e.cap = c; } }
         e.j = dist(v, w) / level.scale;
-      }
+      } else if (level.draft.caps) e.cap = level.draft.caps[id];   /* tracé : vers où il l'a poussé */
       return e;
     });
   }
