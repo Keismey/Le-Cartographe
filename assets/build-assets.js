@@ -1,7 +1,7 @@
 var fs = require('fs');
 var D = require('./data.js'), A = D.ASSETS, G = D.GROUPS;
 function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-var DEL = {}; 'N5 N6 N1 N2 N3 N4 T2 ROSE ICONE S3 S4 T1 S1 S2 PO1 PO2 TITRE U1 U2 S5 S6 S7 PO3 PO4 PO5 MER TER1 TER2 TER3 FIN1 FIN2 V1 V2 V3 V4 V5 V6 V7 V8 K1 K2 K3 K4 K5 KP1 KP2 KP3 V9 V10 V11 V12 V13 V14 V15 V16 ACC ACC2'.split(' ').forEach(function (i) { DEL[i] = 1; });
+var DEL = {}; 'N5 N6 N1 N2 N3 N4 T2 ROSE ICONE S3 S4 T1 S1 S2 PO1 PO2 TITRE U1 U2 S5 S6 S7 PO3 PO4 PO5 MER TER1 TER2 TER3 FIN1 FIN2 V1 V2 V3 V4 V5 V6 V7 V8 K1 K2 K3 K4 K5 KP1 KP2 KP3 V9 V10 V11 V12 V13 V14 V15 V16 ACC ACC2 Y1 Y2 Y3 Y4 Y5 YP1 YP2 YP3 V17 V18 V19 V20'.split(' ').forEach(function (i) { DEL[i] = 1; });
 var REFS = { S1: 'tampons-habitat.jpg', PO1: 'portraits-1.jpg', N1: 'portraits-roi.jpg' };
 var byId = {}; A.forEach(function (a) { byId[a.id] = a; });
 function count(a) { var n = a.sheet ? a.sheet[0] : (a.portrait ? a.portrait[0] : 1); return a.sheet ? n + ' icônes' : (a.portrait ? n + ' portraits' : 'image seule'); }

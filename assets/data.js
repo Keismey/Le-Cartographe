@@ -610,7 +610,7 @@ var ASSETS = [
 
 var GROUPS = {
   7: { name: 'Acte 3 : à faire en premier', note: 'Les portraits et les tampons de Sylvane, pays de forêts noires et de brume. En attendant, le jeu affiche les tampons du royaume et des emojis.' },
-  8: { name: 'Acte 3 : ensuite', note: 'Seconde planche de portraits, puis une vignette par contrée. Commence par la 17 et la 18 : les autres contrées ne sont pas encore écrites.' },
+  8: { name: 'Acte 3 : les quatre dernières vignettes', note: 'Tampons, portraits et vignettes 17 à 20 sont reçus. Il ne reste que ces quatre images pour finir l’acte 3.' },
   6: { name: 'Nouveau : icônes d’interface', note: 'Le tour du jeu du 19 oct. : tout le reste est maintenant dessiné. Il ne reste que ces deux planches de boutons, qui sont encore de simples traits faits par code.' },
   5: { name: 'Nouveau : habillage et personnages', note: 'Ce qui me manque pour passer la partie 1–2 de « correcte » à « excellente » : le roi qui réagit, Orlan, les sceaux de verdict et les ornements d’interface.' },
   1: { name: 'Pour la prochaine version', note: 'Reçu et intégré.' },

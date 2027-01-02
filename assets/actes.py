@@ -22,6 +22,7 @@ TAMPONS = {
 }
 # dessins ajourés : le fond blanc s'y voit au travers et doit partir aussi
 AJOURES = ('bois_clair', 'pressoir', 'source', 'village', 'pont', 'port', 'pilotis', 'peche', 'prairie')
+AJOURES3 = AJOURES + ('abbaye', 'ruines', 'pont_casse', 'refuge', 'chene', 'foret_sombre', 'moulin', 'chapelle', 'auberge', 'croisee', 'ferme', 'lac', 'mare')
 PORTRAITS = {
     'k-khatoun': ['khatoun', 'khatoun_contente', 'khatoun_ravie', 'khatoun_severe'],
     'k-portraits-1': ['saina', 'ostrik', 'kesh', 'oumak'],
@@ -50,7 +51,7 @@ if __name__ == '__main__':
     for nom, (groupe, types) in TAMPONS.items():
         f = planche(nom)
         if not f: absentes.append(nom); continue
-        for k, v in decoupe.sprites(f, types, 3, 2, 200, holes=('bois_clair',), trous=AJOURES).items(): range_(groupe + '-' + k, v['src'])
+        for k, v in decoupe.sprites(f, types, 3, 2, 200, holes=('bois_clair', 'abbaye', 'refuge', 'moulin', 'pont_casse', 'foret_sombre', 'chene', 'chapelle') if groupe == 'stamps3' else ('bois_clair',), trous=AJOURES3 if groupe == 'stamps3' else AJOURES).items(): range_(groupe + '-' + k, v['src'])
     for nom, qui in PORTRAITS.items():
         f = planche(nom)
         if not f: absentes.append(nom); continue
