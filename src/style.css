@@ -81,7 +81,7 @@ h1, h2, h3 { font-family: "Grenze Gotisch", Grenze, serif; font-weight: 600; lin
 @media (max-height: 700px) { #histoire .vue { height: 104px; } #histoire .men { grid-template-columns: 64px 1fr; } #histoire .men img { width: 64px; height: 64px; } }
 @media (max-height: 480px) { #histoire .vue { display: none; } }
 #a-stage { flex: 1; position: relative; touch-action: none; cursor: grab; }
-#a-lab { position: absolute; inset: 0; overflow: hidden; }
+#a-lab { position: absolute; inset: 0; overflow: hidden; } #a-lab, #a-lab button { touch-action: none; }
 #a-lab button { position: absolute; left: 0; top: 0; padding: 4px 8px 6px; min-width: 48px; min-height: 44px; text-align: center; font-weight: 600; font-size: calc(17px * var(--fs)); line-height: 1; color: var(--ink); display: flex; flex-direction: column; align-items: center; }
 #a-lab button > span:not(.et) { display: block; width: max-content; max-width: 6.5em; text-wrap: balance; padding: 2px 4px 3px; background: #fbf4de; box-shadow: 0 0 0 1.5px var(--ink), inset 0 0 0 2px #fbf4de, inset 0 0 0 3px #2a284e40, 0 3px 5px #2a284e40; }
 #a-lab .et { margin-top: -3px; z-index: 1; filter: drop-shadow(0 1px 1px #2a284e80); } #a-lab .et img { width: 19px; height: 19px; }
